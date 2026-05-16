@@ -93,6 +93,7 @@ builder.Services.AddScoped<IUserService, UserService>();
 //DI for fluent validation
 builder.Services.AddFluentValidationAutoValidation();
 builder.Services.AddTransient<IValidator<RegisterRequest>, RegisterValidator>();
+builder.Services.AddTransient<IValidator<LoginRequest>, LoginValidator>();
 
 //cors policy
 builder.Services.AddCors(options =>

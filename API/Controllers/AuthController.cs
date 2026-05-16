@@ -15,6 +15,19 @@ namespace API.Controllers
             _userService = userService;
         }
 
+        [HttpPost("login")]
+        public async Task<IActionResult> Login([FromBody] LoginRequest request)
+        {
+            var (successResponse, errorResponse) = await _userService.Login(request);
+
+            if (errorResponse != null)
+            {
+                return Unauthorized(errorResponse);
+            }
+
+            return Ok(successResponse);
+        }
+
         [HttpPost("register")]
         public async Task<IActionResult> Register([FromBody] RegisterRequest request)
         {

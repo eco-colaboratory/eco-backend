@@ -15,6 +15,48 @@ namespace Application.Services
             _unitOfWork = unitOfWork;
         }
 
+        public async Task<(ApiResponse<LoginResponse>? Success, ApiError? Error)> Login(LoginRequest request)
+        {
+            if (string.IsNullOrWhiteSpace(request.Account) || string.IsNullOrWhiteSpace(request.Password))
+            {
+                return (null, ApiError.Create(400, "Account and Password are required."));
+            }
+
+            var user = await _unitOfWork.Users.GetByEmailAsync(request.Account) 
+                       ?? await _unitOfWork.Users.GetByUsernameAsync(request.Account);
+
+            if (user == null || !PasswordHasher.VerifyPassword(request.Password, user.HashedPassword))
+            {
+                return (null, ApiError.Create(401, "Invalid account or password."));
+                //401 là lỗi xác thực, có nghĩa là người dùng đã cung cấp thông tin đăng nhập không hợp lệ (email/username hoặc password).
+            }
+
+            var accessToken = JwtHelper.CreateToken(user);
+
+            var refreshTokenString = RefreshTokenHelper.GenerateRefreshToken();
+            double refreshTokenExpiresAt = double.Parse(RefreshTokenHelper.JwtExpireDays);
+            var refreshToken = new RefreshToken(
+                hashedToken: RefreshTokenHelper.HashRefreshToken(refreshTokenString),
+                expiresAt: DateTime.UtcNow.AddDays(refreshTokenExpiresAt),
+                user: user
+            );
+            await _unitOfWork.BeginTransactionAsync();
+            user.RefreshTokens.Add(refreshToken);
+            _unitOfWork.Users.Update(user);
+            int rs = await _unitOfWork.CommitAsync();
+
+            if(rs > 0)
+            {
+                var loginResponse = new LoginResponse()
+                {
+                    AccessToken = accessToken,
+                    RefreshToken = refreshTokenString
+                };
+                return (ApiResponse<LoginResponse>.Create(loginResponse, "Login successful."), null);
+            }
+            return (null, ApiError.Create(500, "Login failed by server. Please try again."));
+        }
+
         public async Task<(ApiResponse<RegisterResponse>? Success, ApiError? Error)> Register(RegisterRequest request)
         {
             if (!string.IsNullOrWhiteSpace(request.Email))
@@ -40,7 +82,7 @@ namespace Application.Services
 
             await _unitOfWork.BeginTransactionAsync();
 
-            var hashedPassword = BCrypt.Net.BCrypt.HashPassword(request.Password); // Assuming PasswordHasher logic or BCrypt directly
+            var hashedPassword = PasswordHasher.HashPassword(request.Password);
 
             var newUser = new User(
                 email: request.Email ?? string.Empty,
@@ -52,11 +94,16 @@ namespace Application.Services
 
             var accessToken = JwtHelper.CreateToken(newUser);
             var refreshTokenString = RefreshTokenHelper.GenerateRefreshToken();
+            //get expires at from RefreshTokenHelper
+            double refreshTokenExpiresAt = double.Parse(RefreshTokenHelper.JwtExpireDays);
+
             var refreshToken = new RefreshToken(
                 hashedToken: RefreshTokenHelper.HashRefreshToken(refreshTokenString),
-                expiresAt: DateTime.UtcNow.AddDays(7),
+                expiresAt: DateTime.UtcNow.AddDays(refreshTokenExpiresAt),
                 user: newUser
             );
+
+            newUser.RefreshTokens.Add(refreshToken);
 
             await _unitOfWork.Users.AddAsync(newUser);
             int rs = await _unitOfWork.CommitAsync();

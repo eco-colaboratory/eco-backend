@@ -9,7 +9,7 @@ namespace Domain.Entities
 {
     public class RefreshToken
     {
-        public Guid Id { get; set; } = Guid.NewGuid();
+        public Guid Id { get; set; }
         public string HashedToken { get; set; } = string.Empty;
         public DateTime ExpiresAt { get; set; } = DateTime.UtcNow.AddDays(7);
         public Guid UserId { get; set; }
