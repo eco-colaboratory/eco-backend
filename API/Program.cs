@@ -1,6 +1,11 @@
+using API.FluentValidation;
+using Application.DTOs.Auth;
+using Application.Interfaces;
 using Application.Mapper;
+using Application.Services;
 using Domain.Repositories;
 using DotNetEnv;
+using FluentValidation;
 using FluentValidation.AspNetCore;
 using Infrastructure.Data;
 using Infrastructure.Repositories;
@@ -67,9 +72,12 @@ builder.Services.AddRateLimiter(RateLimiterOptions =>
 
 //DI
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+builder.Services.AddScoped<IUserRepository, UserRepository>();
+builder.Services.AddScoped<IUserService, UserService>();
 
 //DI for fluent validation
 builder.Services.AddFluentValidationAutoValidation();
+builder.Services.AddTransient<IValidator<RegisterRequest>, RegisterValidator>();
 
 //cors policy
 builder.Services.AddCors(options =>
