@@ -7,6 +7,7 @@ namespace Application.Mapper
     {
         public MappingProfile()
         {
+          
         }
     }
 }

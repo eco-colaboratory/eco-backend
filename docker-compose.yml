@@ -1,0 +1,49 @@
+services:
+  #===========================
+  # backend container
+  #===========================
+  backendservice:
+    container_name: backendservice
+    build:
+      context: .
+      dockerfile: API/Dockerfile
+    ports:
+      - "5000:8080"
+      - "5001:8081"   
+    env_file:
+      - API/.env
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+    depends_on:
+      eco_db:
+        condition: service_healthy
+    networks:
+      - eco_network
+
+  #===========================
+  # Database container (PostgreSQL)
+  #===========================
+  eco_db:
+    image: postgres:16-alpine # Sử dụng bản alpine cho nhẹ
+    container_name: eco_db
+    restart: always
+    env_file:
+      - API/.env      
+    ports:
+      - "5432:5432"
+    volumes:
+      - eco_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d ecodb"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - eco_network
+
+networks:
+  eco_network:
+    driver: bridge
+
+volumes:
+  eco_pg_data:

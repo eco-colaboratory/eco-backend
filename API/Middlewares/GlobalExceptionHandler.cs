@@ -67,7 +67,7 @@ namespace API.Middlewares
             context.Response.ContentType = "application/json";
 
             //wrap detail err in GenericResult failure
-            var problem = GenericResult<string>.Failure(detail);
+            var problem = ApiError.Create(statusCode, detail, null);
             string json = JsonSerializer.Serialize(problem);
             await context.Response.WriteAsync(json);
         }

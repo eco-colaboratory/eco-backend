@@ -1,6 +1,11 @@
+using API.FluentValidation;
+using Application.DTOs.Auth;
+using Application.Interfaces;
 using Application.Mapper;
+using Application.Services;
 using Domain.Repositories;
 using DotNetEnv;
+using FluentValidation;
 using FluentValidation.AspNetCore;
 using Infrastructure.Data;
 using Infrastructure.Repositories;
@@ -15,6 +20,21 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 
 builder.Services.AddControllers();
+// Customize Validation Response to match ApiError
+builder.Services.Configure<Microsoft.AspNetCore.Mvc.ApiBehaviorOptions>(options =>
+{
+    options.InvalidModelStateResponseFactory = context =>
+    {
+        var errors = context.ModelState
+            .Where(e => e.Value != null && e.Value.Errors.Count > 0)
+            .SelectMany(kvp => kvp.Value!.Errors.Select(e => e.ErrorMessage))
+            .ToList();
+
+        var apiError = Application.Helpers.ApiError.Create(400, "Validation failed", errors);
+        return new Microsoft.AspNetCore.Mvc.BadRequestObjectResult(apiError);
+    };
+});
+
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
@@ -67,9 +87,13 @@ builder.Services.AddRateLimiter(RateLimiterOptions =>
 
 //DI
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+builder.Services.AddScoped<IUserRepository, UserRepository>();
+builder.Services.AddScoped<IUserService, UserService>();
 
 //DI for fluent validation
 builder.Services.AddFluentValidationAutoValidation();
+builder.Services.AddTransient<IValidator<RegisterRequest>, RegisterValidator>();
+builder.Services.AddTransient<IValidator<LoginRequest>, LoginValidator>();
 
 //cors policy
 builder.Services.AddCors(options =>
@@ -88,6 +112,30 @@ builder.Services.AddCors(options =>
 builder.Services.AddAutoMapper(cfg => { }, typeof(MappingProfile).Assembly);
 
 var app = builder.Build();
+
+//auto migrate and seed database
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+    var retries = 5;
+    for (int i = 0; i < retries; i++)
+    {
+        try
+        {
+            // Create DB if it doesnt exist and apply all migrations
+            await db.Database.MigrateAsync();
+            Console.WriteLine("Database migrated and seeded successfully.");
+            break;
+        }
+        catch (Exception)
+        {
+            Console.WriteLine($"Database not ready, retrying in 5s... ({i + 1}/{retries})");
+            await Task.Delay(5000);
+            if (i == retries - 1) throw;
+        }
+    }
+}
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
