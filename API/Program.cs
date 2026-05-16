@@ -113,6 +113,30 @@ builder.Services.AddAutoMapper(cfg => { }, typeof(MappingProfile).Assembly);
 
 var app = builder.Build();
 
+//auto migrate and seed database
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+    var retries = 5;
+    for (int i = 0; i < retries; i++)
+    {
+        try
+        {
+            // Create DB if it doesnt exist and apply all migrations
+            await db.Database.MigrateAsync();
+            Console.WriteLine("Database migrated and seeded successfully.");
+            break;
+        }
+        catch (Exception)
+        {
+            Console.WriteLine($"Database not ready, retrying in 5s... ({i + 1}/{retries})");
+            await Task.Delay(5000);
+            if (i == retries - 1) throw;
+        }
+    }
+}
+
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
