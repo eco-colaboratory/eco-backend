@@ -99,12 +99,13 @@ builder.Services.AddTransient<IValidator<RegisterRequest>, RegisterValidator>();
 builder.Services.AddTransient<IValidator<LoginRequest>, LoginValidator>();
 
 //cors policy
+var allowedOrigin = Environment.GetEnvironmentVariable("ALLOWED_ORIGIN") ?? "http://localhost:5173";
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowFrontend",
         policy =>
         {
-            policy.WithOrigins("http://localhost:5173")
+            policy.WithOrigins(allowedOrigin)
                   .AllowAnyHeader()
                   .AllowAnyMethod()
                   .AllowCredentials();
