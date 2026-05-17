@@ -40,5 +40,18 @@ namespace API.Controllers
 
             return Ok(successResponse);
         }
+
+        [HttpPost("refresh-token")]
+        public async Task<IActionResult> RefreshToken([FromBody] RefreshTokenRequest request)
+        {
+            var (successResponse, errorResponse) = await _userService.RefreshToken(request);
+
+            if (errorResponse != null)
+            {
+                return Unauthorized(errorResponse);
+            }
+
+            return Ok(successResponse);
+        }
     }
 }

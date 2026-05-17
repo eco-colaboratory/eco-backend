@@ -11,5 +11,6 @@ namespace Domain.Repositories
     {
         Task<User?> GetByEmailAsync(string email);
         Task<User?> GetByUsernameAsync(string username);
+        Task<User?> GetUserByRefreshTokenAsync(string hashedRefreshToken);
     }
 }

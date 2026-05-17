@@ -19,5 +19,11 @@ namespace Infrastructure.Repositories
         {
             return await _dbSet.FirstOrDefaultAsync(u => u.Username == username);
         }
+
+        public async Task<User?> GetUserByRefreshTokenAsync(string hashedRefreshToken)
+        {
+            return await _dbSet.Include(u => u.RefreshTokens)
+                               .FirstOrDefaultAsync(u => u.RefreshTokens.Any(rt => rt.HashedToken == hashedRefreshToken));
+        }
     }
 }
