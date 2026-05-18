@@ -123,5 +123,56 @@ namespace Application.Services
             //500 là lỗi server, có thể do lỗi database hoặc lỗi không xác định nào đó xảy ra trong quá trình đăng ký.
             //Nó cho biết rằng yêu cầu đã được gửi đến server nhưng server không thể hoàn thành yêu cầu do một lỗi nội bộ.
         }
+
+        public async Task<(ApiResponse<LoginResponse>? Success, ApiError? Error)> RefreshToken(RefreshTokenRequest request)
+        {
+            if (string.IsNullOrWhiteSpace(request.RefreshToken))
+            {
+                return (null, ApiError.Create(400, "Refresh Token is required."));
+            }
+
+            var hashedToken = RefreshTokenHelper.HashRefreshToken(request.RefreshToken);
+
+            var user = await _unitOfWork.Users.GetUserByRefreshTokenAsync(hashedToken);
+
+            if (user == null)
+            {
+                return (null, ApiError.Create(401, "Invalid refresh token."));
+            }
+
+            var tokenEntity = user.RefreshTokens.FirstOrDefault(rt => rt.HashedToken == hashedToken);
+
+            if (tokenEntity == null || tokenEntity.ExpiresAt < DateTime.UtcNow)
+            {
+                return (null, ApiError.Create(401, "Invalid or expired refresh token."));
+            }
+            await _unitOfWork.BeginTransactionAsync();
+            user.RefreshTokens.Remove(tokenEntity);
+            var newAccessToken = JwtHelper.CreateToken(user);
+            var newRefreshTokenString = RefreshTokenHelper.GenerateRefreshToken();
+            double refreshTokenExpiresAt = double.Parse(RefreshTokenHelper.JwtExpireDays);
+
+            var newRefreshToken = new RefreshToken(
+                hashedToken: RefreshTokenHelper.HashRefreshToken(newRefreshTokenString),
+                expiresAt: DateTime.UtcNow.AddDays(refreshTokenExpiresAt),
+                user: user
+            );
+
+            
+            user.RefreshTokens.Add(newRefreshToken);
+            _unitOfWork.Users.Update(user);
+            int rs = await _unitOfWork.CommitAsync();
+
+            if (rs > 0)
+            {
+                var loginResponse = new LoginResponse()
+                {
+                    AccessToken = newAccessToken,
+                    RefreshToken = newRefreshTokenString
+                };
+                return (ApiResponse<LoginResponse>.Create(loginResponse, "Token refreshed successfully."), null);
+            }
+            return (null, ApiError.Create(500, "Failed to refresh token. Please try again."));
+        }
     }
 }
