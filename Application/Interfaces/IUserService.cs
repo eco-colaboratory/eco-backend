@@ -8,6 +8,6 @@ namespace Application.Interfaces
     {
         Task<(ApiResponse<LoginResponse>? Success, ApiError? Error)> Login(LoginRequest request);
         Task<(ApiResponse<RegisterResponse>? Success, ApiError? Error)> Register(RegisterRequest request);
-        Task<(ApiResponse<LoginResponse>? Success, ApiError? Error)> RefreshToken(RefreshTokenRequest request);
+        Task<(ApiResponse<RefreshTokenResponse>? Success, ApiError? Error)> RefreshToken(RefreshTokenRequest request);
     }
 }
