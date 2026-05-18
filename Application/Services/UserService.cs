@@ -124,7 +124,7 @@ namespace Application.Services
             //Nó cho biết rằng yêu cầu đã được gửi đến server nhưng server không thể hoàn thành yêu cầu do một lỗi nội bộ.
         }
 
-        public async Task<(ApiResponse<LoginResponse>? Success, ApiError? Error)> RefreshToken(RefreshTokenRequest request)
+        public async Task<(ApiResponse<RefreshTokenResponse>? Success, ApiError? Error)> RefreshToken(RefreshTokenRequest request)
         {
             if (string.IsNullOrWhiteSpace(request.RefreshToken))
             {
@@ -165,12 +165,12 @@ namespace Application.Services
 
             if (rs > 0)
             {
-                var loginResponse = new LoginResponse()
+                var refreshTokenResponse = new RefreshTokenResponse()
                 {
                     AccessToken = newAccessToken,
                     RefreshToken = newRefreshTokenString
                 };
-                return (ApiResponse<LoginResponse>.Create(loginResponse, "Token refreshed successfully."), null);
+                return (ApiResponse<RefreshTokenResponse>.Create(refreshTokenResponse, "Token refreshed successfully."), null);
             }
             return (null, ApiError.Create(500, "Failed to refresh token. Please try again."));
         }
