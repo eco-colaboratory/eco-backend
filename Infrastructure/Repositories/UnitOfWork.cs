@@ -11,11 +11,13 @@ namespace Infrastructure.Repositories
         private IDbContextTransaction? _transaction;
 
         public IUserRepository Users { get; }
+        public IFlowerTemplateRepository FlowerTemplates { get; }
 
-        public UnitOfWork(AppDbContext context, IUserRepository users)
+        public UnitOfWork(AppDbContext context, IUserRepository users, IFlowerTemplateRepository flowerTemplates)
         {
             _context = context;
             Users = users;
+            FlowerTemplates = flowerTemplates;
         }
 
         public async Task BeginTransactionAsync()

@@ -8,7 +8,6 @@ namespace Domain.Entities
         public string Name { get; set; } = string.Empty;
         public int BasePrice { get; set; }
         public string ImageUrl { get; set; } = string.Empty;
-        
         public Guid? SynergyId { get; set; }
         public Synergy? Synergy { get; set; }
         

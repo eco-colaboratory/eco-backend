@@ -1,4 +1,5 @@
-﻿using Application.DTOs.User;
+﻿using Application.DTOs.FlowerTemplate;
+using Application.DTOs.User;
 using AutoMapper;
 using Domain.Entities;
 
@@ -9,6 +10,8 @@ namespace Application.Mapper
         public MappingProfile()
         {
             CreateMap<User, UserDto>().ReverseMap();
+            CreateMap<FlowerTemplate, FlowerTemplateDto>().ReverseMap();
+            CreateMap<AddFlowerTemplateRequest, FlowerTemplate>().ReverseMap();
         }
     }
 }

@@ -3,6 +3,7 @@ using Application.DTOs.Auth;
 using Application.Interfaces;
 using Application.Mapper;
 using Application.Services;
+using Application.DTOs.FlowerTemplate;
 using Domain.Repositories;
 using DotNetEnv;
 using FluentValidation;
@@ -90,13 +91,17 @@ builder.Services.AddRateLimiter(RateLimiterOptions =>
 
 //DI
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
 builder.Services.AddScoped<IUserRepository, UserRepository>();
+builder.Services.AddScoped<IFlowerTemplateRepository, FlowerTemplateRepository>();
 builder.Services.AddScoped<IUserService, UserService>();
+builder.Services.AddScoped<IFlowerTemplateService, FlowerTemplateService>();
 
 //DI for fluent validation
 builder.Services.AddFluentValidationAutoValidation();
 builder.Services.AddTransient<IValidator<RegisterRequest>, RegisterValidator>();
 builder.Services.AddTransient<IValidator<LoginRequest>, LoginValidator>();
+builder.Services.AddTransient<IValidator<AddFlowerTemplateRequest>, AddFlowerTemplateValidator>();
 
 //cors policy
 var allowedOrigin = Environment.GetEnvironmentVariable("ALLOWED_ORIGIN") ?? "http://localhost:5173";
