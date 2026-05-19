@@ -1,4 +1,5 @@
 ﻿using Application.DTOs.Auth;
+using Application.DTOs.User;
 using Application.Helpers;
 
 
@@ -10,5 +11,7 @@ namespace Application.Interfaces
         Task<(ApiResponse<RegisterResponse>? Success, ApiError? Error)> Register(RegisterRequest request);
         Task<(ApiResponse<RefreshTokenResponse>? Success, ApiError? Error)> RefreshToken(RefreshTokenRequest request);
         Task<(ApiResponse<string>? Success, ApiError? Error)> BanUserAsync(string userId);
+        Task<(ApiResponse<IEnumerable<UserDto>>? Success, ApiError? Error)> GetAllPlayersAsync(UserQueryParameters queryParams);
+        Task<(ApiResponse<UserDto>? Success, ApiError? Error)> GetUserByIdAsync(string userId);
     }
 }

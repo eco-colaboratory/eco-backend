@@ -1,5 +1,6 @@
-using Application.Helpers;
 using Application.Interfaces;
+using Application.DTOs.User;
+using Application.Helpers;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -32,6 +33,42 @@ namespace API.Controllers
                 if (errorResponse.Code == 404) return NotFound(errorResponse);
                 if (errorResponse.Code == 403) return StatusCode(403, errorResponse);
                 if (errorResponse.Code == 400) return BadRequest(errorResponse);
+                return StatusCode(500, errorResponse);
+            }
+
+            return Ok(successResponse);
+        }
+
+        [HttpGet]
+        [Authorize(Roles = "Admin,SuperAdmin")]
+        [ProducesResponseType(typeof(ApiResponse<IEnumerable<UserDto>>), 200)]
+        [ProducesResponseType(typeof(ApiError), 500)]
+        public async Task<IActionResult> GetAllPlayers([FromQuery] UserQueryParameters queryParams)
+        {
+            var (successResponse, errorResponse) = await _userService.GetAllPlayersAsync(queryParams);
+
+            if (errorResponse != null)
+            {
+                return StatusCode(500, errorResponse);
+            }
+
+            return Ok(successResponse);
+        }
+
+        [HttpGet("{userId}")]
+        [Authorize(Roles = "Admin,SuperAdmin")]
+        [ProducesResponseType(typeof(ApiResponse<UserDto>), 200)]
+        [ProducesResponseType(typeof(ApiError), 400)]
+        [ProducesResponseType(typeof(ApiError), 404)]
+        [ProducesResponseType(typeof(ApiError), 500)]
+        public async Task<IActionResult> GetUserById(string userId)
+        {
+            var (successResponse, errorResponse) = await _userService.GetUserByIdAsync(userId);
+
+            if (errorResponse != null)
+            {
+                if (errorResponse.Code == 400) return BadRequest(errorResponse);
+                if (errorResponse.Code == 404) return NotFound(errorResponse);
                 return StatusCode(500, errorResponse);
             }
 

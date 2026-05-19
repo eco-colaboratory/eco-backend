@@ -1,6 +1,8 @@
 ﻿using Application.DTOs.Auth;
+using Application.DTOs.User;
 using Application.Helpers;
 using Application.Interfaces;
+using AutoMapper;
 using Domain.Entities;
 using Domain.Enums;
 using Domain.Repositories;
@@ -10,10 +12,12 @@ namespace Application.Services
     public class UserService : IUserService
     {
         private readonly IUnitOfWork _unitOfWork;
+        private readonly IMapper mapper;
 
-        public UserService(IUnitOfWork unitOfWork)
+        public UserService(IUnitOfWork unitOfWork, IMapper mapper)
         {
             _unitOfWork = unitOfWork;
+            this.mapper = mapper;
         }
 
         public async Task<(ApiResponse<LoginResponse>? Success, ApiError? Error)> Login(LoginRequest request)
@@ -188,11 +192,12 @@ namespace Application.Services
 
         public async Task<(ApiResponse<string>? Success, ApiError? Error)> BanUserAsync(string userId)
         {
-            //check if userId is null or empty or not a valid guid
+            //check if userId is empty, null or userId is not a valid guid
             if (string.IsNullOrWhiteSpace(userId) || !Guid.TryParse(userId, out Guid userGuid))
             {
                 return (null, ApiError.Create(400, "Invalid user ID."));
             }
+
 
             var user = await _unitOfWork.Users.GetByIdAsync(userGuid);
             if (user == null)
@@ -210,6 +215,8 @@ namespace Application.Services
                 return (null, ApiError.Create(400, "User is already banned."));
             }
 
+            await _unitOfWork.BeginTransactionAsync();
+
             user.IsBanned = true;
             _unitOfWork.Users.Update(user);
             int rs = await _unitOfWork.CommitAsync();
@@ -220,6 +227,53 @@ namespace Application.Services
             }
 
             return (null, ApiError.Create(500, "Failed to ban user. Please try again."));
+        }
+
+        public async Task<(ApiResponse<IEnumerable<UserDto>>? Success, ApiError? Error)> GetAllPlayersAsync(UserQueryParameters queryParams)
+        {
+            var (users, totalCount) = await _unitOfWork.Users.GetPlayersAsync(
+                queryParams.IsBanned,
+                queryParams.SortBy,
+                queryParams.SortDescending,
+                queryParams.Page,
+                queryParams.PageSize
+            );
+
+            var userDtos = users.Select(u => new UserDto
+            {
+                Id = u.Id,
+                Email = u.Email,
+                Username = u.Username,
+                FirstName = u.FirstName,
+                LastName = u.LastName,
+                Role = u.Role.ToString(),
+                Currency = u.Currency,
+                Level = u.Level,
+                IsBanned = u.IsBanned
+            });
+
+            var metaData = new PaginationMeta(totalCount, queryParams.PageSize, queryParams.Page);
+
+            return (ApiResponse<IEnumerable<UserDto>>.Create(userDtos, "Players retrieved successfully.", metaData), null);
+        }
+
+        public async Task<(ApiResponse<UserDto>? Success, ApiError? Error)> GetUserByIdAsync(string userId)
+        {
+            if (string.IsNullOrWhiteSpace(userId) || !Guid.TryParse(userId, out Guid userGuid))
+            {
+                return (null, ApiError.Create(400, "Invalid user ID."));
+            }
+
+            var user = await _unitOfWork.Users.GetByIdAsync(userGuid);
+            if (user == null)
+            {
+                return (null, ApiError.Create(404, "User not found."));
+            }
+
+            //map user to userDto
+            var userDto = mapper.Map<UserDto>(user);
+
+            return (ApiResponse<UserDto>.Create(userDto, "User retrieved successfully."), null);
         }
     }
 }

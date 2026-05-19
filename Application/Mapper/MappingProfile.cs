@@ -1,5 +1,6 @@
-﻿using AutoMapper;
-using static System.Net.Mime.MediaTypeNames;
+﻿using Application.DTOs.User;
+using AutoMapper;
+using Domain.Entities;
 
 namespace Application.Mapper
 {
@@ -7,7 +8,7 @@ namespace Application.Mapper
     {
         public MappingProfile()
         {
-          
+            CreateMap<User, UserDto>().ReverseMap();
         }
     }
 }

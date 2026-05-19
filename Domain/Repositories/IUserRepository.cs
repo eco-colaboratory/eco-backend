@@ -12,5 +12,6 @@ namespace Domain.Repositories
         Task<User?> GetByEmailAsync(string email);
         Task<User?> GetByUsernameAsync(string username);
         Task<User?> GetUserByRefreshTokenAsync(string hashedRefreshToken);
+        Task<(IEnumerable<User> Users, int TotalCount)> GetPlayersAsync(bool? isBanned, string? sortBy, bool sortDescending, int page, int pageSize);
     }
 }
