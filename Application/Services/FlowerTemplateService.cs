@@ -1,13 +1,9 @@
 using Application.DTOs.FlowerTemplate;
-using Application.DTOs.FlowerTemplate;
 using Application.Helpers;
 using Application.Interfaces;
 using AutoMapper;
 using Domain.Entities;
 using Domain.Repositories;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 
 namespace Application.Services
 {
@@ -20,6 +16,24 @@ namespace Application.Services
         {
             _unitOfWork = unitOfWork;
             _mapper = mapper;
+        }
+
+        public async Task<(ApiResponse<FlowerTemplateDto>? Success, ApiError? Error)> GetFlowerTemplateByIdAsync(string id)
+        {
+            //check id is null or empty and is valid guid
+            if (string.IsNullOrEmpty(id) || !Guid.TryParse(id, out Guid flowerGuid))
+            {
+                return (null, ApiError.Create(400, "Invalid flower template ID."));
+            }
+
+            var flowerTemplate = await _unitOfWork.FlowerTemplates.GetByIdAsync(flowerGuid);
+            if (flowerTemplate == null)
+            {
+                return (null, ApiError.Create(404, "Flower template not found."));
+            }
+
+            var dto = _mapper.Map<FlowerTemplateDto>(flowerTemplate);
+            return (ApiResponse<FlowerTemplateDto>.Create(dto, "Flower template retrieved successfully."), null);
         }
 
         public async Task<(ApiResponse<IEnumerable<FlowerTemplateDto>>? Success, ApiError? Error)> GetAllFlowerTemplatesAsync(FlowerTemplateQueryParameters queryParams)

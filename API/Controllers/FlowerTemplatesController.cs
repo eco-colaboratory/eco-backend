@@ -11,6 +11,7 @@ using System.Threading.Tasks;
 
 namespace API.Controllers
 {
+    [Authorize(Roles = "Admin,SuperAdmin")]
     [Route("api/[controller]")]
     [ApiController]
     public class FlowerTemplatesController : ControllerBase
@@ -23,7 +24,6 @@ namespace API.Controllers
         }
 
         [HttpGet]
-        [Authorize(Roles = "Admin,SuperAdmin")]
         [ProducesResponseType(typeof(ApiResponse<IEnumerable<FlowerTemplateDto>>), 200)]
         [ProducesResponseType(typeof(ApiError), 400)]
         [ProducesResponseType(typeof(ApiError), 500)]
@@ -37,8 +37,20 @@ namespace API.Controllers
             return Ok(successResponse);
         }
 
+        [HttpGet("{id}")]
+        [ProducesResponseType(typeof(ApiResponse<FlowerTemplateDto>), 200)]
+        [ProducesResponseType(typeof(ApiError), 404)]
+        public async Task<IActionResult> GetFlowerTemplateById(string id)
+        {
+            var (successResponse, errorResponse) = await _flowerTemplateService.GetFlowerTemplateByIdAsync(id);
+            if (errorResponse != null)
+            {
+                return StatusCode(errorResponse.Code ?? 400, errorResponse);
+            }
+            return Ok(successResponse);
+        }
+
         [HttpPost]
-        [Authorize(Roles = "Admin,SuperAdmin")]
         [ProducesResponseType(typeof(ApiResponse<UserDto>), 200)]
         [ProducesResponseType(typeof(ApiError), 400)]
         [ProducesResponseType(typeof(ApiError), 500)]
