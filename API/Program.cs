@@ -1,10 +1,11 @@
 using API.FluentValidation;
 using Application.DTOs.Auth;
+using Application.DTOs.FlowerTemplate;
+using Application.DTOs.Synergy;
 using Application.Interfaces;
 using Application.Mapper;
 using Application.Services;
-using Application.DTOs.FlowerTemplate;
-using Application.DTOs.Synergy;
+using CloudinaryDotNet;
 using Domain.Repositories;
 using DotNetEnv;
 using FluentValidation;
@@ -88,6 +89,20 @@ builder.Services.AddRateLimiter(RateLimiterOptions =>
         o.QueueProcessingOrder = QueueProcessingOrder.OldestFirst;
     });
     RateLimiterOptions.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+});
+
+//cloudinary
+var cloudName = Environment.GetEnvironmentVariable("CLOUDINARY_CLOUD_NAME");
+var apiKey = Environment.GetEnvironmentVariable("CLOUDINARY_API_KEY");
+var apiSecret = Environment.GetEnvironmentVariable("CLOUDINARY_API_SECRET");
+if (string.IsNullOrEmpty(cloudName) || string.IsNullOrEmpty(apiKey) || string.IsNullOrEmpty(apiSecret))
+{
+    throw new Exception("Cloudinary strings are missing in environment variables!");
+}
+builder.Services.AddSingleton<Cloudinary>(provider =>
+{
+    var account = new Account(cloudName, apiKey, apiSecret);
+    return new Cloudinary(account);
 });
 
 //DI
