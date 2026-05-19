@@ -17,7 +17,17 @@ namespace Domain.Entities
         public string FirstName { get; set; } = string.Empty;
         public string LastName { get; set; } = string.Empty;
         public UserRole Role { get; set; } = UserRole.Player;
+        public int Currency { get; set; } = 0;
+        public int Level { get; set; } = 1;
+        public bool IsBanned { get; set; } = false;
+
+
+        public Guid UserInventoryId { get; set; }
+        public UserInventory UserInventory { get; set; } = null!;
         public List<RefreshToken> RefreshTokens { get; set; } = new();
+        public List<PlantedFlower> PlantedFlowers { get; set; } = new();
+        public List<UserGarden> UserGardens { get; set; } = new();
+        public List<FocusSession> FocusSessions { get; set; } = new();
         private User() { }
         public User(string email, string username, string hashedPassword, string firstName, string lastName, UserRole role = UserRole.Player)
         {
