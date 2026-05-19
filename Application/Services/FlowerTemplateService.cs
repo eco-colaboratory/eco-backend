@@ -1,9 +1,12 @@
 using Application.DTOs.FlowerTemplate;
+using Application.DTOs.FlowerTemplate;
 using Application.Helpers;
 using Application.Interfaces;
 using AutoMapper;
 using Domain.Entities;
 using Domain.Repositories;
+using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace Application.Services
@@ -17,6 +20,23 @@ namespace Application.Services
         {
             _unitOfWork = unitOfWork;
             _mapper = mapper;
+        }
+
+        public async Task<(ApiResponse<IEnumerable<FlowerTemplateDto>>? Success, ApiError? Error)> GetAllFlowerTemplatesAsync(FlowerTemplateQueryParameters queryParams)
+        {
+            var (templates, totalCount) = await _unitOfWork.FlowerTemplates.GetFlowerTemplatesAsync(
+                queryParams.SynergyId,
+                queryParams.SortBy,
+                queryParams.SortDescending,
+                queryParams.Page,
+                queryParams.PageSize
+            );
+
+            var templateDtos = _mapper.Map<IEnumerable<FlowerTemplateDto>>(templates);
+
+            var metaData = new PaginationMeta(totalCount, queryParams.PageSize, queryParams.Page);
+
+            return (ApiResponse<IEnumerable<FlowerTemplateDto>>.Create(templateDtos, "Flower templates retrieved successfully.", metaData), null);
         }
 
         public async Task<(ApiResponse<FlowerTemplateDto>? Success, ApiError? Error)> AddFlowerTemplateAsync(AddFlowerTemplateRequest request)

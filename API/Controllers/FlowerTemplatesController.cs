@@ -22,6 +22,21 @@ namespace API.Controllers
             _flowerTemplateService = flowerTemplateService;
         }
 
+        [HttpGet]
+        [Authorize(Roles = "Admin,SuperAdmin")]
+        [ProducesResponseType(typeof(ApiResponse<IEnumerable<FlowerTemplateDto>>), 200)]
+        [ProducesResponseType(typeof(ApiError), 400)]
+        [ProducesResponseType(typeof(ApiError), 500)]
+        public async Task<IActionResult> GetAllFlowerTemplates([FromQuery] FlowerTemplateQueryParameters queryParams)
+        {
+            var (successResponse, errorResponse) = await _flowerTemplateService.GetAllFlowerTemplatesAsync(queryParams);
+            if (errorResponse != null)
+            {
+                return StatusCode(errorResponse.Code ?? 400, errorResponse);
+            }
+            return Ok(successResponse);
+        }
+
         [HttpPost]
         [Authorize(Roles = "Admin,SuperAdmin")]
         [ProducesResponseType(typeof(ApiResponse<UserDto>), 200)]
