@@ -2,6 +2,7 @@
 using Application.Helpers;
 using Application.Interfaces;
 using Domain.Entities;
+using Domain.Enums;
 using Domain.Repositories;
 
 namespace Application.Services
@@ -29,6 +30,16 @@ namespace Application.Services
             {
                 return (null, ApiError.Create(401, "Invalid account or password."));
                 //401 là lỗi xác thực, có nghĩa là người dùng đã cung cấp thông tin đăng nhập không hợp lệ (email/username hoặc password).
+            }
+
+            if (user.IsDeleted)
+            {
+                return (null, ApiError.Create(403, "Account has been deleted."));
+            }
+
+            if (user.IsBanned)
+            {
+                return (null, ApiError.Create(403, "Account has been banned. Please contact support."));
             }
 
             var accessToken = JwtHelper.CreateToken(user);
@@ -173,6 +184,42 @@ namespace Application.Services
                 return (ApiResponse<RefreshTokenResponse>.Create(refreshTokenResponse, "Token refreshed successfully."), null);
             }
             return (null, ApiError.Create(500, "Failed to refresh token. Please try again."));
+        }
+
+        public async Task<(ApiResponse<string>? Success, ApiError? Error)> BanUserAsync(string userId)
+        {
+            //check if userId is null or empty or not a valid guid
+            if (string.IsNullOrWhiteSpace(userId) || !Guid.TryParse(userId, out Guid userGuid))
+            {
+                return (null, ApiError.Create(400, "Invalid user ID."));
+            }
+
+            var user = await _unitOfWork.Users.GetByIdAsync(userGuid);
+            if (user == null)
+            {
+                return (null, ApiError.Create(404, "User not found."));
+            }
+
+            if (user.Role != UserRole.Player)
+            {
+                return (null, ApiError.Create(403, "Only users with Player role can be banned."));
+            }
+
+            if (user.IsBanned)
+            {
+                return (null, ApiError.Create(400, "User is already banned."));
+            }
+
+            user.IsBanned = true;
+            _unitOfWork.Users.Update(user);
+            int rs = await _unitOfWork.CommitAsync();
+
+            if (rs > 0)
+            {
+                return (ApiResponse<string>.Create("Banned successfully", "User has been banned successfully."), null);
+            }
+
+            return (null, ApiError.Create(500, "Failed to ban user. Please try again."));
         }
     }
 }
