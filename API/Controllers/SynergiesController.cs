@@ -1,0 +1,35 @@
+using Application.DTOs.Synergy;
+using Application.Helpers;
+using Application.Interfaces;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace API.Controllers
+{
+    [Authorize(Roles = "Admin,SuperAdmin")]
+    [Route("api/[controller]")]
+    [ApiController]
+    public class SynergiesController : ControllerBase
+    {
+        private readonly ISynergyService _synergyService;
+
+        public SynergiesController(ISynergyService synergyService)
+        {
+            _synergyService = synergyService;
+        }
+
+        [HttpPost]
+        [ProducesResponseType(typeof(ApiResponse<SynergyDto>), 200)]
+        [ProducesResponseType(typeof(ApiError), 400)]
+        [ProducesResponseType(typeof(ApiError), 500)]
+        public async Task<IActionResult> AddSynergy([FromBody] AddSynergyRequest request)
+        {
+            var (successResponse, errorResponse) = await _synergyService.AddSynergyAsync(request);
+            if (errorResponse != null)
+            {
+                return StatusCode(errorResponse.Code ?? 400, errorResponse);
+            }
+            return Ok(successResponse);
+        }
+    }
+}

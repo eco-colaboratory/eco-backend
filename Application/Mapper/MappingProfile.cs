@@ -1,4 +1,5 @@
 ﻿using Application.DTOs.FlowerTemplate;
+using Application.DTOs.Synergy;
 using Application.DTOs.User;
 using AutoMapper;
 using Domain.Entities;
@@ -12,6 +13,9 @@ namespace Application.Mapper
             CreateMap<User, UserDto>().ReverseMap();
             CreateMap<FlowerTemplate, FlowerTemplateDto>().ReverseMap();
             CreateMap<AddFlowerTemplateRequest, FlowerTemplate>().ReverseMap();
+
+            CreateMap<Synergy, SynergyDto>().ReverseMap();
+            CreateMap<AddSynergyRequest, Synergy>().ReverseMap();
         }
     }
 }

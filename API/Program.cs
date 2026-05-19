@@ -4,6 +4,7 @@ using Application.Interfaces;
 using Application.Mapper;
 using Application.Services;
 using Application.DTOs.FlowerTemplate;
+using Application.DTOs.Synergy;
 using Domain.Repositories;
 using DotNetEnv;
 using FluentValidation;
@@ -94,14 +95,17 @@ builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IFlowerTemplateRepository, FlowerTemplateRepository>();
+builder.Services.AddScoped<ISynergyRepository, SynergyRepository>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IFlowerTemplateService, FlowerTemplateService>();
+builder.Services.AddScoped<ISynergyService, SynergyService>();
 
 //DI for fluent validation
 builder.Services.AddFluentValidationAutoValidation();
 builder.Services.AddTransient<IValidator<RegisterRequest>, RegisterValidator>();
 builder.Services.AddTransient<IValidator<LoginRequest>, LoginValidator>();
 builder.Services.AddTransient<IValidator<AddFlowerTemplateRequest>, AddFlowerTemplateValidator>();
+builder.Services.AddTransient<IValidator<AddSynergyRequest>, AddSynergyValidator>();
 
 //cors policy
 var allowedOrigin = Environment.GetEnvironmentVariable("ALLOWED_ORIGIN") ?? "http://localhost:5173";
