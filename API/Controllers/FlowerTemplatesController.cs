@@ -59,5 +59,35 @@ namespace API.Controllers
             }
             return Ok(successResponse);
         }
+
+        [HttpPut("{id}")]
+        [ProducesResponseType(typeof(ApiResponse<FlowerTemplateDto>), 200)]
+        [ProducesResponseType(typeof(ApiError), 400)]
+        [ProducesResponseType(typeof(ApiError), 404)]
+        [ProducesResponseType(typeof(ApiError), 500)]
+        public async Task<IActionResult> UpdateFlowerTemplate(string id, [FromBody] UpdateFlowerTemplateRequest request)
+        {
+            var (successResponse, errorResponse) = await _flowerTemplateService.UpdateFlowerTemplateAsync(id, request);
+            if (errorResponse != null)
+            {
+                return StatusCode(errorResponse.Code ?? 400, errorResponse);
+            }
+            return Ok(successResponse);
+        }
+
+        [HttpDelete("{id}")]
+        [ProducesResponseType(typeof(ApiResponse<bool>), 200)]
+        [ProducesResponseType(typeof(ApiError), 400)]
+        [ProducesResponseType(typeof(ApiError), 404)]
+        [ProducesResponseType(typeof(ApiError), 500)]
+        public async Task<IActionResult> DeleteFlowerTemplate(string id)
+        {
+            var (successResponse, errorResponse) = await _flowerTemplateService.DeleteFlowerTemplateAsync(id);
+            if (errorResponse != null)
+            {
+                return StatusCode(errorResponse.Code ?? 400, errorResponse);
+            }
+            return Ok(successResponse);
+        }
     }
 }

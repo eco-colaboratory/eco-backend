@@ -120,6 +120,7 @@ builder.Services.AddFluentValidationAutoValidation();
 builder.Services.AddTransient<IValidator<RegisterRequest>, RegisterValidator>();
 builder.Services.AddTransient<IValidator<LoginRequest>, LoginValidator>();
 builder.Services.AddTransient<IValidator<AddFlowerTemplateRequest>, AddFlowerTemplateValidator>();
+builder.Services.AddTransient<IValidator<UpdateFlowerTemplateRequest>, UpdateFlowerTemplateValidator>();
 builder.Services.AddTransient<IValidator<AddSynergyRequest>, AddSynergyValidator>();
 
 //cors policy

@@ -11,9 +11,14 @@ namespace Infrastructure.Repositories
         {
         }
 
-        public async Task<(IEnumerable<FlowerTemplate> Templates, int TotalCount)> GetFlowerTemplatesAsync(Guid? synergyId, string? sortBy, bool sortDescending, int page, int pageSize)
+        public async Task<(IEnumerable<FlowerTemplate> Templates, int TotalCount)> GetFlowerTemplatesAsync(Guid? synergyId, bool? isDeleted, string? sortBy, bool sortDescending, int page, int pageSize)
         {
             var query = _dbSet.AsQueryable();
+
+            if (isDeleted.HasValue)
+            {
+                query = query.Where(t => t.IsDeleted == isDeleted.Value);
+            }
 
             if (synergyId.HasValue)
             {

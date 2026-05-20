@@ -8,12 +8,12 @@ namespace Domain.Abstraction
 {
     public abstract class BaseEntity
     {
-        public bool IsDeleted { get; private set; } = false;
-        public DateTime? DeletedAt { get; private set; }
-        public string? DeletedBy { get; private set; }
-        public DateTime CreatedAt { get; private set; } = DateTime.UtcNow;
-        public string? CreatedBy { get; private set; }
-        public DateTime? UpdatedAt { get; private set; }
-        public string? UpdatedBy { get; private set; }
+        public bool IsDeleted { get; set; } = false;
+        public DateTime? DeletedAt { get; set; }
+        public string? DeletedBy { get; set; }
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+        public string? CreatedBy { get; set; }
+        public DateTime? UpdatedAt { get; set; }
+        public string? UpdatedBy { get; set; }
     }
 }

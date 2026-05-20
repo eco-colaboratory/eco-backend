@@ -9,5 +9,6 @@ namespace Application.DTOs.FlowerTemplate
         public int BasePrice { get; set; }
         public string ImageUrl { get; set; } = string.Empty;
         public Guid? SynergyId { get; set; }
+        public bool IsDeleted { get; set; }
     }
 }
