@@ -131,6 +131,7 @@ builder.Services.AddTransient<IValidator<UpdateSynergyRequest>, UpdateSynergyVal
 builder.Services.AddTransient<IValidator<AddDecorRequest>, AddDecorValidator>();
 builder.Services.AddTransient<IValidator<UpdateDecorRequest>,UpdateDecorValidator>();
 builder.Services.AddTransient<IValidator<AddItemRequest>, AddItemValidator>();
+builder.Services.AddTransient<IValidator<UpdateItemRequest>, UpdateItemValidator>();
 
 //cors policy
 var allowedOrigin = Environment.GetEnvironmentVariable("ALLOWED_ORIGIN") ?? "http://localhost:5173";

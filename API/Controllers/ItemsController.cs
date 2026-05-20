@@ -63,5 +63,35 @@ namespace API.Controllers
             }
             return Ok(successResponse);
         }
+
+        [HttpPut("{id}")]
+        [ProducesResponseType(typeof(ApiResponse<ItemDto>), 200)]
+        [ProducesResponseType(typeof(ApiError), 400)]
+        [ProducesResponseType(typeof(ApiError), 404)]
+        [ProducesResponseType(typeof(ApiError), 500)]
+        public async Task<IActionResult> UpdateItem(string id, [FromBody] UpdateItemRequest request)
+        {
+            var (successResponse, errorResponse) = await _itemService.UpdateItemAsync(id, request);
+            if (errorResponse != null)
+            {
+                return StatusCode(errorResponse.Code ?? 400, errorResponse);
+            }
+            return Ok(successResponse);
+        }
+
+        [HttpDelete("{id}")]
+        [ProducesResponseType(typeof(ApiResponse<bool>), 200)]
+        [ProducesResponseType(typeof(ApiError), 400)]
+        [ProducesResponseType(typeof(ApiError), 404)]
+        [ProducesResponseType(typeof(ApiError), 500)]
+        public async Task<IActionResult> DeleteItem(string id)
+        {
+            var (successResponse, errorResponse) = await _itemService.DeleteItemAsync(id);
+            if (errorResponse != null)
+            {
+                return StatusCode(errorResponse.Code ?? 400, errorResponse);
+            }
+            return Ok(successResponse);
+        }
     }
 }
