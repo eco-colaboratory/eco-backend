@@ -13,5 +13,14 @@ namespace Domain.Entities
         
         public List<PlantedFlower> PlantedFlowers { get; set; } = new List<PlantedFlower>();
         public List<InventoryItem> InventoryItems { get; set; } = new List<InventoryItem>();    
+
+        public FlowerTemplate() { } 
+        public FlowerTemplate(string name, int basePrice, string imageUrl, Guid? synergyId = null)
+        {
+            Name = name;
+            BasePrice = basePrice;
+            ImageUrl = imageUrl;
+            SynergyId = synergyId;
+        }
     }
 }
