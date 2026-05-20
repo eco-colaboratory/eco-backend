@@ -1,12 +1,11 @@
 using Application.DTOs.Decor;
+using Application.DTOs.Decor;
 using Application.Helpers;
 using Application.Interfaces;
 using AutoMapper;
 using Domain.Entities;
 using Domain.Repositories;
-using Microsoft.Extensions.Logging;
-using System;
-using System.Threading.Tasks;
+using System.Collections.Generic;
 
 namespace Application.Services
 {
@@ -14,13 +13,45 @@ namespace Application.Services
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly IMapper _mapper;
-        private readonly ILogger<DecorService> _logger;
 
-        public DecorService(IUnitOfWork unitOfWork, IMapper mapper, ILogger<DecorService> logger)
+        public DecorService(IUnitOfWork unitOfWork, IMapper mapper)
         {
             _unitOfWork = unitOfWork;
             _mapper = mapper;
-            _logger = logger;
+        }
+
+        public async Task<(ApiResponse<DecorDto>? Success, ApiError? Error)> GetDecorByIdAsync(string id)
+        {
+            if (string.IsNullOrEmpty(id) || !Guid.TryParse(id, out Guid decorGuid))
+            {
+                return (null, ApiError.Create(400, "Invalid decor ID."));
+            }
+
+            var decor = await _unitOfWork.Decors.GetByIdAsync(decorGuid);
+            if (decor == null)
+            {
+                return (null, ApiError.Create(404, "Decor not found."));
+            }
+
+            var dto = _mapper.Map<DecorDto>(decor);
+            return (ApiResponse<DecorDto>.Create(dto, "Decor retrieved successfully."), null);
+        }
+
+        public async Task<(ApiResponse<IEnumerable<DecorDto>>? Success, ApiError? Error)> GetAllDecorsAsync(DecorQueryParameters queryParams)
+        {
+            var (decors, totalCount) = await _unitOfWork.Decors.GetDecorsAsync(
+                queryParams.IsDeleted,
+                queryParams.SortBy,
+                queryParams.SortDescending,
+                queryParams.Page,
+                queryParams.PageSize
+            );
+
+            var decorDtos = _mapper.Map<IEnumerable<DecorDto>>(decors);
+
+            var metaData = new PaginationMeta(totalCount, queryParams.PageSize, queryParams.Page);
+
+            return (ApiResponse<IEnumerable<DecorDto>>.Create(decorDtos, "Decors retrieved successfully.", metaData), null);
         }
 
         public async Task<(ApiResponse<DecorDto>? Success, ApiError? Error)> AddDecorAsync(AddDecorRequest request)

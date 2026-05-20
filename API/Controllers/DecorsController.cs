@@ -3,7 +3,6 @@ using Application.Helpers;
 using Application.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using System.Threading.Tasks;
 
 namespace API.Controllers
 {
@@ -17,6 +16,36 @@ namespace API.Controllers
         public DecorsController(IDecorService decorService)
         {
             _decorService = decorService;
+        }
+
+        [HttpGet]
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(ApiResponse<IEnumerable<DecorDto>>), 200)]
+        [ProducesResponseType(typeof(ApiError), 400)]
+        [ProducesResponseType(typeof(ApiError), 500)]
+        public async Task<IActionResult> GetAllDecors([FromQuery] DecorQueryParameters queryParams)
+        {
+            var (successResponse, errorResponse) = await _decorService.GetAllDecorsAsync(queryParams);
+            if (errorResponse != null)
+            {
+                return StatusCode(errorResponse.Code ?? 400, errorResponse);
+            }
+            return Ok(successResponse);
+        }
+
+        [HttpGet("{id}")]
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(ApiResponse<DecorDto>), 200)]
+        [ProducesResponseType(typeof(ApiError), 400)]
+        [ProducesResponseType(typeof(ApiError), 500)]
+        public async Task<IActionResult> GetDecorById(string id)
+        {
+            var (successResponse, errorResponse) = await _decorService.GetDecorByIdAsync(id);
+            if (errorResponse != null)
+            {
+                return StatusCode(errorResponse.Code ?? 400, errorResponse);
+            }
+            return Ok(successResponse);
         }
 
         [HttpPost]

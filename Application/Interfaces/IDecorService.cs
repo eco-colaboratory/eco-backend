@@ -1,5 +1,6 @@
 using Application.DTOs.Decor;
 using Application.Helpers;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace Application.Interfaces
@@ -7,5 +8,7 @@ namespace Application.Interfaces
     public interface IDecorService
     {
         Task<(ApiResponse<DecorDto>? Success, ApiError? Error)> AddDecorAsync(AddDecorRequest request);
+        Task<(ApiResponse<IEnumerable<DecorDto>>? Success, ApiError? Error)> GetAllDecorsAsync(DecorQueryParameters queryParams);
+        Task<(ApiResponse<DecorDto>? Success, ApiError? Error)> GetDecorByIdAsync(string id);
     }
 }
