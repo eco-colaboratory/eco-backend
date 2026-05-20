@@ -1,4 +1,5 @@
-﻿using Application.DTOs.FlowerTemplate;
+﻿using Application.DTOs.Decor;
+using Application.DTOs.FlowerTemplate;
 using Application.DTOs.Synergy;
 using Application.DTOs.User;
 using AutoMapper;
@@ -16,6 +17,9 @@ namespace Application.Mapper
 
             CreateMap<Synergy, SynergyDto>().ReverseMap();
             CreateMap<AddSynergyRequest, Synergy>().ReverseMap();
+
+            CreateMap<Decor, DecorDto>().ReverseMap();
+            CreateMap<AddDecorRequest, Decor>().ReverseMap();
         }
     }
 }

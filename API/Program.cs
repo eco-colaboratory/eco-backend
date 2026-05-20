@@ -1,5 +1,6 @@
 using API.FluentValidation;
 using Application.DTOs.Auth;
+using Application.DTOs.Decor;
 using Application.DTOs.FlowerTemplate;
 using Application.DTOs.Synergy;
 using Application.Interfaces;
@@ -111,9 +112,11 @@ builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepositor
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IFlowerTemplateRepository, FlowerTemplateRepository>();
 builder.Services.AddScoped<ISynergyRepository, SynergyRepository>();
+builder.Services.AddScoped<IDecorRepository, DecorRepository>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IFlowerTemplateService, FlowerTemplateService>();
 builder.Services.AddScoped<ISynergyService, SynergyService>();
+builder.Services.AddScoped<IDecorService, DecorService>();
 
 //DI for fluent validation
 builder.Services.AddFluentValidationAutoValidation();
@@ -122,6 +125,7 @@ builder.Services.AddTransient<IValidator<LoginRequest>, LoginValidator>();
 builder.Services.AddTransient<IValidator<AddFlowerTemplateRequest>, AddFlowerTemplateValidator>();
 builder.Services.AddTransient<IValidator<UpdateFlowerTemplateRequest>, UpdateFlowerTemplateValidator>();
 builder.Services.AddTransient<IValidator<AddSynergyRequest>, AddSynergyValidator>();
+builder.Services.AddTransient<IValidator<AddDecorRequest>, AddDecorValidator>();
 
 //cors policy
 var allowedOrigin = Environment.GetEnvironmentVariable("ALLOWED_ORIGIN") ?? "http://localhost:5173";
