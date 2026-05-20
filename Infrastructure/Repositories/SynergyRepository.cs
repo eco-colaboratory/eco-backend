@@ -14,6 +14,13 @@ namespace Infrastructure.Repositories
         {
         }
 
+        public async Task<Synergy?> GetSynergyWithTemplatesByIdAsync(System.Guid id)
+        {
+            return await _dbSet
+                .Include(s => s.FlowerTemplates)
+                .FirstOrDefaultAsync(s => s.Id == id);
+        }
+
         public async Task<(IEnumerable<Synergy> Synergies, int TotalCount)> GetSynergiesAsync(bool? isDeleted, string? sortBy, bool sortDescending, int page, int pageSize)
         {
             var query = _dbSet.AsQueryable();
