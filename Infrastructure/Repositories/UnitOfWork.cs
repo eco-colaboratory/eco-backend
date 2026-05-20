@@ -14,14 +14,16 @@ namespace Infrastructure.Repositories
         public IFlowerTemplateRepository FlowerTemplates { get; }
         public ISynergyRepository Synergies { get; }
         public IDecorRepository Decors { get; }
+        public IItemRepository Items { get; }
 
-        public UnitOfWork(AppDbContext context, IUserRepository users, IFlowerTemplateRepository flowerTemplates, ISynergyRepository synergies, IDecorRepository decors)
+        public UnitOfWork(AppDbContext context, IUserRepository users, IFlowerTemplateRepository flowerTemplates, ISynergyRepository synergies, IDecorRepository decors, IItemRepository items)
         {
             _context = context;
             Users = users;
             FlowerTemplates = flowerTemplates;
             Synergies = synergies;
             Decors = decors;
+            Items = items;
         }
 
         public async Task BeginTransactionAsync()

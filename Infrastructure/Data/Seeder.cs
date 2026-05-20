@@ -77,6 +77,22 @@ namespace Infrastructure.Data
                 context.FlowerTemplates.AddRange(flowerTemplates);
                 await context.SaveChangesAsync();
             }
+
+            //5. seed items
+            if (!context.Items.Any())
+            {
+                var items = new List<Item>
+                {
+                    new Item("Watering Can", 50, "", 10, ItemType.WATER, 5 ),
+                    new Item("Fertilizer", 100, "", 20, ItemType.FERTILIZER, 10),
+                    new Item("Pesticide", 150, "", 30, ItemType.PESTICIDE, 15),
+                    new Item("Super Watering Can", 200, "", 5, ItemType.WATER, 10),
+                    new Item("Super Fertilizer", 300, "", 10, ItemType.FERTILIZER, 20),
+                    new Item("Super Pesticide", 400, "", 15, ItemType.PESTICIDE, 30),
+                };
+                context.Items.AddRange(items);
+                await context.SaveChangesAsync();
+            }
         }
     }
 }
