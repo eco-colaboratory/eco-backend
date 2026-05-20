@@ -17,6 +17,19 @@ namespace API.Controllers
             _synergyService = synergyService;
         }
 
+        [HttpGet]
+        [ProducesResponseType(typeof(ApiResponse<IEnumerable<SynergyDto>>), 200)]
+        [ProducesResponseType(typeof(ApiError), 400)]
+        public async Task<IActionResult> GetSynergies([FromQuery] SynergyQueryParameters queryParams)
+        {
+            var (successResponse, errorResponse) = await _synergyService.GetSynergiesAsync(queryParams);
+            if (errorResponse != null)
+            {
+                return StatusCode(errorResponse.Code ?? 400, errorResponse);
+            }
+            return Ok(successResponse);
+        }
+
         [HttpPost]
         [Authorize(Roles = "Admin,SuperAdmin")]
         [ProducesResponseType(typeof(ApiResponse<SynergyDto>), 200)]
