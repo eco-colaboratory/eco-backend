@@ -11,5 +11,13 @@ namespace Domain.Entities
         //public Guid? ImageId { get; set; }
         //public Image? Image { get; set; }
         public List<InventoryItem> InventoryItems { get; set; } = new List<InventoryItem>();
+
+        public Decor() { }
+        public Decor(string name, int price, string imageUrl)
+        {
+            Name = name;
+            Price = price;
+            ImageUrl = imageUrl;
+        }
     }
 }
