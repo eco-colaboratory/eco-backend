@@ -1,11 +1,7 @@
 ﻿using Domain.Entities;
+
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using static System.Net.Mime.MediaTypeNames;
+
 
 namespace Infrastructure.Data
 {
@@ -16,6 +12,19 @@ namespace Infrastructure.Data
         }
         public DbSet<User> Users { get; set; }
         public DbSet<RefreshToken> RefreshTokens { get; set; }
+        public DbSet<Synergy> Synergies { get; set; }
+        public DbSet<FlowerTemplate> FlowerTemplates { get; set; }
+        public DbSet<PlantedFlower> PlantedFlowers { get; set; }
+        public DbSet<Item> Items { get; set; }
+        public DbSet<Decor> Decors { get; set; }
+        public DbSet<UserGarden> UserGardens { get; set; }
+        public DbSet<UserInventory> UserInventories { get; set; }
+        public DbSet<InventoryItem> InventoryItems { get; set; }
+        public DbSet<Plot> Plots { get; set; }
+        public DbSet<FocusSession> FocusSessions { get; set; }
+        public DbSet<ApiConfig> ApiConfigs { get; set; }
+        //public DbSet<Image> Images { get; set; }    
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<User>()
@@ -28,11 +37,102 @@ namespace Infrastructure.Data
             modelBuilder.Entity<RefreshToken>()
                 .HasKey(rt => rt.Id);
 
+
+            modelBuilder.Entity<Item>()
+                .Property(i => i.Type)
+                .HasConversion<string>();
+
+            modelBuilder.Entity<FocusSession>()
+                .Property(f => f.Status)
+                .HasConversion<string>();
+            //
+
             modelBuilder.Entity<User>()
                 .HasMany(u => u.RefreshTokens)
                 .WithOne(rt => rt.User)
                 .HasForeignKey(rt => rt.UserId)
                 .IsRequired();
+            modelBuilder.Entity<User>()
+                .HasMany(u => u.PlantedFlowers)
+                .WithOne(pf => pf.User)
+                .HasForeignKey(pf => pf.UserId)
+                .IsRequired();
+            modelBuilder.Entity<User>()
+               .HasMany(u => u.UserGardens)
+               .WithOne(ug => ug.User)
+               .HasForeignKey(ug => ug.UserId)
+               .IsRequired();
+            modelBuilder.Entity<User>()
+               .HasMany(u => u.FocusSessions)
+               .WithOne(fs => fs.User)
+               .HasForeignKey(fs => fs.UserId)
+               .IsRequired();
+
+            modelBuilder.Entity<User>()
+                .HasOne(u => u.UserInventory)
+                .WithOne(ui => ui.User)
+                .HasForeignKey<UserInventory>(ui => ui.UserId)
+                .IsRequired();
+
+            // Quan hệ Garden - Plot (1-N)
+            modelBuilder.Entity<UserGarden>()
+                .HasMany(g => g.Plots)
+                .WithOne(p => p.Garden)
+                .HasForeignKey(p => p.GardenId)
+                .OnDelete(DeleteBehavior.Cascade); // Khi một vườn bị xóa, tất cả các ô đất trong vườn đó cũng sẽ bị xóa
+
+            // Quan hệ Plot - PlantedFlower (1-1)
+            // Một ô đất chứa 1 cây, và 1 cây ứng với 1 ô đất
+            modelBuilder.Entity<Plot>()
+                .HasOne(p => p.PlantedFlower)
+                .WithOne(pf => pf.Plot)
+                .HasForeignKey<Plot>(p => p.PlantedFlowerId)
+                .IsRequired(false) // PlantedFlowerId có thể null, vì ô đất có thể chưa trồng cây
+                .OnDelete(DeleteBehavior.SetNull); // Khi cây bị xóa, ô đất vẫn tồn tại nhưng PlantedFlowerId sẽ được set null
+
+            // Quan hệ Inventory - InventoryItem (1-N)
+            modelBuilder.Entity<UserInventory>()
+                .HasMany(ui => ui.InventoryItems)
+                .WithOne(ii => ii.Inventory)
+                .HasForeignKey(ii => ii.InventoryId)
+                .OnDelete(DeleteBehavior.Cascade); // Khi một inventory bị xóa, tất cả các item trong inventory đó cũng sẽ bị xóa
+
+            //InventoryItem(optional)
+            modelBuilder.Entity<InventoryItem>()
+                .HasOne(ii => ii.FlowerTemplate)
+                .WithMany(ft => ft.InventoryItems)
+                .HasForeignKey(ii => ii.FlowerTemplateId)
+                .IsRequired(false)
+                .OnDelete(DeleteBehavior.SetNull); // Khi một FlowerTemplate bị xóa, các InventoryItem liên quan sẽ không bị xóa nhưng sẽ có FlowerTemplateId được set null
+
+            modelBuilder.Entity<InventoryItem>()
+                .HasOne(ii => ii.Item)
+                .WithMany(i => i.InventoryItems)
+                .HasForeignKey(ii => ii.ItemId)
+                .IsRequired(false)
+                .OnDelete(DeleteBehavior.SetNull); // Khi một Item bị xóa, các InventoryItem liên quan sẽ không bị xóa nhưng sẽ có ItemId được set null
+
+            modelBuilder.Entity<InventoryItem>()
+                .HasOne(ii => ii.Decor)
+                .WithMany(d => d.InventoryItems)
+                .HasForeignKey(ii => ii.DecorId)
+                .IsRequired(false)
+                .OnDelete(DeleteBehavior.SetNull); // Khi một Decor bị xóa, các InventoryItem liên quan sẽ không bị xóa nhưng sẽ có DecorId được set null
+
+            modelBuilder.Entity<FlowerTemplate>()
+                .HasOne(ft => ft.Synergy)
+                .WithMany(s => s.FlowerTemplates)
+                .HasForeignKey(ft => ft.SynergyId)
+                .IsRequired(false) // SynergyId có thể null, vì một FlowerTemplate có thể không thuộc về bất kỳ Synergy nào
+                .OnDelete(DeleteBehavior.SetNull); // Khi một Synergy bị xóa, các FlowerTemplate liên quan sẽ không bị xóa nhưng sẽ có SynergyId được set null
+        
+            ////image and decor
+            //modelBuilder.Entity<Decor>()
+            //    .HasOne(d => d.Image)
+            //    .WithOne(i => i.Decor)
+            //    .HasForeignKey<Image>(i => i.DecorId)
+            //    .IsRequired(false) // Image có thể không có DecorId, vì một Image có thể không thuộc về bất kỳ Decor nào
+            //    .OnDelete(DeleteBehavior.SetNull); // Khi một Decor bị xóa, Image liên quan sẽ không bị xóa nhưng sẽ có DecorId được set null
         }
     }
 }

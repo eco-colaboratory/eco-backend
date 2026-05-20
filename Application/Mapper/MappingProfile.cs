@@ -1,5 +1,8 @@
-﻿using AutoMapper;
-using static System.Net.Mime.MediaTypeNames;
+﻿using Application.DTOs.FlowerTemplate;
+using Application.DTOs.Synergy;
+using Application.DTOs.User;
+using AutoMapper;
+using Domain.Entities;
 
 namespace Application.Mapper
 {
@@ -7,7 +10,12 @@ namespace Application.Mapper
     {
         public MappingProfile()
         {
-          
+            CreateMap<User, UserDto>().ReverseMap();
+            CreateMap<FlowerTemplate, FlowerTemplateDto>().ReverseMap();
+            CreateMap<AddFlowerTemplateRequest, FlowerTemplate>().ReverseMap();
+
+            CreateMap<Synergy, SynergyDto>().ReverseMap();
+            CreateMap<AddSynergyRequest, Synergy>().ReverseMap();
         }
     }
 }

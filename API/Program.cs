@@ -1,8 +1,11 @@
 using API.FluentValidation;
 using Application.DTOs.Auth;
+using Application.DTOs.FlowerTemplate;
+using Application.DTOs.Synergy;
 using Application.Interfaces;
 using Application.Mapper;
 using Application.Services;
+using CloudinaryDotNet;
 using Domain.Repositories;
 using DotNetEnv;
 using FluentValidation;
@@ -88,15 +91,37 @@ builder.Services.AddRateLimiter(RateLimiterOptions =>
     RateLimiterOptions.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
 });
 
+//cloudinary
+var cloudName = Environment.GetEnvironmentVariable("CLOUDINARY_CLOUD_NAME");
+var apiKey = Environment.GetEnvironmentVariable("CLOUDINARY_API_KEY");
+var apiSecret = Environment.GetEnvironmentVariable("CLOUDINARY_API_SECRET");
+if (string.IsNullOrEmpty(cloudName) || string.IsNullOrEmpty(apiKey) || string.IsNullOrEmpty(apiSecret))
+{
+    throw new Exception("Cloudinary strings are missing in environment variables!");
+}
+builder.Services.AddSingleton<Cloudinary>(provider =>
+{
+    var account = new Account(cloudName, apiKey, apiSecret);
+    return new Cloudinary(account);
+});
+
 //DI
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
 builder.Services.AddScoped<IUserRepository, UserRepository>();
+builder.Services.AddScoped<IFlowerTemplateRepository, FlowerTemplateRepository>();
+builder.Services.AddScoped<ISynergyRepository, SynergyRepository>();
 builder.Services.AddScoped<IUserService, UserService>();
+builder.Services.AddScoped<IFlowerTemplateService, FlowerTemplateService>();
+builder.Services.AddScoped<ISynergyService, SynergyService>();
 
 //DI for fluent validation
 builder.Services.AddFluentValidationAutoValidation();
 builder.Services.AddTransient<IValidator<RegisterRequest>, RegisterValidator>();
 builder.Services.AddTransient<IValidator<LoginRequest>, LoginValidator>();
+builder.Services.AddTransient<IValidator<AddFlowerTemplateRequest>, AddFlowerTemplateValidator>();
+builder.Services.AddTransient<IValidator<UpdateFlowerTemplateRequest>, UpdateFlowerTemplateValidator>();
+builder.Services.AddTransient<IValidator<AddSynergyRequest>, AddSynergyValidator>();
 
 //cors policy
 var allowedOrigin = Environment.GetEnvironmentVariable("ALLOWED_ORIGIN") ?? "http://localhost:5173";
