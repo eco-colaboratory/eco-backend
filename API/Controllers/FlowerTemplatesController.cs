@@ -1,13 +1,9 @@
 using Application.DTOs.FlowerTemplate;
-using Application.DTOs.FlowerTemplate;
 using Application.DTOs.User;
 using Application.Helpers;
 using Application.Interfaces;
-using Application.Services;
-using Domain.Entities;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using System.Threading.Tasks;
 
 namespace API.Controllers
 {

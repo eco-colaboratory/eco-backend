@@ -23,7 +23,7 @@ namespace Infrastructure.Data
         public DbSet<Plot> Plots { get; set; }
         public DbSet<FocusSession> FocusSessions { get; set; }
         public DbSet<ApiConfig> ApiConfigs { get; set; }
-        public DbSet<Image> Images { get; set; }    
+        //public DbSet<Image> Images { get; set; }    
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -126,13 +126,13 @@ namespace Infrastructure.Data
                 .IsRequired(false) // SynergyId có thể null, vì một FlowerTemplate có thể không thuộc về bất kỳ Synergy nào
                 .OnDelete(DeleteBehavior.SetNull); // Khi một Synergy bị xóa, các FlowerTemplate liên quan sẽ không bị xóa nhưng sẽ có SynergyId được set null
         
-            //image and decor
-            modelBuilder.Entity<Decor>()
-                .HasOne(d => d.Image)
-                .WithOne(i => i.Decor)
-                .HasForeignKey<Image>(i => i.DecorId)
-                .IsRequired(false) // Image có thể không có DecorId, vì một Image có thể không thuộc về bất kỳ Decor nào
-                .OnDelete(DeleteBehavior.SetNull); // Khi một Decor bị xóa, Image liên quan sẽ không bị xóa nhưng sẽ có DecorId được set null
+            ////image and decor
+            //modelBuilder.Entity<Decor>()
+            //    .HasOne(d => d.Image)
+            //    .WithOne(i => i.Decor)
+            //    .HasForeignKey<Image>(i => i.DecorId)
+            //    .IsRequired(false) // Image có thể không có DecorId, vì một Image có thể không thuộc về bất kỳ Decor nào
+            //    .OnDelete(DeleteBehavior.SetNull); // Khi một Decor bị xóa, Image liên quan sẽ không bị xóa nhưng sẽ có DecorId được set null
         }
     }
 }

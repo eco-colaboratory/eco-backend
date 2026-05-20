@@ -90,8 +90,9 @@ namespace Infrastructure.Migrations
                     b.Property<string>("DeletedBy")
                         .HasColumnType("text");
 
-                    b.Property<Guid?>("ImageId")
-                        .HasColumnType("uuid");
+                    b.Property<string>("ImageUrl")
+                        .IsRequired()
+                        .HasColumnType("text");
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("boolean");
@@ -210,31 +211,6 @@ namespace Infrastructure.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("FocusSessions");
-                });
-
-            modelBuilder.Entity("Domain.Entities.Image", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid?>("DecorId")
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("PublicId")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<string>("Url")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("DecorId")
-                        .IsUnique();
-
-                    b.ToTable("Images");
                 });
 
             modelBuilder.Entity("Domain.Entities.InventoryItem", b =>
@@ -684,16 +660,6 @@ namespace Infrastructure.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("Domain.Entities.Image", b =>
-                {
-                    b.HasOne("Domain.Entities.Decor", "Decor")
-                        .WithOne("Image")
-                        .HasForeignKey("Domain.Entities.Image", "DecorId")
-                        .OnDelete(DeleteBehavior.SetNull);
-
-                    b.Navigation("Decor");
-                });
-
             modelBuilder.Entity("Domain.Entities.InventoryItem", b =>
                 {
                     b.HasOne("Domain.Entities.Decor", "Decor")
@@ -798,8 +764,6 @@ namespace Infrastructure.Migrations
 
             modelBuilder.Entity("Domain.Entities.Decor", b =>
                 {
-                    b.Navigation("Image");
-
                     b.Navigation("InventoryItems");
                 });
 
