@@ -61,5 +61,35 @@ namespace API.Controllers
             }
             return Ok(successResponse);
         }
+
+        [HttpPut("{id}")]
+        [ProducesResponseType(typeof(ApiResponse<DecorDto>), 200)]
+        [ProducesResponseType(typeof(ApiError), 400)]
+        [ProducesResponseType(typeof(ApiError), 404)]
+        [ProducesResponseType(typeof(ApiError), 500)]
+        public async Task<IActionResult> UpdateDecor(string id, [FromBody] UpdateDecorRequest request)
+        {
+            var (successResponse, errorResponse) = await _decorService.UpdateDecorAsync(id, request);
+            if (errorResponse != null)
+            {
+                return StatusCode(errorResponse.Code ?? 400, errorResponse);
+            }
+            return Ok(successResponse);
+        }
+
+        [HttpDelete("{id}")]
+        [ProducesResponseType(typeof(ApiResponse<bool>), 200)]
+        [ProducesResponseType(typeof(ApiError), 400)]
+        [ProducesResponseType(typeof(ApiError), 404)]
+        [ProducesResponseType(typeof(ApiError), 500)]
+        public async Task<IActionResult> DeleteDecor(string id)
+        {
+            var (successResponse, errorResponse) = await _decorService.DeleteDecorAsync(id);
+            if (errorResponse != null)
+            {
+                return StatusCode(errorResponse.Code ?? 400, errorResponse);
+            }
+            return Ok(successResponse);
+        }
     }
 }

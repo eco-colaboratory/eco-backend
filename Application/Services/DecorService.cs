@@ -62,14 +62,96 @@ namespace Application.Services
 
             await _unitOfWork.Decors.AddAsync(decor);
             var result = await _unitOfWork.CommitAsync();
-            
+
             if(result > 0)
             {
                 var decorDto = _mapper.Map<DecorDto>(decor);
                 return (ApiResponse<DecorDto>.Create(decorDto, "Decor added successfully"), null);
             }
             return (null, ApiError.Create(null, "Failed to add decor"));
+        }
 
+        public async Task<(ApiResponse<DecorDto>? Success, ApiError? Error)> UpdateDecorAsync(string id, UpdateDecorRequest request)
+        {
+            if (string.IsNullOrEmpty(id) || !Guid.TryParse(id, out Guid decorGuid))
+            {
+                return (null, ApiError.Create(400, "Invalid decor ID."));
+            }
+
+            var decor = await _unitOfWork.Decors.GetByIdAsync(decorGuid);
+            if (decor == null)
+            {
+                return (null, ApiError.Create(404, "Decor not found."));
+            }
+
+            if (decor.IsDeleted)
+            {
+                return (null, ApiError.Create(400, "Cannot update a deleted decor."));
+            }
+
+            bool isUpdated = false;
+
+            if (!string.IsNullOrEmpty(request.Name) && request.Name != decor.Name)
+            {
+                decor.Name = request.Name;
+                isUpdated = true;
+            }
+
+            if (request.Price.HasValue && request.Price.Value != decor.Price)
+            {
+                decor.Price = request.Price.Value;
+                isUpdated = true;
+            }
+
+            if (request.ImageUrl != null && request.ImageUrl != decor.ImageUrl)
+            {
+                decor.ImageUrl = request.ImageUrl;
+                isUpdated = true;
+            }
+
+            if (isUpdated)
+            {
+                await _unitOfWork.BeginTransactionAsync();
+                _unitOfWork.Decors.Update(decor);
+                var result = await _unitOfWork.CommitAsync();
+                if (result <= 0)
+                {
+                    return (null, ApiError.Create(500, "Failed to update decor."));
+                }
+            }
+
+            var dto = _mapper.Map<DecorDto>(decor);
+            return (ApiResponse<DecorDto>.Create(dto, "Decor updated successfully."), null);
+        }
+
+        public async Task<(ApiResponse<bool>? Success, ApiError? Error)> DeleteDecorAsync(string id)
+        {
+            if (string.IsNullOrEmpty(id) || !Guid.TryParse(id, out Guid decorGuid))
+            {
+                return (null, ApiError.Create(400, "Invalid decor ID."));
+            }
+
+            var decor = await _unitOfWork.Decors.GetByIdAsync(decorGuid);
+            if (decor == null)
+            {
+                return (null, ApiError.Create(404, "Decor not found."));
+            }
+
+            if (decor.IsDeleted)
+            {
+                return (null, ApiError.Create(400, "Decor is already deleted."));
+            }
+            await _unitOfWork.BeginTransactionAsync();
+            decor.IsDeleted = true;
+            _unitOfWork.Decors.Update(decor);
+            var result = await _unitOfWork.CommitAsync();
+
+            if (result > 0)
+            {
+                return (ApiResponse<bool>.Create(true, "Decor deleted successfully."), null);
+            }
+
+            return (null, ApiError.Create(500, "Failed to delete decor."));
         }
     }
 }
