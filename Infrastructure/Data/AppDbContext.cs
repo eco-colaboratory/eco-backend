@@ -46,7 +46,6 @@ namespace Infrastructure.Data
                 .Property(f => f.Status)
                 .HasConversion<string>();
             //
-
             modelBuilder.Entity<User>()
                 .HasMany(u => u.RefreshTokens)
                 .WithOne(rt => rt.User)

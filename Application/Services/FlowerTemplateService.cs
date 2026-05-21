@@ -39,7 +39,7 @@ namespace Application.Services
         public async Task<(ApiResponse<IEnumerable<FlowerTemplateDto>>? Success, ApiError? Error)> GetAllFlowerTemplatesAsync(FlowerTemplateQueryParameters queryParams)
         {
             var (templates, totalCount) = await _unitOfWork.FlowerTemplates.GetFlowerTemplatesAsync(
-                queryParams.SynergyId,
+                //queryParams.SynergyId,
                 queryParams.IsDeleted,
                 queryParams.SortBy,
                 queryParams.SortDescending,

@@ -11,7 +11,7 @@ namespace Infrastructure.Repositories
         {
         }
 
-        public async Task<(IEnumerable<FlowerTemplate> Templates, int TotalCount)> GetFlowerTemplatesAsync(Guid? synergyId, bool? isDeleted, string? sortBy, bool sortDescending, int page, int pageSize)
+        public async Task<(IEnumerable<FlowerTemplate> Templates, int TotalCount)> GetFlowerTemplatesAsync(bool? isDeleted, string? sortBy, bool sortDescending, int page, int pageSize)
         {
             var query = _dbSet.AsQueryable();
 
@@ -20,10 +20,10 @@ namespace Infrastructure.Repositories
                 query = query.Where(t => t.IsDeleted == isDeleted.Value);
             }
 
-            if (synergyId.HasValue)
-            {
-                query = query.Where(t => t.SynergyId == synergyId.Value);
-            }
+            //if (synergyId.HasValue)
+            //{
+            //    query = query.Where(t => t.SynergyId == synergyId.Value);
+            //}
 
             if (!string.IsNullOrWhiteSpace(sortBy))
             {
