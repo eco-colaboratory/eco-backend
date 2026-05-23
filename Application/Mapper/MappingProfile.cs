@@ -1,4 +1,5 @@
-﻿using Application.DTOs.Decor;
+﻿using Application.DTOs.ApiConfig;
+using Application.DTOs.Decor;
 using Application.DTOs.FlowerTemplate;
 using Application.DTOs.Item;
 using Application.DTOs.Synergy;
@@ -24,6 +25,9 @@ namespace Application.Mapper
 
             CreateMap<Item, ItemDto>().ReverseMap();
             CreateMap<AddItemRequest, Item>().ReverseMap();
+
+            CreateMap<ApiConfig, ApiConfigDto>();
+            CreateMap<AddApiConfigRequest, ApiConfig>();
         }
     }
 }

@@ -1,9 +1,11 @@
 using API.FluentValidation;
+using Application.DTOs.ApiConfig;
 using Application.DTOs.Auth;
 using Application.DTOs.Decor;
 using Application.DTOs.FlowerTemplate;
 using Application.DTOs.Item;
 using Application.DTOs.Synergy;
+using Application.Helpers;
 using Application.Interfaces;
 using Application.Mapper;
 using Application.Services;
@@ -37,7 +39,7 @@ builder.Services.Configure<Microsoft.AspNetCore.Mvc.ApiBehaviorOptions>(options 
             .SelectMany(kvp => kvp.Value!.Errors.Select(e => e.ErrorMessage))
             .ToList();
 
-        var apiError = Application.Helpers.ApiError.Create(400, "Validation failed", errors);
+        var apiError = ApiError.Create(400, string.Join("; ", errors));
         return new Microsoft.AspNetCore.Mvc.BadRequestObjectResult(apiError);
     };
 });
@@ -114,11 +116,13 @@ builder.Services.AddScoped<IFlowerTemplateRepository, FlowerTemplateRepository>(
 builder.Services.AddScoped<ISynergyRepository, SynergyRepository>();
 builder.Services.AddScoped<IDecorRepository, DecorRepository>();
 builder.Services.AddScoped<IItemRepository, ItemRepository>();
+builder.Services.AddScoped<IApiConfigRepository, ApiConfigRepository>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IFlowerTemplateService, FlowerTemplateService>();
 builder.Services.AddScoped<ISynergyService, SynergyService>();
 builder.Services.AddScoped<IDecorService, DecorService>();
 builder.Services.AddScoped<IItemService, ItemService>();
+builder.Services.AddScoped<IApiConfigService, ApiConfigService>();
 
 //DI for fluent validation
 builder.Services.AddFluentValidationAutoValidation();
@@ -132,6 +136,7 @@ builder.Services.AddTransient<IValidator<AddDecorRequest>, AddDecorValidator>();
 builder.Services.AddTransient<IValidator<UpdateDecorRequest>,UpdateDecorValidator>();
 builder.Services.AddTransient<IValidator<AddItemRequest>, AddItemValidator>();
 builder.Services.AddTransient<IValidator<UpdateItemRequest>, UpdateItemValidator>();
+builder.Services.AddTransient<IValidator<AddApiConfigRequest>, AddApiConfigValidator>();
 
 //cors policy
 var allowedOrigin = Environment.GetEnvironmentVariable("ALLOWED_ORIGIN") ?? "http://localhost:5173";

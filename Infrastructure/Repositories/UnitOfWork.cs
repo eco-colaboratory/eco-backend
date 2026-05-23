@@ -15,8 +15,9 @@ namespace Infrastructure.Repositories
         public ISynergyRepository Synergies { get; }
         public IDecorRepository Decors { get; }
         public IItemRepository Items { get; }
+        public IApiConfigRepository ApiConfigs { get; }
 
-        public UnitOfWork(AppDbContext context, IUserRepository users, IFlowerTemplateRepository flowerTemplates, ISynergyRepository synergies, IDecorRepository decors, IItemRepository items)
+        public UnitOfWork(AppDbContext context, IUserRepository users, IFlowerTemplateRepository flowerTemplates, ISynergyRepository synergies, IDecorRepository decors, IItemRepository items, IApiConfigRepository apiConfigs)
         {
             _context = context;
             Users = users;
@@ -24,6 +25,7 @@ namespace Infrastructure.Repositories
             Synergies = synergies;
             Decors = decors;
             Items = items;
+            ApiConfigs = apiConfigs;
         }
 
         public async Task BeginTransactionAsync()
