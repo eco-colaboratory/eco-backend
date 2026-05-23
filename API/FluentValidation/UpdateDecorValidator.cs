@@ -1,4 +1,5 @@
 using Application.DTOs.Decor;
+using Application.Helpers;
 using FluentValidation;
 
 namespace API.FluentValidation
@@ -10,7 +11,7 @@ namespace API.FluentValidation
             RuleFor(x => x.Price)
                 .GreaterThanOrEqualTo(0)
                 .When(x => x.Price.HasValue)
-                .WithMessage("Price must be greater than or equal to 0.");
+                .WithMessage(Constant.Validation.PriceGreaterThanOrEqualZero);
         }
     }
 }

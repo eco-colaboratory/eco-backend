@@ -1,16 +1,17 @@
 ﻿using Application.DTOs.Auth;
+using Application.Helpers;
 using FluentValidation;
 
 namespace API.FluentValidation
 {
     public class LoginValidator : AbstractValidator<LoginRequest>
-    { 
-        public LoginValidator() 
+    {
+        public LoginValidator()
         {
             RuleFor(x => x.Account)
-                .NotEmpty().WithMessage("Email or UserName is required.");
+                .NotEmpty().WithMessage(Constant.Validation.AccountRequired);
             RuleFor(x => x.Password)
-                .NotEmpty().WithMessage("Password is required.");
+                .NotEmpty().WithMessage(Constant.Validation.PasswordRequired);
         }
     }
 }

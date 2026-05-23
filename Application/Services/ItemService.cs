@@ -31,10 +31,10 @@ namespace Application.Services
             if (result > 0)
             {
                 var itemDto = _mapper.Map<ItemDto>(item);
-                return (ApiResponse<ItemDto>.Create(itemDto, "Item added successfully"), null);
+                return (ApiResponse<ItemDto>.Create(itemDto, Constant.Success.ItemAdded), null);
             }
 
-            return (null, ApiError.Create(500, "Failed to add item"));
+            return (null, ApiError.Create(500, Constant.Error.FailedToAddItem));
         }
 
         public async Task<(ApiResponse<IEnumerable<ItemDto>>? Success, ApiError? Error)> GetAllItemsAsync(ItemQueryParameters queryParams)
@@ -51,42 +51,42 @@ namespace Application.Services
             var itemDtos = _mapper.Map<IEnumerable<ItemDto>>(items);
             var metaData = new PaginationMeta(totalCount, queryParams.PageSize, queryParams.Page);
 
-            return (ApiResponse<IEnumerable<ItemDto>>.Create(itemDtos, "Items retrieved successfully.", metaData), null);
+            return (ApiResponse<IEnumerable<ItemDto>>.Create(itemDtos, Constant.Success.ItemsRetrieved, metaData), null);
         }
 
         public async Task<(ApiResponse<ItemDto>? Success, ApiError? Error)> GetItemByIdAsync(string id)
         {
             if (string.IsNullOrEmpty(id) || !Guid.TryParse(id, out Guid itemGuid))
             {
-                return (null, ApiError.Create(400, "Invalid item ID."));
+                return (null, ApiError.Create(400, Constant.Error.InvalidItemId));
             }
 
             var item = await _unitOfWork.Items.GetByIdAsync(itemGuid);
             if (item == null)
             {
-                return (null, ApiError.Create(404, "Item not found."));
+                return (null, ApiError.Create(404, Constant.Error.ItemNotFound));
             }
 
             var dto = _mapper.Map<ItemDto>(item);
-            return (ApiResponse<ItemDto>.Create(dto, "Item retrieved successfully."), null);
+            return (ApiResponse<ItemDto>.Create(dto, Constant.Success.ItemRetrieved), null);
         }
 
         public async Task<(ApiResponse<ItemDto>? Success, ApiError? Error)> UpdateItemAsync(string id, UpdateItemRequest request)
         {
             if (string.IsNullOrEmpty(id) || !Guid.TryParse(id, out Guid itemGuid))
             {
-                return (null, ApiError.Create(400, "Invalid item ID."));
+                return (null, ApiError.Create(400, Constant.Error.InvalidItemId));
             }
 
             var item = await _unitOfWork.Items.GetByIdAsync(itemGuid);
             if (item == null)
             {
-                return (null, ApiError.Create(404, "Item not found."));
+                return (null, ApiError.Create(404, Constant.Error.ItemNotFound));
             }
 
             if (item.IsDeleted)
             {
-                return (null, ApiError.Create(400, "Cannot update a deleted item."));
+                return (null, ApiError.Create(400, Constant.Error.CannotUpdateDeletedItem));
             }
 
             bool isUpdated = false;
@@ -134,30 +134,30 @@ namespace Application.Services
                 var result = await _unitOfWork.CommitAsync();
                 if (result <= 0)
                 {
-                    return (null, ApiError.Create(500, "Failed to update item."));
+                    return (null, ApiError.Create(500, Constant.Error.FailedToUpdateItem));
                 }
             }
 
             var dto = _mapper.Map<ItemDto>(item);
-            return (ApiResponse<ItemDto>.Create(dto, "Item updated successfully."), null);
+            return (ApiResponse<ItemDto>.Create(dto, Constant.Success.ItemUpdated), null);
         }
 
         public async Task<(ApiResponse<bool>? Success, ApiError? Error)> DeleteItemAsync(string id)
         {
             if (string.IsNullOrEmpty(id) || !Guid.TryParse(id, out Guid itemGuid))
             {
-                return (null, ApiError.Create(400, "Invalid item ID."));
+                return (null, ApiError.Create(400, Constant.Error.InvalidItemId));
             }
 
             var item = await _unitOfWork.Items.GetByIdAsync(itemGuid);
             if (item == null)
             {
-                return (null, ApiError.Create(404, "Item not found."));
+                return (null, ApiError.Create(404, Constant.Error.ItemNotFound));
             }
 
             if (item.IsDeleted)
             {
-                return (null, ApiError.Create(400, "Item is already deleted."));
+                return (null, ApiError.Create(400, Constant.Error.ItemAlreadyDeleted));
             }
             await _unitOfWork.BeginTransactionAsync();
             item.IsDeleted = true;
@@ -166,10 +166,10 @@ namespace Application.Services
 
             if (result > 0)
             {
-                return (ApiResponse<bool>.Create(true, "Item deleted successfully."), null);
+                return (ApiResponse<bool>.Create(true, Constant.Success.ItemDeleted), null);
             }
 
-            return (null, ApiError.Create(500, "Failed to delete item."));
+            return (null, ApiError.Create(500, Constant.Error.FailedToDeleteItem));
         }
     }
 }

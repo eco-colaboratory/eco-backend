@@ -20,26 +20,24 @@ namespace Application.Services
 
         public async Task<(ApiResponse<FlowerTemplateDto>? Success, ApiError? Error)> GetFlowerTemplateByIdAsync(string id)
         {
-            //check id is null or empty and is valid guid
             if (string.IsNullOrEmpty(id) || !Guid.TryParse(id, out Guid flowerGuid))
             {
-                return (null, ApiError.Create(400, "Invalid flower template ID."));
+                return (null, ApiError.Create(400, Constant.Error.InvalidFlowerTemplateId));
             }
 
             var flowerTemplate = await _unitOfWork.FlowerTemplates.GetByIdAsync(flowerGuid);
             if (flowerTemplate == null)
             {
-                return (null, ApiError.Create(404, "Flower template not found."));
+                return (null, ApiError.Create(404, Constant.Error.FlowerTemplateNotFound));
             }
 
             var dto = _mapper.Map<FlowerTemplateDto>(flowerTemplate);
-            return (ApiResponse<FlowerTemplateDto>.Create(dto, "Flower template retrieved successfully."), null);
+            return (ApiResponse<FlowerTemplateDto>.Create(dto, Constant.Success.FlowerTemplateRetrieved), null);
         }
 
         public async Task<(ApiResponse<IEnumerable<FlowerTemplateDto>>? Success, ApiError? Error)> GetAllFlowerTemplatesAsync(FlowerTemplateQueryParameters queryParams)
         {
             var (templates, totalCount) = await _unitOfWork.FlowerTemplates.GetFlowerTemplatesAsync(
-                //queryParams.SynergyId,
                 queryParams.IsDeleted,
                 queryParams.SortBy,
                 queryParams.SortDescending,
@@ -51,7 +49,7 @@ namespace Application.Services
 
             var metaData = new PaginationMeta(totalCount, queryParams.PageSize, queryParams.Page);
 
-            return (ApiResponse<IEnumerable<FlowerTemplateDto>>.Create(templateDtos, "Flower templates retrieved successfully.", metaData), null);
+            return (ApiResponse<IEnumerable<FlowerTemplateDto>>.Create(templateDtos, Constant.Success.FlowerTemplatesRetrieved, metaData), null);
         }
 
         public async Task<(ApiResponse<FlowerTemplateDto>? Success, ApiError? Error)> AddFlowerTemplateAsync(AddFlowerTemplateRequest request)
@@ -61,7 +59,7 @@ namespace Application.Services
                 var synergy = await _unitOfWork.Synergies.GetByIdAsync(request.SynergyId.Value);
                 if (synergy == null)
                 {
-                    return (null, ApiError.Create(400, "Synergy when creating flower template does not exist."));
+                    return (null, ApiError.Create(400, Constant.Error.SynergyNotExistWhenCreatingFlowerTemplate));
                 }
             }
 
@@ -75,9 +73,9 @@ namespace Application.Services
             if(rs > 0)
             {
                 var dto = _mapper.Map<FlowerTemplateDto>(flowerTemplate);
-                return (ApiResponse<FlowerTemplateDto>.Create(dto, "Flower template added successfully"), null);
+                return (ApiResponse<FlowerTemplateDto>.Create(dto, Constant.Success.FlowerTemplateAdded), null);
             }
-           return (null, ApiError.Create(500, "Failed to add flower template"));
+           return (null, ApiError.Create(500, Constant.Error.FailedToAddFlowerTemplate));
 
         }
 
@@ -85,18 +83,18 @@ namespace Application.Services
         {
             if (string.IsNullOrEmpty(id) || !Guid.TryParse(id, out Guid flowerGuid))
             {
-                return (null, ApiError.Create(400, "Invalid flower template ID."));
+                return (null, ApiError.Create(400, Constant.Error.InvalidFlowerTemplateId));
             }
 
             var flowerTemplate = await _unitOfWork.FlowerTemplates.GetByIdAsync(flowerGuid);
             if (flowerTemplate == null)
             {
-                return (null, ApiError.Create(404, "Flower template not found."));
+                return (null, ApiError.Create(404, Constant.Error.FlowerTemplateNotFound));
             }
 
             if (flowerTemplate.IsDeleted)
             {
-                return (null, ApiError.Create(400, "Cannot update a deleted flower template."));
+                return (null, ApiError.Create(400, Constant.Error.CannotUpdateDeletedFlowerTemplate));
             }
 
             await _unitOfWork.BeginTransactionAsync();
@@ -125,7 +123,7 @@ namespace Application.Services
                 var synergy = await _unitOfWork.Synergies.GetByIdAsync(request.SynergyId.Value);
                 if (synergy == null)
                 {
-                    return (null, ApiError.Create(400, "Synergy when updating flower template does not exist."));
+                    return (null, ApiError.Create(400, Constant.Error.SynergyNotExistWhenUpdatingFlowerTemplate));
                 }
                 flowerTemplate.SynergyId = request.SynergyId.Value;
             }
@@ -136,28 +134,28 @@ namespace Application.Services
             if (rs > 0)
             {
                 var dto = _mapper.Map<FlowerTemplateDto>(flowerTemplate);
-                return (ApiResponse<FlowerTemplateDto>.Create(dto, "Flower template updated successfully."), null);
+                return (ApiResponse<FlowerTemplateDto>.Create(dto, Constant.Success.FlowerTemplateUpdated), null);
             }
 
-            return (null, ApiError.Create(500, "Failed to update flower template."));
+            return (null, ApiError.Create(500, Constant.Error.FailedToUpdateFlowerTemplate));
         }
 
         public async Task<(ApiResponse<bool>? Success, ApiError? Error)> DeleteFlowerTemplateAsync(string id)
         {
             if (string.IsNullOrEmpty(id) || !Guid.TryParse(id, out Guid flowerGuid))
             {
-                return (null, ApiError.Create(400, "Invalid flower template ID."));
+                return (null, ApiError.Create(400, Constant.Error.InvalidFlowerTemplateId));
             }
 
             var flowerTemplate = await _unitOfWork.FlowerTemplates.GetByIdAsync(flowerGuid);
             if (flowerTemplate == null)
             {
-                return (null, ApiError.Create(404, "Flower template not found."));
+                return (null, ApiError.Create(404, Constant.Error.FlowerTemplateNotFound));
             }
 
             if(flowerTemplate.IsDeleted)
             {
-                return (null, ApiError.Create(400, "Flower template is already deleted."));
+                return (null, ApiError.Create(400, Constant.Error.FlowerTemplateAlreadyDeleted));
             }
 
             await _unitOfWork.BeginTransactionAsync();
@@ -170,10 +168,10 @@ namespace Application.Services
 
             if (rs > 0)
             {
-                return (ApiResponse<bool>.Create(true, "Flower template deleted successfully."), null);
+                return (ApiResponse<bool>.Create(true, Constant.Success.FlowerTemplateDeleted), null);
             }
 
-            return (null, ApiError.Create(500, "Failed to delete flower template."));
+            return (null, ApiError.Create(500, Constant.Error.FailedToDeleteFlowerTemplate));
         }
     }
 }

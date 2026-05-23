@@ -1,4 +1,5 @@
 using Application.DTOs.Synergy;
+using Application.Helpers;
 using FluentValidation;
 
 namespace API.FluentValidation
@@ -10,12 +11,12 @@ namespace API.FluentValidation
             RuleFor(x => x.XpPlus)
                 .GreaterThanOrEqualTo(0)
                 .When(x => x.XpPlus.HasValue)
-                .WithMessage("XpPlus must be greater than or equal to 0.");
+                .WithMessage(Constant.Validation.XpPlusGreaterThanOrEqualZero);
 
             RuleFor(x => x.CooldownMinus)
                 .GreaterThanOrEqualTo(0)
                 .When(x => x.CooldownMinus.HasValue)
-                .WithMessage("CooldownMinus must be greater than or equal to 0.");
+                .WithMessage(Constant.Validation.CooldownMinusGreaterThanOrEqualZero);
         }
     }
 }

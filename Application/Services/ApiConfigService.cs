@@ -31,10 +31,10 @@ namespace Application.Services
             if (result > 0)
             {
                 var dto = _mapper.Map<ApiConfigDto>(config);
-                return (ApiResponse<ApiConfigDto>.Create(dto, "ApiConfig added successfully"), null);
+                return (ApiResponse<ApiConfigDto>.Create(dto, Constant.Success.ApiConfigAdded), null);
             }
 
-            return (null, ApiError.Create(500, "Failed to add ApiConfig"));
+            return (null, ApiError.Create(500, Constant.Error.FailedToAddApiConfig));
         }
     }
 }
