@@ -1,4 +1,5 @@
 using Application.DTOs.ApiConfig;
+using Application.Helpers;
 using FluentValidation;
 
 namespace API.FluentValidation
@@ -8,21 +9,16 @@ namespace API.FluentValidation
         public AddApiConfigValidator()
         {
             RuleFor(x => x.Name)
-                .NotEmpty().WithMessage("Name is required.");
+                .NotEmpty().WithMessage(Constant.Validation.NameRequired);
 
             RuleFor(x => x.BaseUrl)
-                .NotEmpty().WithMessage("BaseUrl is required.");
-                //.Must(BeValidUrl).WithMessage("BaseUrl must be a valid URL.");
+                .NotEmpty().WithMessage(Constant.Validation.BaseUrlRequired);
 
             RuleFor(x => x.ApiKey)
-                .NotEmpty().WithMessage("ApiKey is required.");
+                .NotEmpty().WithMessage(Constant.Validation.ApiKeyRequired);
 
             RuleFor(x => x.RefreshInterval)
-                .GreaterThan(0).WithMessage("RefreshInterval must be greater than 0.");
+                .GreaterThan(0).WithMessage(Constant.Validation.RefreshIntervalGreaterThanZero);
         }
-
-        private static bool BeValidUrl(string url) =>
-            Uri.TryCreate(url, UriKind.Absolute, out var result)
-            && (result.Scheme == Uri.UriSchemeHttp || result.Scheme == Uri.UriSchemeHttps);
     }
 }

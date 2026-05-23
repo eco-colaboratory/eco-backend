@@ -1,4 +1,5 @@
 using Application.DTOs.FlowerTemplate;
+using Application.Helpers;
 using FluentValidation;
 
 namespace API.FluentValidation
@@ -8,10 +9,10 @@ namespace API.FluentValidation
         public AddFlowerTemplateValidator()
         {
             RuleFor(x => x.Name)
-                .NotEmpty().WithMessage("Name is required.");
+                .NotEmpty().WithMessage(Constant.Validation.NameRequired);
 
             RuleFor(x => x.BasePrice)
-                .GreaterThanOrEqualTo(0).WithMessage("BasePrice must be greater than or equal to 0.");
+                .GreaterThanOrEqualTo(0).WithMessage(Constant.Validation.BasePriceGreaterThanOrEqualZero);
         }
     }
 }

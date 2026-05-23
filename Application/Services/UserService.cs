@@ -24,7 +24,7 @@ namespace Application.Services
         {
             if (string.IsNullOrWhiteSpace(request.Account) || string.IsNullOrWhiteSpace(request.Password))
             {
-                return (null, ApiError.Create(400, "Account and Password are required."));
+                return (null, ApiError.Create(400, Constant.Error.AccountAndPasswordRequired));
             }
 
             var user = await _unitOfWork.Users.GetByEmailAsync(request.Account) 
@@ -32,18 +32,18 @@ namespace Application.Services
 
             if (user == null || !PasswordHasher.VerifyPassword(request.Password, user.HashedPassword))
             {
-                return (null, ApiError.Create(401, "Invalid account or password."));
+                return (null, ApiError.Create(401, Constant.Error.InvalidAccountOrPassword));
                 //401 là lỗi xác thực, có nghĩa là người dùng đã cung cấp thông tin đăng nhập không hợp lệ (email/username hoặc password).
             }
 
             if (user.IsDeleted)
             {
-                return (null, ApiError.Create(403, "Account has been deleted."));
+                return (null, ApiError.Create(403, Constant.Error.AccountDeleted));
             }
 
             if (user.IsBanned)
             {
-                return (null, ApiError.Create(403, "Account has been banned. Please contact support."));
+                return (null, ApiError.Create(403, Constant.Error.AccountBanned));
             }
 
             var accessToken = JwtHelper.CreateToken(user);
@@ -67,9 +67,9 @@ namespace Application.Services
                     AccessToken = accessToken,
                     RefreshToken = refreshTokenString
                 };
-                return (ApiResponse<LoginResponse>.Create(loginResponse, "Login successful."), null);
+                return (ApiResponse<LoginResponse>.Create(loginResponse, Constant.Success.LoginSuccessful), null);
             }
-            return (null, ApiError.Create(500, "Login failed by server. Please try again."));
+            return (null, ApiError.Create(500, Constant.Error.LoginFailed));
         }
 
         public async Task<(ApiResponse<RegisterResponse>? Success, ApiError? Error)> Register(RegisterRequest request)
@@ -79,7 +79,7 @@ namespace Application.Services
                 var existingEmail = await _unitOfWork.Users.GetByEmailAsync(request.Email);
                 if (existingEmail != null)
                 {
-                    return (null, ApiError.Create(400, "Email already in use."));
+                    return (null, ApiError.Create(400, Constant.Error.EmailAlreadyInUse));
                 }
             }
 
@@ -88,7 +88,7 @@ namespace Application.Services
                 var existingUsername = await _unitOfWork.Users.GetByUsernameAsync(request.Username);
                 if (existingUsername != null)
                 {
-                    return (null, ApiError.Create(400, "Username already in use."));
+                    return (null, ApiError.Create(400, Constant.Error.UsernameAlreadyInUse));
                     //400 là lỗi client, có nghĩa là yêu cầu không hợp lệ do dữ liệu đầu vào không đúng hoặc thiếu thông tin cần thiết.
                     //Trong trường hợp này, nếu email hoặc username đã tồn tại, server sẽ trả về lỗi 400 để thông báo rằng
                     //yêu cầu đăng ký không thể hoàn thành vì thông tin đã được sử dụng trước đó.
@@ -131,10 +131,10 @@ namespace Application.Services
                     RefreshToken = refreshTokenString
                 };
 
-                return (ApiResponse<RegisterResponse>.Create(registerResponse, "Registration successful."), null);
+                return (ApiResponse<RegisterResponse>.Create(registerResponse, Constant.Success.RegistrationSuccessful), null);
             }
 
-            return (null, ApiError.Create(500, "Registration failed. Please try again."));
+            return (null, ApiError.Create(500, Constant.Error.RegistrationFailed));
             //500 là lỗi server, có thể do lỗi database hoặc lỗi không xác định nào đó xảy ra trong quá trình đăng ký.
             //Nó cho biết rằng yêu cầu đã được gửi đến server nhưng server không thể hoàn thành yêu cầu do một lỗi nội bộ.
         }
@@ -143,7 +143,7 @@ namespace Application.Services
         {
             if (string.IsNullOrWhiteSpace(request.RefreshToken))
             {
-                return (null, ApiError.Create(400, "Refresh Token is required."));
+                return (null, ApiError.Create(400, Constant.Error.RefreshTokenRequired));
             }
 
             var hashedToken = RefreshTokenHelper.HashRefreshToken(request.RefreshToken);
@@ -152,14 +152,14 @@ namespace Application.Services
 
             if (user == null)
             {
-                return (null, ApiError.Create(401, "Invalid refresh token."));
+                return (null, ApiError.Create(401, Constant.Error.InvalidRefreshToken));
             }
 
             var tokenEntity = user.RefreshTokens.FirstOrDefault(rt => rt.HashedToken == hashedToken);
 
             if (tokenEntity == null || tokenEntity.ExpiresAt < DateTime.UtcNow)
             {
-                return (null, ApiError.Create(401, "Invalid or expired refresh token."));
+                return (null, ApiError.Create(401, Constant.Error.InvalidOrExpiredRefreshToken));
             }
             await _unitOfWork.BeginTransactionAsync();
             user.RefreshTokens.Remove(tokenEntity);
@@ -185,9 +185,9 @@ namespace Application.Services
                     AccessToken = newAccessToken,
                     RefreshToken = newRefreshTokenString
                 };
-                return (ApiResponse<RefreshTokenResponse>.Create(refreshTokenResponse, "Token refreshed successfully."), null);
+                return (ApiResponse<RefreshTokenResponse>.Create(refreshTokenResponse, Constant.Success.TokenRefreshed), null);
             }
-            return (null, ApiError.Create(500, "Failed to refresh token. Please try again."));
+            return (null, ApiError.Create(500, Constant.Error.FailedToRefreshToken));
         }
 
         public async Task<(ApiResponse<string>? Success, ApiError? Error)> BanUserAsync(string userId)
@@ -195,24 +195,24 @@ namespace Application.Services
             //check if userId is empty, null or userId is not a valid guid
             if (string.IsNullOrWhiteSpace(userId) || !Guid.TryParse(userId, out Guid userGuid))
             {
-                return (null, ApiError.Create(400, "Invalid user ID."));
+                return (null, ApiError.Create(400, Constant.Error.InvalidUserId));
             }
 
 
             var user = await _unitOfWork.Users.GetByIdAsync(userGuid);
             if (user == null)
             {
-                return (null, ApiError.Create(404, "User not found."));
+                return (null, ApiError.Create(404, Constant.Error.UserNotFound));
             }
 
             if (user.Role != UserRole.Player)
             {
-                return (null, ApiError.Create(403, "Only users with Player role can be banned."));
+                return (null, ApiError.Create(403, Constant.Error.OnlyPlayerCanBeBanned));
             }
 
             if (user.IsBanned)
             {
-                return (null, ApiError.Create(400, "User is already banned."));
+                return (null, ApiError.Create(400, Constant.Error.UserAlreadyBanned));
             }
 
             await _unitOfWork.BeginTransactionAsync();
@@ -223,10 +223,10 @@ namespace Application.Services
 
             if (rs > 0)
             {
-                return (ApiResponse<string>.Create("Banned successfully", "User has been banned successfully."), null);
+                return (ApiResponse<string>.Create(Constant.Success.BannedSuccessfully, Constant.Success.UserBanned), null);
             }
 
-            return (null, ApiError.Create(500, "Failed to ban user. Please try again."));
+            return (null, ApiError.Create(500, Constant.Error.FailedToBanUser));
         }
 
         public async Task<(ApiResponse<IEnumerable<UserDto>>? Success, ApiError? Error)> GetAllPlayersAsync(UserQueryParameters queryParams)
@@ -254,26 +254,26 @@ namespace Application.Services
 
             var metaData = new PaginationMeta(totalCount, queryParams.PageSize, queryParams.Page);
 
-            return (ApiResponse<IEnumerable<UserDto>>.Create(userDtos, "Players retrieved successfully.", metaData), null);
+            return (ApiResponse<IEnumerable<UserDto>>.Create(userDtos, Constant.Success.PlayersRetrieved, metaData), null);
         }
 
         public async Task<(ApiResponse<UserDto>? Success, ApiError? Error)> GetUserByIdAsync(string userId)
         {
             if (string.IsNullOrWhiteSpace(userId) || !Guid.TryParse(userId, out Guid userGuid))
             {
-                return (null, ApiError.Create(400, "Invalid user ID."));
+                return (null, ApiError.Create(400, Constant.Error.InvalidUserId));
             }
 
             var user = await _unitOfWork.Users.GetByIdAsync(userGuid);
             if (user == null)
             {
-                return (null, ApiError.Create(404, "User not found."));
+                return (null, ApiError.Create(404, Constant.Error.UserNotFound));
             }
 
             //map user to userDto
             var userDto = mapper.Map<UserDto>(user);
 
-            return (ApiResponse<UserDto>.Create(userDto, "User retrieved successfully."), null);
+            return (ApiResponse<UserDto>.Create(userDto, Constant.Success.UserRetrieved), null);
         }
     }
 }

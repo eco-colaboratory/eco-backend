@@ -1,4 +1,5 @@
 using Application.DTOs.Synergy;
+using Application.Helpers;
 using FluentValidation;
 
 namespace API.FluentValidation
@@ -8,13 +9,13 @@ namespace API.FluentValidation
         public AddSynergyValidator()
         {
             RuleFor(x => x.Name)
-                .NotEmpty().WithMessage("Name is required.");
+                .NotEmpty().WithMessage(Constant.Validation.NameRequired);
 
             RuleFor(x => x.XpPlus)
-                .GreaterThanOrEqualTo(0).WithMessage("XpPlus must be greater than or equal to 0.");
+                .GreaterThanOrEqualTo(0).WithMessage(Constant.Validation.XpPlusGreaterThanOrEqualZero);
 
             RuleFor(x => x.CooldownMinus)
-                .GreaterThanOrEqualTo(0).WithMessage("CooldownMinus must be greater than or equal to 0.");
+                .GreaterThanOrEqualTo(0).WithMessage(Constant.Validation.CooldownMinusGreaterThanOrEqualZero);
         }
     }
 }

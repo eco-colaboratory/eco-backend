@@ -1,0 +1,128 @@
+﻿namespace Application.Helpers
+{
+    public static class Constant
+    {
+        public static class Validation
+        {
+            public const string NameRequired = "Tên là bắt buộc.";
+            public const string BaseUrlRequired = "BaseUrl là bắt buộc.";
+            public const string ApiKeyRequired = "ApiKey là bắt buộc.";
+            public const string RefreshIntervalGreaterThanZero = "RefreshInterval phải lớn hơn 0.";
+            public const string BasePriceGreaterThanOrEqualZero = "Giá cơ bản phải lớn hơn hoặc bằng 0.";
+            public const string XpPlusGreaterThanOrEqualZero = "XpPlus phải lớn hơn hoặc bằng 0.";
+            public const string CooldownMinusGreaterThanOrEqualZero = "CooldownMinus phải lớn hơn hoặc bằng 0.";
+            public const string PriceGreaterThanOrEqualZero = "Giá phải lớn hơn hoặc bằng 0.";
+            public const string CooldownTimeGreaterThanOrEqualZero = "CooldownTime phải lớn hơn hoặc bằng 0.";
+            public const string ReceivedExpGreaterThanOrEqualZero = "ReceivedExp phải lớn hơn hoặc bằng 0.";
+            public const string InvalidItemType = "Loại vật phẩm không hợp lệ.";
+            public const string FirstNameRequired = "Họ là bắt buộc.";
+            public const string FirstNameMaxLength = "Họ không được vượt quá 50 ký tự.";
+            public const string LastNameRequired = "Tên là bắt buộc.";
+            public const string LastNameMaxLength = "Tên không được vượt quá 50 ký tự.";
+            public const string PasswordRequired = "Mật khẩu là bắt buộc.";
+            public const string PasswordMinLength = "Mật khẩu phải có ít nhất 6 ký tự.";
+            public const string EmailOrUsernameRequired = "Phải cung cấp Email hoặc Username.";
+            public const string ValidEmailRequired = "Email phải hợp lệ.";
+            public const string UsernameMinLength = "Username phải có ít nhất 3 ký tự.";
+            public const string AccountRequired = "Email hoặc Username là bắt buộc.";
+        }
+
+        public static class Success
+        {
+            public const string ApiConfigAdded = "Thêm cấu hình API thành công.";
+            public const string ItemAdded = "Thêm vật phẩm thành công.";
+            public const string ItemsRetrieved = "Lấy danh sách vật phẩm thành công.";
+            public const string ItemRetrieved = "Lấy thông tin vật phẩm thành công.";
+            public const string ItemUpdated = "Cập nhật vật phẩm thành công.";
+            public const string ItemDeleted = "Xóa vật phẩm thành công.";
+            public const string DecorRetrieved = "Lấy thông tin trang trí thành công.";
+            public const string DecorsRetrieved = "Lấy danh sách trang trí thành công.";
+            public const string DecorAdded = "Thêm trang trí thành công.";
+            public const string DecorUpdated = "Cập nhật trang trí thành công.";
+            public const string DecorDeleted = "Xóa trang trí thành công.";
+            public const string FlowerTemplateRetrieved = "Lấy thông tin mẫu hoa thành công.";
+            public const string FlowerTemplatesRetrieved = "Lấy danh sách mẫu hoa thành công.";
+            public const string FlowerTemplateAdded = "Thêm mẫu hoa thành công.";
+            public const string FlowerTemplateUpdated = "Cập nhật mẫu hoa thành công.";
+            public const string FlowerTemplateDeleted = "Xóa mẫu hoa thành công.";
+            public const string SynergiesRetrieved = "Lấy danh sách synergy thành công.";
+            public const string SynergyRetrieved = "Lấy thông tin synergy thành công.";
+            public const string SynergyAdded = "Thêm synergy thành công.";
+            public const string SynergyUpdated = "Cập nhật synergy thành công.";
+            public const string SynergyDeleted = "Xóa synergy thành công.";
+            public const string LoginSuccessful = "Đăng nhập thành công.";
+            public const string RegistrationSuccessful = "Đăng ký thành công.";
+            public const string TokenRefreshed = "Làm mới token thành công.";
+            public const string UserBanned = "Người dùng đã bị cấm thành công.";
+            public const string BannedSuccessfully = "Cấm thành công.";
+            public const string PlayersRetrieved = "Lấy danh sách người chơi thành công.";
+            public const string UserRetrieved = "Lấy thông tin người dùng thành công.";
+        }
+
+        public static class Error
+        {
+            public const string FailedToAddApiConfig = "Thêm cấu hình API thất bại.";
+            public const string InvalidItemId = "ID vật phẩm không hợp lệ.";
+            public const string ItemNotFound = "Không tìm thấy vật phẩm.";
+            public const string CannotUpdateDeletedItem = "Không thể cập nhật vật phẩm đã bị xóa.";
+            public const string FailedToAddItem = "Thêm vật phẩm thất bại.";
+            public const string FailedToUpdateItem = "Cập nhật vật phẩm thất bại.";
+            public const string ItemAlreadyDeleted = "Vật phẩm đã bị xóa trước đó.";
+            public const string FailedToDeleteItem = "Xóa vật phẩm thất bại.";
+            public const string InvalidDecorId = "ID trang trí không hợp lệ.";
+            public const string DecorNotFound = "Không tìm thấy trang trí.";
+            public const string FailedToAddDecor = "Thêm trang trí thất bại.";
+            public const string CannotUpdateDeletedDecor = "Không thể cập nhật trang trí đã bị xóa.";
+            public const string FailedToUpdateDecor = "Cập nhật trang trí thất bại.";
+            public const string DecorAlreadyDeleted = "Trang trí đã bị xóa trước đó.";
+            public const string FailedToDeleteDecor = "Xóa trang trí thất bại.";
+            public const string InvalidFlowerTemplateId = "ID mẫu hoa không hợp lệ.";
+            public const string FlowerTemplateNotFound = "Không tìm thấy mẫu hoa.";
+            public const string SynergyNotExistWhenCreatingFlowerTemplate = "Synergy khi tạo mẫu hoa không tồn tại.";
+            public const string FailedToAddFlowerTemplate = "Thêm mẫu hoa thất bại.";
+            public const string CannotUpdateDeletedFlowerTemplate = "Không thể cập nhật mẫu hoa đã bị xóa.";
+            public const string SynergyNotExistWhenUpdatingFlowerTemplate = "Synergy khi cập nhật mẫu hoa không tồn tại.";
+            public const string FailedToUpdateFlowerTemplate = "Cập nhật mẫu hoa thất bại.";
+            public const string FlowerTemplateAlreadyDeleted = "Mẫu hoa đã bị xóa trước đó.";
+            public const string FailedToDeleteFlowerTemplate = "Xóa mẫu hoa thất bại.";
+            public const string FlowerTemplateNotFoundById = "Mẫu hoa có ID '{0}' không tồn tại.";
+            public const string SynergyIdRequired = "ID synergy là bắt buộc.";
+            public const string InvalidSynergyIdFormat = "Định dạng ID synergy không hợp lệ.";
+            public const string SynergyNotFound = "Không tìm thấy synergy.";
+            public const string FailedToAddSynergy = "Thêm synergy thất bại. Vui lòng thử lại.";
+            public const string CannotUpdateDeletedSynergy = "Không thể cập nhật synergy đã bị xóa.";
+            public const string FailedToUpdateSynergy = "Cập nhật synergy thất bại. Vui lòng thử lại.";
+            public const string SynergyAlreadyDeleted = "Synergy đã bị xóa trước đó.";
+            public const string FailedToDeleteSynergy = "Xóa synergy thất bại.";
+            public const string AccountAndPasswordRequired = "Tài khoản và mật khẩu là bắt buộc.";
+            public const string InvalidAccountOrPassword = "Tài khoản hoặc mật khẩu không đúng.";
+            public const string AccountDeleted = "Tài khoản đã bị xóa.";
+            public const string AccountBanned = "Tài khoản đã bị cấm. Vui lòng liên hệ hỗ trợ.";
+            public const string LoginFailed = "Đăng nhập thất bại do lỗi máy chủ. Vui lòng thử lại.";
+            public const string EmailAlreadyInUse = "Email đã được sử dụng.";
+            public const string UsernameAlreadyInUse = "Username đã được sử dụng.";
+            public const string RegistrationFailed = "Đăng ký thất bại. Vui lòng thử lại.";
+            public const string RefreshTokenRequired = "Refresh Token là bắt buộc.";
+            public const string InvalidRefreshToken = "Refresh token không hợp lệ.";
+            public const string InvalidOrExpiredRefreshToken = "Refresh token không hợp lệ hoặc đã hết hạn.";
+            public const string FailedToRefreshToken = "Làm mới token thất bại. Vui lòng thử lại.";
+            public const string InvalidUserId = "ID người dùng không hợp lệ.";
+            public const string UserNotFound = "Không tìm thấy người dùng.";
+            public const string OnlyPlayerCanBeBanned = "Chỉ người dùng có vai trò Player mới có thể bị cấm.";
+            public const string UserAlreadyBanned = "Người dùng đã bị cấm trước đó.";
+            public const string FailedToBanUser = "Cấm người dùng thất bại. Vui lòng thử lại.";
+        }
+
+        public static class Exception
+        {
+            public const string ValidationFailed = "Xác thực dữ liệu thất bại.";
+            public const string Unauthorized = "Truy cập bị từ chối.";
+            public const string ResourceNotFound = "Không tìm thấy tài nguyên.";
+            public const string DatabaseConflict = "Xảy ra xung đột khi cập nhật cơ sở dữ liệu.";
+            public const string RequestTimeout = "Thao tác đã bị hủy hoặc hết thời gian chờ.";
+            public const string NotImplemented = "Tính năng này chưa được hỗ trợ.";
+            public const string ExternalRequestFailed = "Yêu cầu đến dịch vụ bên ngoài thất bại.";
+            public const string InternalServerError = "Đã xảy ra lỗi hệ thống.";
+        }
+    }
+}
