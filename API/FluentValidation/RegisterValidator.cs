@@ -1,4 +1,5 @@
 ﻿using Application.DTOs.Auth;
+using Application.Helpers;
 using FluentValidation;
 
 namespace API.FluentValidation
@@ -8,27 +9,27 @@ namespace API.FluentValidation
         public RegisterValidator()
         {
             RuleFor(x => x.FirstName)
-                .NotEmpty().WithMessage("First name is required.")
-                .MaximumLength(50).WithMessage("First name must not exceed 50 characters.");
+                .NotEmpty().WithMessage(Constant.Validation.FirstNameRequired)
+                .MaximumLength(50).WithMessage(Constant.Validation.FirstNameMaxLength);
 
             RuleFor(x => x.LastName)
-                .NotEmpty().WithMessage("Last name is required.")
-                .MaximumLength(50).WithMessage("Last name must not exceed 50 characters.");
+                .NotEmpty().WithMessage(Constant.Validation.LastNameRequired)
+                .MaximumLength(50).WithMessage(Constant.Validation.LastNameMaxLength);
 
             RuleFor(x => x.Password)
-                .NotEmpty().WithMessage("Password is required.")
-                .MinimumLength(6).WithMessage("Password must be at least 6 characters.");
+                .NotEmpty().WithMessage(Constant.Validation.PasswordRequired)
+                .MinimumLength(6).WithMessage(Constant.Validation.PasswordMinLength);
 
             RuleFor(x => x)
                 .Must(x => !string.IsNullOrWhiteSpace(x.Email) || !string.IsNullOrWhiteSpace(x.Username))
-                .WithMessage("Either Email or Username must be provided.");
+                .WithMessage(Constant.Validation.EmailOrUsernameRequired);
 
             RuleFor(x => x.Email)
-                .EmailAddress().WithMessage("A valid email is required.")
+                .EmailAddress().WithMessage(Constant.Validation.ValidEmailRequired)
                 .When(x => !string.IsNullOrWhiteSpace(x.Email));
 
             RuleFor(x => x.Username)
-                .MinimumLength(3).WithMessage("Username must be at least 3 characters.")
+                .MinimumLength(3).WithMessage(Constant.Validation.UsernameMinLength)
                 .When(x => !string.IsNullOrWhiteSpace(x.Username));
         }
     }

@@ -4,10 +4,6 @@ using Application.Interfaces;
 using AutoMapper;
 using Domain.Entities;
 using Domain.Repositories;
-using System.Linq;
-using System.Threading.Tasks;
-using System.Collections.Generic;
-using System;
 
 namespace Application.Services
 {
@@ -36,28 +32,28 @@ namespace Application.Services
 
             var metaData = new PaginationMeta(totalCount, queryParams.PageSize, queryParams.Page);
 
-            return (ApiResponse<IEnumerable<SynergyDto>>.Create(synergyDtos, "Synergies retrieved successfully.", metaData), null);
+            return (ApiResponse<IEnumerable<SynergyDto>>.Create(synergyDtos, Constant.Success.SynergiesRetrieved, metaData), null);
         }
 
         public async Task<(ApiResponse<SynergyDto>? Success, ApiError? Error)> GetSynergyByIdAsync(string id)
         {
             if (string.IsNullOrWhiteSpace(id))
             {
-                return (null, ApiError.Create(400, "Synergy ID is required."));
+                return (null, ApiError.Create(400, Constant.Error.SynergyIdRequired));
             }
-            // Validate the ID format
+
             if (!Guid.TryParse(id, out Guid synergyId))
             {
-                return (null, ApiError.Create(400, "Invalid synergy ID format."));
+                return (null, ApiError.Create(400, Constant.Error.InvalidSynergyIdFormat));
             }
             var synergy = await _unitOfWork.Synergies.GetSynergyWithTemplatesByIdAsync(synergyId);
             if (synergy == null)
             {
-                return (null, ApiError.Create(404, "Synergy not found."));
+                return (null, ApiError.Create(404, Constant.Error.SynergyNotFound));
             }
 
             var dto = _mapper.Map<SynergyDto>(synergy);
-            return (ApiResponse<SynergyDto>.Create(dto, "Synergy retrieved successfully"), null);
+            return (ApiResponse<SynergyDto>.Create(dto, Constant.Success.SynergyRetrieved), null);
         }
 
         public async Task<(ApiResponse<SynergyDto>? Success, ApiError? Error)> AddSynergyAsync(AddSynergyRequest request)
@@ -73,7 +69,7 @@ namespace Application.Services
                     var template = await _unitOfWork.FlowerTemplates.GetByIdAsync(id);
                     if (template == null)
                     {
-                        return (null, ApiError.Create(400, $"Flower template with ID '{id}' does not exist."));
+                        return (null, ApiError.Create(400, string.Format(Constant.Error.FlowerTemplateNotFoundById, id)));
                     }
                     synergy.FlowerTemplates.Add(template);
                 }
@@ -85,35 +81,33 @@ namespace Application.Services
             if (rs > 0)
             {
                 var dto = _mapper.Map<SynergyDto>(synergy);
-                return (ApiResponse<SynergyDto>.Create(dto, "Synergy added successfully"), null);
+                return (ApiResponse<SynergyDto>.Create(dto, Constant.Success.SynergyAdded), null);
             }
 
-            return (null, ApiError.Create(500, "Failed to add synergy. Please try again."));
+            return (null, ApiError.Create(500, Constant.Error.FailedToAddSynergy));
         }
 
         public async Task<(ApiResponse<SynergyDto>? Success, ApiError? Error)> UpdateSynergyAsync(string id, UpdateSynergyRequest request)
         {
-
-
             if (string.IsNullOrWhiteSpace(id))
             {
-                return (null, ApiError.Create(400, "Synergy ID is required."));
+                return (null, ApiError.Create(400, Constant.Error.SynergyIdRequired));
             }
 
             if (!Guid.TryParse(id, out Guid synergyId))
             {
-                return (null, ApiError.Create(400, "Invalid synergy ID format."));
+                return (null, ApiError.Create(400, Constant.Error.InvalidSynergyIdFormat));
             }
 
             var synergy = await _unitOfWork.Synergies.GetSynergyWithTemplatesByIdAsync(synergyId);
             if (synergy == null)
             {
-                return (null, ApiError.Create(404, "Synergy not found."));
+                return (null, ApiError.Create(404, Constant.Error.SynergyNotFound));
             }
 
             if (synergy.IsDeleted)
             {
-                return (null, ApiError.Create(400, "Cannot update a deleted synergy."));
+                return (null, ApiError.Create(400, Constant.Error.CannotUpdateDeletedSynergy));
             }
 
             if (request.Name != null) synergy.Name = request.Name;
@@ -122,14 +116,13 @@ namespace Application.Services
 
             if (request.FlowerTemplateIds != null && request.FlowerTemplateIds.Any())
             {
-
                 synergy.FlowerTemplates.Clear();
                 foreach (var templateId in request.FlowerTemplateIds)
                 {
                     var template = await _unitOfWork.FlowerTemplates.GetByIdAsync(templateId);
                     if (template == null)
                     {
-                        return (null, ApiError.Create(400, $"Flower template with ID '{templateId}' does not exist."));
+                        return (null, ApiError.Create(400, string.Format(Constant.Error.FlowerTemplateNotFoundById, templateId)));
                     }
                     synergy.FlowerTemplates.Add(template);
                 }
@@ -141,35 +134,33 @@ namespace Application.Services
             if (rs > 0)
             {
                 var dto = _mapper.Map<SynergyDto>(synergy);
-                return (ApiResponse<SynergyDto>.Create(dto, "Synergy updated successfully"), null);
+                return (ApiResponse<SynergyDto>.Create(dto, Constant.Success.SynergyUpdated), null);
             }
 
-            return (null, ApiError.Create(500, "Failed to update synergy. Please try no changes were made."));
+            return (null, ApiError.Create(500, Constant.Error.FailedToUpdateSynergy));
         }
 
         public async Task<(ApiResponse<bool>? Success, ApiError? Error)> DeleteSynergyAsync(string id)
         {
-            
-
             if (string.IsNullOrWhiteSpace(id))
             {
-                return (null, ApiError.Create(400, "Synergy ID is required."));
+                return (null, ApiError.Create(400, Constant.Error.SynergyIdRequired));
             }
 
             if (!Guid.TryParse(id, out Guid synergyId))
             {
-                return (null, ApiError.Create(400, "Invalid synergy ID format."));
+                return (null, ApiError.Create(400, Constant.Error.InvalidSynergyIdFormat));
             }
 
             var synergy = await _unitOfWork.Synergies.GetByIdAsync(synergyId);
             if (synergy == null)
             {
-                return (null, ApiError.Create(404, "Synergy not found."));
+                return (null, ApiError.Create(404, Constant.Error.SynergyNotFound));
             }
 
             if(synergy.IsDeleted)
             {
-                return (null, ApiError.Create(400, "Synergy is already deleted."));
+                return (null, ApiError.Create(400, Constant.Error.SynergyAlreadyDeleted));
             }
 
             await _unitOfWork.BeginTransactionAsync();
@@ -180,10 +171,10 @@ namespace Application.Services
 
             if (rs > 0)
             {
-                return (ApiResponse<bool>.Create(true, "Synergy deleted successfully"), null);
+                return (ApiResponse<bool>.Create(true, Constant.Success.SynergyDeleted), null);
             }
 
-            return (null, ApiError.Create(500, "Failed to delete synergy."));
+            return (null, ApiError.Create(500, Constant.Error.FailedToDeleteSynergy));
         }
     }
 }

@@ -17,47 +17,47 @@ namespace API.Middlewares
             catch (ValidationException vex)
             {
                 logger.LogError(vex, vex.Message);
-                await WriteProblemDetailsAsync(context, 400, "Validation Failed", vex.Message);
+                await WriteProblemDetailsAsync(context, 400, Constant.Exception.ValidationFailed, vex.Message);
             }
             catch (UnauthorizedAccessException unauthorized)
             {
                 logger.LogError(unauthorized, unauthorized.Message);
-                await WriteProblemDetailsAsync(context, 401, "Unauthorized", "Access denied");
+                await WriteProblemDetailsAsync(context, 401, Constant.Exception.Unauthorized, Constant.Exception.Unauthorized);
             }
             catch (KeyNotFoundException ex)
             {
                 logger.LogError(ex, ex.Message);
-                await WriteProblemDetailsAsync(context, 404, "Not Found", "Resource not found");
+                await WriteProblemDetailsAsync(context, 404, Constant.Exception.ResourceNotFound, Constant.Exception.ResourceNotFound);
             }
             catch (DbUpdateException dbEx)
             {
                 logger.LogError(dbEx, dbEx.Message);
-                await WriteProblemDetailsAsync(context, 409, "Database Error", "Conflict occurred while updating the database");
+                await WriteProblemDetailsAsync(context, 409, Constant.Exception.DatabaseConflict, Constant.Exception.DatabaseConflict);
             }
             catch (OperationCanceledException ex)
             {
                 logger.LogError(ex, ex.Message);
-                await WriteProblemDetailsAsync(context, 408, "Request Timeout", "The operation was cancelled or timed out");
+                await WriteProblemDetailsAsync(context, 408, Constant.Exception.RequestTimeout, Constant.Exception.RequestTimeout);
             }
             catch (NotImplementedException ex)
             {
                 logger.LogError(ex, ex.Message);
-                await WriteProblemDetailsAsync(context, 501, "Not Implemented", "This feature is not yet available");
+                await WriteProblemDetailsAsync(context, 501, Constant.Exception.NotImplemented, Constant.Exception.NotImplemented);
             }
             catch (BadHttpRequestException badReq)
             {
                 logger.LogError(badReq, badReq.Message);
-                await WriteProblemDetailsAsync(context, 400, "Bad Request", badReq.Message);
+                await WriteProblemDetailsAsync(context, 400, Constant.Exception.ValidationFailed, badReq.Message);
             }
             catch (HttpRequestException httpEx)
             {
                 logger.LogError(httpEx, httpEx.Message);
-                await WriteProblemDetailsAsync(context, 502, "External Request Failed", httpEx.Message);
+                await WriteProblemDetailsAsync(context, 502, Constant.Exception.ExternalRequestFailed, httpEx.Message);
             }
             catch (Exception ex)
             {
                 logger.LogError(ex, ex.Message);
-                await WriteProblemDetailsAsync(context, 500, "app exception", ex.Message);
+                await WriteProblemDetailsAsync(context, 500, Constant.Exception.InternalServerError, ex.Message);
             }
         }
 
@@ -66,7 +66,6 @@ namespace API.Middlewares
             context.Response.StatusCode = statusCode;
             context.Response.ContentType = "application/json";
 
-            //wrap detail err in GenericResult failure
             var problem = ApiError.Create(statusCode, detail, null);
             string json = JsonSerializer.Serialize(problem);
             await context.Response.WriteAsync(json);

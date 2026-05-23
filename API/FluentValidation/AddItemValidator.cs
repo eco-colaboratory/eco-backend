@@ -1,4 +1,5 @@
 using Application.DTOs.Item;
+using Application.Helpers;
 using FluentValidation;
 
 namespace API.FluentValidation
@@ -8,19 +9,19 @@ namespace API.FluentValidation
         public AddItemValidator()
         {
             RuleFor(x => x.Name)
-                .NotEmpty().WithMessage("Name is required.");
+                .NotEmpty().WithMessage(Constant.Validation.NameRequired);
 
             RuleFor(x => x.Price)
-                .GreaterThanOrEqualTo(0).WithMessage("Price must be greater than or equal to 0.");
+                .GreaterThanOrEqualTo(0).WithMessage(Constant.Validation.PriceGreaterThanOrEqualZero);
 
             RuleFor(x => x.CooldownTime)
-                .GreaterThanOrEqualTo(0).WithMessage("CooldownTime must be greater than or equal to 0.");
+                .GreaterThanOrEqualTo(0).WithMessage(Constant.Validation.CooldownTimeGreaterThanOrEqualZero);
 
             RuleFor(x => x.ReceivedExp)
-                .GreaterThanOrEqualTo(0).WithMessage("ReceivedExp must be greater than or equal to 0.");
+                .GreaterThanOrEqualTo(0).WithMessage(Constant.Validation.ReceivedExpGreaterThanOrEqualZero);
 
             RuleFor(x => x.Type)
-                .IsInEnum().WithMessage("Invalid ItemType.");
+                .IsInEnum().WithMessage(Constant.Validation.InvalidItemType);
         }
     }
 }
