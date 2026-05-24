@@ -39,6 +39,28 @@ namespace API.Controllers
             return Ok(successResponse);
         }
 
+        [HttpPost("{userId}/unban")]
+        [Authorize(Roles = "Admin,SuperAdmin")]
+        [ProducesResponseType(typeof(ApiResponse<string>), 200)]
+        [ProducesResponseType(typeof(ApiError), 400)]
+        [ProducesResponseType(typeof(ApiError), 403)]
+        [ProducesResponseType(typeof(ApiError), 404)]
+        [ProducesResponseType(typeof(ApiError), 500)]
+        public async Task<IActionResult> UnbanUser(string userId)
+        {
+            var (successResponse, errorResponse) = await _userService.UnbanUserAsync(userId);
+
+            if (errorResponse != null)
+            {
+                if (errorResponse.Code == 404) return NotFound(errorResponse);
+                if (errorResponse.Code == 403) return StatusCode(403, errorResponse);
+                if (errorResponse.Code == 400) return BadRequest(errorResponse);
+                return StatusCode(500, errorResponse);
+            }
+
+            return Ok(successResponse);
+        }
+
         [HttpGet]
         [Authorize(Roles = "Admin,SuperAdmin")]
         [ProducesResponseType(typeof(ApiResponse<IEnumerable<UserDto>>), 200)]
@@ -69,6 +91,48 @@ namespace API.Controllers
             {
                 if (errorResponse.Code == 400) return BadRequest(errorResponse);
                 if (errorResponse.Code == 404) return NotFound(errorResponse);
+                return StatusCode(500, errorResponse);
+            }
+
+            return Ok(successResponse);
+        }
+
+        [HttpPost]
+        [Authorize(Roles = "Admin,SuperAdmin")]
+        [ProducesResponseType(typeof(ApiResponse<UserDto>), 200)]
+        [ProducesResponseType(typeof(ApiError), 400)]
+        [ProducesResponseType(401)]
+        [ProducesResponseType(403)]
+        [ProducesResponseType(typeof(ApiError), 500)]
+        public async Task<IActionResult> AdminCreateUser([FromBody] AdminCreateUserRequest request)
+        {
+            var (successResponse, errorResponse) = await _userService.AdminCreateUserAsync(request);
+
+            if (errorResponse != null)
+            {
+                return StatusCode(errorResponse.Code ?? 400, errorResponse);
+            }
+
+            return Ok(successResponse);
+        }
+
+        [HttpPut("{userId}")]
+        [Authorize(Roles = "Admin,SuperAdmin")]
+        [ProducesResponseType(typeof(ApiResponse<UserDto>), 200)]
+        [ProducesResponseType(typeof(ApiError), 400)]
+        [ProducesResponseType(401)]
+        [ProducesResponseType(403)]
+        [ProducesResponseType(typeof(ApiError), 404)]
+        [ProducesResponseType(typeof(ApiError), 500)]
+        public async Task<IActionResult> AdminUpdateUser(string userId, [FromBody] AdminUpdateUserRequest request)
+        {
+            var (successResponse, errorResponse) = await _userService.AdminUpdateUserAsync(userId, request);
+
+            if (errorResponse != null)
+            {
+                if (errorResponse.Code == 404) return NotFound(errorResponse);
+                if (errorResponse.Code == 403) return StatusCode(403, errorResponse);
+                if (errorResponse.Code == 400) return BadRequest(errorResponse);
                 return StatusCode(500, errorResponse);
             }
 

@@ -6,7 +6,6 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace API.Controllers
 {
-    [Authorize(Roles = "Admin,SuperAdmin")]
     [Route("api/[controller]")]
     [ApiController]
     public class DecorsController : ControllerBase
@@ -19,7 +18,6 @@ namespace API.Controllers
         }
 
         [HttpGet]
-        [AllowAnonymous]
         [ProducesResponseType(typeof(ApiResponse<IEnumerable<DecorDto>>), 200)]
         [ProducesResponseType(typeof(ApiError), 400)]
         [ProducesResponseType(typeof(ApiError), 500)]
@@ -34,7 +32,6 @@ namespace API.Controllers
         }
 
         [HttpGet("{id}")]
-        [AllowAnonymous]
         [ProducesResponseType(typeof(ApiResponse<DecorDto>), 200)]
         [ProducesResponseType(typeof(ApiError), 400)]
         [ProducesResponseType(typeof(ApiError), 500)]
@@ -47,7 +44,8 @@ namespace API.Controllers
             }
             return Ok(successResponse);
         }
-
+    
+        [Authorize(Roles = "Admin,SuperAdmin")]
         [HttpPost]
         [ProducesResponseType(typeof(ApiResponse<DecorDto>), 200)]
         [ProducesResponseType(typeof(ApiError), 400)]
@@ -62,6 +60,7 @@ namespace API.Controllers
             return Ok(successResponse);
         }
 
+        [Authorize(Roles = "Admin,SuperAdmin")]
         [HttpPut("{id}")]
         [ProducesResponseType(typeof(ApiResponse<DecorDto>), 200)]
         [ProducesResponseType(typeof(ApiError), 400)]
@@ -78,6 +77,7 @@ namespace API.Controllers
         }
 
         [HttpDelete("{id}")]
+        [Authorize(Roles = "Admin,SuperAdmin")]
         [ProducesResponseType(typeof(ApiResponse<bool>), 200)]
         [ProducesResponseType(typeof(ApiError), 400)]
         [ProducesResponseType(typeof(ApiError), 404)]

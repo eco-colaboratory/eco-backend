@@ -16,6 +16,7 @@ namespace Infrastructure.Repositories
         {
             return await _dbSet.FirstOrDefaultAsync(u => u.Email == email);
         }
+
         public async Task<User?> GetByUsernameAsync(string username)
         {
             return await _dbSet.FirstOrDefaultAsync(u => u.Username == username);
@@ -36,28 +37,7 @@ namespace Infrastructure.Repositories
                 query = query.Where(u => u.IsBanned == isBanned.Value);
             }
 
-            if (!string.IsNullOrWhiteSpace(sortBy))
-            {
-                switch (sortBy.ToLower())
-                {
-                    case "level":
-                        query = sortDescending ? query.OrderByDescending(u => u.Level) : query.OrderBy(u => u.Level);
-                        break;
-                    case "currency":
-                        query = sortDescending ? query.OrderByDescending(u => u.Currency) : query.OrderBy(u => u.Currency);
-                        break;
-                    case "createdat":
-                        query = sortDescending ? query.OrderByDescending(u => u.CreatedAt) : query.OrderBy(u => u.CreatedAt);
-                        break;
-                    default:
-                        query = query.OrderByDescending(u => u.CreatedAt);
-                        break;
-                }
-            }
-            else
-            {
-                query = query.OrderByDescending(u => u.CreatedAt);
-            }
+            query = ApplySort(query, sortBy, sortDescending);
 
             var totalCount = await query.CountAsync();
 
@@ -66,6 +46,22 @@ namespace Infrastructure.Repositories
                                    .ToListAsync();
 
             return (users, totalCount);
+        }
+
+        private static IQueryable<User> ApplySort(IQueryable<User> query, string? sortBy, bool sortDescending)
+        {
+            if (string.IsNullOrWhiteSpace(sortBy))
+            {
+                return QuerySortHelper.DefaultCreatedAtDescending(query);
+            }
+
+            return sortBy.ToLower() switch
+            {
+                "level" => sortDescending ? query.OrderByDescending(u => u.Level) : query.OrderBy(u => u.Level),
+                "currency" => sortDescending ? query.OrderByDescending(u => u.Currency) : query.OrderBy(u => u.Currency),
+                "createdat" => sortDescending ? query.OrderByDescending(u => u.CreatedAt) : query.OrderBy(u => u.CreatedAt),
+                _ => QuerySortHelper.DefaultCreatedAtDescending(query),
+            };
         }
     }
 }

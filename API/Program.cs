@@ -5,6 +5,7 @@ using Application.DTOs.Decor;
 using Application.DTOs.FlowerTemplate;
 using Application.DTOs.Item;
 using Application.DTOs.Synergy;
+using Application.DTOs.User;
 using Application.Helpers;
 using Application.Interfaces;
 using Application.Mapper;
@@ -137,6 +138,10 @@ builder.Services.AddTransient<IValidator<UpdateDecorRequest>,UpdateDecorValidato
 builder.Services.AddTransient<IValidator<AddItemRequest>, AddItemValidator>();
 builder.Services.AddTransient<IValidator<UpdateItemRequest>, UpdateItemValidator>();
 builder.Services.AddTransient<IValidator<AddApiConfigRequest>, AddApiConfigValidator>();
+builder.Services.AddTransient<IValidator<AdminCreateUserRequest>, AdminCreateUserValidator>();
+builder.Services.AddTransient<IValidator<AdminUpdateUserRequest>, AdminUpdateUserValidator>();
+builder.Services.AddTransient<IValidator<UpdateProfileRequest>, UpdateProfileValidator>();
+builder.Services.AddTransient<IValidator<ChangePasswordRequest>, ChangePasswordValidator>();
 
 //cors policy
 var allowedOrigin = Environment.GetEnvironmentVariable("ALLOWED_ORIGIN") ?? "http://localhost:5173";
