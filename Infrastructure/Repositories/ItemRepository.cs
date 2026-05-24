@@ -24,25 +24,7 @@ namespace Infrastructure.Repositories
                 query = query.Where(i => i.Type == type.Value);
             }
 
-            if (!string.IsNullOrWhiteSpace(sortBy))
-            {
-                switch (sortBy.ToLower())
-                {
-                    case "name":
-                        query = sortDescending ? query.OrderByDescending(i => i.Name) : query.OrderBy(i => i.Name);
-                        break;
-                    case "price":
-                        query = sortDescending ? query.OrderByDescending(i => i.Price) : query.OrderBy(i => i.Price);
-                        break;
-                    default:
-                        query = query.OrderByDescending(i => i.CreatedAt);
-                        break;
-                }
-            }
-            else
-            {
-                query = query.OrderByDescending(i => i.CreatedAt);
-            }
+            query = ApplySort(query, sortBy, sortDescending);
 
             var totalCount = await query.CountAsync();
 
@@ -51,6 +33,22 @@ namespace Infrastructure.Repositories
                                    .ToListAsync();
 
             return (items, totalCount);
+        }
+
+        private static IQueryable<Item> ApplySort(IQueryable<Item> query, string? sortBy, bool sortDescending)
+        {
+            if (string.IsNullOrWhiteSpace(sortBy))
+            {
+                return QuerySortHelper.DefaultCreatedAtDescending(query);
+            }
+
+            return sortBy.ToLower() switch
+            {
+                "name" => sortDescending ? query.OrderByDescending(i => i.Name) : query.OrderBy(i => i.Name),
+                "price" => sortDescending ? query.OrderByDescending(i => i.Price) : query.OrderBy(i => i.Price),
+                "createdat" => sortDescending ? query.OrderByDescending(i => i.CreatedAt) : query.OrderBy(i => i.CreatedAt),
+                _ => QuerySortHelper.DefaultCreatedAtDescending(query),
+            };
         }
     }
 }
