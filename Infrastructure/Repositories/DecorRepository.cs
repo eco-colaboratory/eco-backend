@@ -2,9 +2,6 @@ using Domain.Entities;
 using Domain.Repositories;
 using Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 
 namespace Infrastructure.Repositories
 {
@@ -21,25 +18,7 @@ namespace Infrastructure.Repositories
                 query = query.Where(d => d.IsDeleted == isDeleted.Value);
             }
 
-            if (!string.IsNullOrWhiteSpace(sortBy))
-            {
-                switch (sortBy.ToLower())
-                {
-                    case "name":
-                        query = sortDescending ? query.OrderByDescending(d => d.Name) : query.OrderBy(d => d.Name);
-                        break;
-                    case "price":
-                        query = sortDescending ? query.OrderByDescending(d => d.Price) : query.OrderBy(d => d.Price);
-                        break;
-                    default:
-                        query = query.OrderByDescending(d => d.CreatedAt);
-                        break;
-                }
-            }
-            else
-            {
-                query = query.OrderByDescending(d => d.CreatedAt);
-            }
+            query = ApplySort(query, sortBy, sortDescending);
 
             var totalCount = await query.CountAsync();
 
@@ -48,6 +27,22 @@ namespace Infrastructure.Repositories
                                     .ToListAsync();
 
             return (decors, totalCount);
+        }
+
+        private static IQueryable<Decor> ApplySort(IQueryable<Decor> query, string? sortBy, bool sortDescending)
+        {
+            if (string.IsNullOrWhiteSpace(sortBy))
+            {
+                return QuerySortHelper.DefaultCreatedAtDescending(query);
+            }
+
+            return sortBy.ToLower() switch
+            {
+                "name" => sortDescending ? query.OrderByDescending(d => d.Name) : query.OrderBy(d => d.Name),
+                "price" => sortDescending ? query.OrderByDescending(d => d.Price) : query.OrderBy(d => d.Price),
+                "createdat" => sortDescending ? query.OrderByDescending(d => d.CreatedAt) : query.OrderBy(d => d.CreatedAt),
+                _ => QuerySortHelper.DefaultCreatedAtDescending(query),
+            };
         }
     }
 }

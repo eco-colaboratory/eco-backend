@@ -20,30 +20,7 @@ namespace Infrastructure.Repositories
                 query = query.Where(t => t.IsDeleted == isDeleted.Value);
             }
 
-            //if (synergyId.HasValue)
-            //{
-            //    query = query.Where(t => t.SynergyId == synergyId.Value);
-            //}
-
-            if (!string.IsNullOrWhiteSpace(sortBy))
-            {
-                switch (sortBy.ToLower())
-                {
-                    case "name":
-                        query = sortDescending ? query.OrderByDescending(t => t.Name) : query.OrderBy(t => t.Name);
-                        break;
-                    case "baseprice":
-                        query = sortDescending ? query.OrderByDescending(t => t.BasePrice) : query.OrderBy(t => t.BasePrice);
-                        break;
-                    default:
-                        query = query.OrderByDescending(t => t.CreatedAt);
-                        break;
-                }
-            }
-            else
-            {
-                query = query.OrderByDescending(t => t.CreatedAt);
-            }
+            query = ApplySort(query, sortBy, sortDescending);
 
             var totalCount = await query.CountAsync();
 
@@ -52,6 +29,22 @@ namespace Infrastructure.Repositories
                                        .ToListAsync();
 
             return (templates, totalCount);
+        }
+
+        private static IQueryable<FlowerTemplate> ApplySort(IQueryable<FlowerTemplate> query, string? sortBy, bool sortDescending)
+        {
+            if (string.IsNullOrWhiteSpace(sortBy))
+            {
+                return QuerySortHelper.DefaultCreatedAtDescending(query);
+            }
+
+            return sortBy.ToLower() switch
+            {
+                "name" => sortDescending ? query.OrderByDescending(t => t.Name) : query.OrderBy(t => t.Name),
+                "baseprice" => sortDescending ? query.OrderByDescending(t => t.BasePrice) : query.OrderBy(t => t.BasePrice),
+                "createdat" => sortDescending ? query.OrderByDescending(t => t.CreatedAt) : query.OrderBy(t => t.CreatedAt),
+                _ => QuerySortHelper.DefaultCreatedAtDescending(query),
+            };
         }
     }
 }

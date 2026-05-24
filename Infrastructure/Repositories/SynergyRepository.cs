@@ -2,9 +2,6 @@ using Domain.Entities;
 using Domain.Repositories;
 using Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 
 namespace Infrastructure.Repositories
 {
@@ -14,7 +11,7 @@ namespace Infrastructure.Repositories
         {
         }
 
-        public async Task<Synergy?> GetSynergyWithTemplatesByIdAsync(System.Guid id)
+        public async Task<Synergy?> GetSynergyWithTemplatesByIdAsync(Guid id)
         {
             return await _dbSet
                 .Include(s => s.FlowerTemplates)
@@ -30,23 +27,7 @@ namespace Infrastructure.Repositories
                 query = query.Where(s => s.IsDeleted == isDeleted.Value);
             }
 
-            if (!string.IsNullOrEmpty(sortBy))
-            {
-                if (sortBy.ToLower() == "name")
-                {
-                    query = sortDescending ? query.OrderByDescending(s => s.Name) : query.OrderBy(s => s.Name);
-                }
-                else
-                {
-                    query = sortDescending ? query.OrderByDescending(s => s.CreatedAt) : query.OrderBy(s => s.CreatedAt);
-                }
-            }
-            else
-            {
-                query = sortDescending ? query.OrderByDescending(s => s.CreatedAt) : query.OrderBy(s => s.CreatedAt);
-            }
-
-            // Include FlowerTemplates if needed
+            query = ApplySort(query, sortBy, sortDescending);
             query = query.Include(s => s.FlowerTemplates);
 
             var totalCount = await query.CountAsync();
@@ -57,6 +38,21 @@ namespace Infrastructure.Repositories
                 .ToListAsync();
 
             return (synergies, totalCount);
+        }
+
+        private static IQueryable<Synergy> ApplySort(IQueryable<Synergy> query, string? sortBy, bool sortDescending)
+        {
+            if (string.IsNullOrWhiteSpace(sortBy))
+            {
+                return QuerySortHelper.DefaultCreatedAtDescending(query);
+            }
+
+            return sortBy.ToLower() switch
+            {
+                "name" => sortDescending ? query.OrderByDescending(s => s.Name) : query.OrderBy(s => s.Name),
+                "createdat" => sortDescending ? query.OrderByDescending(s => s.CreatedAt) : query.OrderBy(s => s.CreatedAt),
+                _ => QuerySortHelper.DefaultCreatedAtDescending(query),
+            };
         }
     }
 }
