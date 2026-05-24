@@ -74,25 +74,10 @@ namespace Application.Services
 
         public async Task<(ApiResponse<RegisterResponse>? Success, ApiError? Error)> Register(RegisterRequest request)
         {
-            if (!string.IsNullOrWhiteSpace(request.Email))
+            var duplicateError = await CheckDuplicateEmailAndUsernameAsync(request.Email, request.Username, excludeUserId: null);
+            if (duplicateError != null)
             {
-                var existingEmail = await _unitOfWork.Users.GetByEmailAsync(request.Email);
-                if (existingEmail != null)
-                {
-                    return (null, ApiError.Create(400, Constant.Error.EmailAlreadyInUse));
-                }
-            }
-
-            if (!string.IsNullOrWhiteSpace(request.Username))
-            {
-                var existingUsername = await _unitOfWork.Users.GetByUsernameAsync(request.Username);
-                if (existingUsername != null)
-                {
-                    return (null, ApiError.Create(400, Constant.Error.UsernameAlreadyInUse));
-                    //400 là lỗi client, có nghĩa là yêu cầu không hợp lệ do dữ liệu đầu vào không đúng hoặc thiếu thông tin cần thiết.
-                    //Trong trường hợp này, nếu email hoặc username đã tồn tại, server sẽ trả về lỗi 400 để thông báo rằng
-                    //yêu cầu đăng ký không thể hoàn thành vì thông tin đã được sử dụng trước đó.
-                }
+                return (null, duplicateError);
             }
 
             await _unitOfWork.BeginTransactionAsync();
@@ -106,6 +91,8 @@ namespace Application.Services
                 firstName: request.FirstName ?? string.Empty,
                 lastName: request.LastName ?? string.Empty
             );
+
+            AttachUserInventory(newUser);
 
             var accessToken = JwtHelper.CreateToken(newUser);
             var refreshTokenString = RefreshTokenHelper.GenerateRefreshToken();
@@ -274,6 +261,163 @@ namespace Application.Services
             var userDto = mapper.Map<UserDto>(user);
 
             return (ApiResponse<UserDto>.Create(userDto, Constant.Success.UserRetrieved), null);
+        }
+
+        public async Task<(ApiResponse<UserDto>? Success, ApiError? Error)> AdminCreateUserAsync(AdminCreateUserRequest request)
+        {
+            var duplicateError = await CheckDuplicateEmailAndUsernameAsync(request.Email, request.UserName, excludeUserId: null);
+            if (duplicateError != null)
+            {
+                return (null, duplicateError);
+            }
+
+            await _unitOfWork.BeginTransactionAsync();
+
+            var hashedPassword = PasswordHasher.HashPassword(request.Password);
+            var user = mapper.Map<User>(request);
+            user.HashedPassword = hashedPassword;
+            user.Role = UserRole.Player;
+            user.Currency = request.Currency ?? 0;
+            user.Level = request.Level ?? 1;
+
+            AttachUserInventory(user);
+
+            await _unitOfWork.Users.AddAsync(user);
+            var result = await _unitOfWork.CommitAsync();
+
+            if (result > 0)
+            {
+                var dto = mapper.Map<UserDto>(user);
+                return (ApiResponse<UserDto>.Create(dto, Constant.Success.UserCreated), null);
+            }
+
+            return (null, ApiError.Create(500, Constant.Error.FailedToCreateUser));
+        }
+
+        public async Task<(ApiResponse<UserDto>? Success, ApiError? Error)> AdminUpdateUserAsync(string userId, AdminUpdateUserRequest request)
+        {
+            if (string.IsNullOrWhiteSpace(userId) || !Guid.TryParse(userId, out Guid userGuid))
+            {
+                return (null, ApiError.Create(400, Constant.Error.InvalidUserId));
+            }
+
+            var user = await _unitOfWork.Users.GetByIdAsync(userGuid);
+            if (user == null)
+            {
+                return (null, ApiError.Create(404, Constant.Error.UserNotFound));
+            }
+
+            if (user.Role != UserRole.Player)
+            {
+                return (null, ApiError.Create(403, Constant.Error.CannotUpdateNonPlayerUser));
+            }
+
+            string? emailToCheck = null;
+            if (!string.IsNullOrWhiteSpace(request.Email) && request.Email != user.Email)
+            {
+                emailToCheck = request.Email;
+            }
+
+            string? usernameToCheck = null;
+            if (!string.IsNullOrWhiteSpace(request.UserName) && request.UserName != user.Username)
+            {
+                usernameToCheck = request.UserName;
+            }
+
+            var duplicateError = await CheckDuplicateEmailAndUsernameAsync(emailToCheck, usernameToCheck, excludeUserId: user.Id);
+            if (duplicateError != null)
+            {
+                return (null, duplicateError);
+            }
+
+            bool isUpdated = false;
+
+            if (!string.IsNullOrWhiteSpace(request.FirstName) && request.FirstName != user.FirstName)
+            {
+                user.FirstName = request.FirstName;
+                isUpdated = true;
+            }
+
+            if (!string.IsNullOrWhiteSpace(request.LastName) && request.LastName != user.LastName)
+            {
+                user.LastName = request.LastName;
+                isUpdated = true;
+            }
+
+            if (!string.IsNullOrWhiteSpace(request.Email) && request.Email != user.Email)
+            {
+                user.Email = request.Email;
+                isUpdated = true;
+            }
+
+            if (!string.IsNullOrWhiteSpace(request.UserName) && request.UserName != user.Username)
+            {
+                user.Username = request.UserName;
+                isUpdated = true;
+            }
+
+            if (!string.IsNullOrWhiteSpace(request.Password) && !PasswordHasher.VerifyPassword(request.Password, user.HashedPassword))
+            {
+                user.HashedPassword = PasswordHasher.HashPassword(request.Password);
+                isUpdated = true;
+            }
+
+            if (request.Currency.HasValue && request.Currency.Value != user.Currency)
+            {
+                user.Currency = request.Currency.Value;
+                isUpdated = true;
+            }
+
+            if (request.Level.HasValue && request.Level.Value != user.Level)
+            {
+                user.Level = request.Level.Value;
+                isUpdated = true;
+            }
+
+            if (!isUpdated)
+            {
+                return (null, ApiError.Create(400, Constant.Error.NoChangesToUpdate));
+            }
+
+            await _unitOfWork.BeginTransactionAsync();
+            _unitOfWork.Users.Update(user);
+            var result = await _unitOfWork.CommitAsync();
+
+            if (result > 0)
+            {
+                var dto = mapper.Map<UserDto>(user);
+                return (ApiResponse<UserDto>.Create(dto, Constant.Success.UserUpdated), null);
+            }
+
+            return (null, ApiError.Create(500, Constant.Error.FailedToUpdateUser));
+        }
+
+        private async Task<ApiError?> CheckDuplicateEmailAndUsernameAsync(string? email, string? username, Guid? excludeUserId)
+        {
+            if (!string.IsNullOrWhiteSpace(email))
+            {
+                var existingEmail = await _unitOfWork.Users.GetByEmailAsync(email);
+                if (existingEmail != null && existingEmail.Id != excludeUserId)
+                {
+                    return ApiError.Create(400, Constant.Error.EmailAlreadyInUse);
+                }
+            }
+
+            if (!string.IsNullOrWhiteSpace(username))
+            {
+                var existingUsername = await _unitOfWork.Users.GetByUsernameAsync(username);
+                if (existingUsername != null && existingUsername.Id != excludeUserId)
+                {
+                    return ApiError.Create(400, Constant.Error.UsernameAlreadyInUse);
+                }
+            }
+
+            return null;
+        }
+
+        private static void AttachUserInventory(User user)
+        {
+            user.UserInventory = new UserInventory();
         }
     }
 }
