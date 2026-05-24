@@ -57,6 +57,8 @@
             public const string TokenRefreshed = "Làm mới token thành công.";
             public const string UserBanned = "Người dùng đã bị cấm thành công.";
             public const string BannedSuccessfully = "Cấm thành công.";
+            public const string UserUnbanned = "Người dùng đã được bỏ cấm thành công.";
+            public const string UnbannedSuccessfully = "Bỏ cấm thành công.";
             public const string PlayersRetrieved = "Lấy danh sách người chơi thành công.";
             public const string UserRetrieved = "Lấy thông tin người dùng thành công.";
             public const string UserCreated = "Tạo người dùng thành công.";
@@ -114,7 +116,10 @@
             public const string UserNotFound = "Không tìm thấy người dùng.";
             public const string OnlyPlayerCanBeBanned = "Chỉ người dùng có vai trò Player mới có thể bị cấm.";
             public const string UserAlreadyBanned = "Người dùng đã bị cấm trước đó.";
+            public const string UserNotBanned = "Người dùng chưa bị cấm.";
             public const string FailedToBanUser = "Cấm người dùng thất bại. Vui lòng thử lại.";
+            public const string FailedToUnbanUser = "Bỏ cấm người dùng thất bại. Vui lòng thử lại.";
+            public const string OnlyPlayerCanBeUnbanned = "Chỉ người dùng có vai trò Player mới có thể bị bỏ cấm.";
             public const string FailedToCreateUser = "Tạo người dùng thất bại.";
             public const string FailedToUpdateUser = "Cập nhật người dùng thất bại.";
             public const string CannotUpdateNonPlayerUser = "Chỉ có thể cập nhật người dùng có vai trò Player.";

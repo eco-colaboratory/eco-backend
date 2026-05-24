@@ -216,6 +216,43 @@ namespace Application.Services
             return (null, ApiError.Create(500, Constant.Error.FailedToBanUser));
         }
 
+        public async Task<(ApiResponse<string>? Success, ApiError? Error)> UnbanUserAsync(string userId)
+        {
+            if (string.IsNullOrWhiteSpace(userId) || !Guid.TryParse(userId, out Guid userGuid))
+            {
+                return (null, ApiError.Create(400, Constant.Error.InvalidUserId));
+            }
+
+            var user = await _unitOfWork.Users.GetByIdAsync(userGuid);
+            if (user == null)
+            {
+                return (null, ApiError.Create(404, Constant.Error.UserNotFound));
+            }
+
+            if (user.Role != UserRole.Player)
+            {
+                return (null, ApiError.Create(403, Constant.Error.OnlyPlayerCanBeUnbanned));
+            }
+
+            if (!user.IsBanned)
+            {
+                return (null, ApiError.Create(400, Constant.Error.UserNotBanned));
+            }
+
+            await _unitOfWork.BeginTransactionAsync();
+
+            user.IsBanned = false;
+            _unitOfWork.Users.Update(user);
+            int rs = await _unitOfWork.CommitAsync();
+
+            if (rs > 0)
+            {
+                return (ApiResponse<string>.Create(Constant.Success.UnbannedSuccessfully, Constant.Success.UserUnbanned), null);
+            }
+
+            return (null, ApiError.Create(500, Constant.Error.FailedToUnbanUser));
+        }
+
         public async Task<(ApiResponse<IEnumerable<UserDto>>? Success, ApiError? Error)> GetAllPlayersAsync(UserQueryParameters queryParams)
         {
             var (users, totalCount) = await _unitOfWork.Users.GetPlayersAsync(
