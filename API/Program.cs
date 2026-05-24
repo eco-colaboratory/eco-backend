@@ -140,6 +140,8 @@ builder.Services.AddTransient<IValidator<UpdateItemRequest>, UpdateItemValidator
 builder.Services.AddTransient<IValidator<AddApiConfigRequest>, AddApiConfigValidator>();
 builder.Services.AddTransient<IValidator<AdminCreateUserRequest>, AdminCreateUserValidator>();
 builder.Services.AddTransient<IValidator<AdminUpdateUserRequest>, AdminUpdateUserValidator>();
+builder.Services.AddTransient<IValidator<UpdateProfileRequest>, UpdateProfileValidator>();
+builder.Services.AddTransient<IValidator<ChangePasswordRequest>, ChangePasswordValidator>();
 
 //cors policy
 var allowedOrigin = Environment.GetEnvironmentVariable("ALLOWED_ORIGIN") ?? "http://localhost:5173";

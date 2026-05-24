@@ -429,6 +429,142 @@ namespace Application.Services
             return (null, ApiError.Create(500, Constant.Error.FailedToUpdateUser));
         }
 
+        public async Task<(ApiResponse<UserDto>? Success, ApiError? Error)> UpdateProfileAsync(string userId, UpdateProfileRequest request)
+        {
+            if (string.IsNullOrWhiteSpace(userId) || !Guid.TryParse(userId, out Guid userGuid))
+            {
+                return (null, ApiError.Create(400, Constant.Error.InvalidUserId));
+            }
+
+            var user = await _unitOfWork.Users.GetByIdAsync(userGuid);
+            if (user == null)
+            {
+                return (null, ApiError.Create(404, Constant.Error.UserNotFound));
+            }
+
+            if (user.Role != UserRole.Player)
+            {
+                return (null, ApiError.Create(403, Constant.Error.OnlyPlayerCanUpdateProfile));
+            }
+
+            if (user.IsDeleted)
+            {
+                return (null, ApiError.Create(403, Constant.Error.AccountDeleted));
+            }
+
+            if (user.IsBanned)
+            {
+                return (null, ApiError.Create(403, Constant.Error.AccountBanned));
+            }
+
+            string? emailToCheck = null;
+            if (!string.IsNullOrWhiteSpace(request.Email) && request.Email != user.Email)
+            {
+                emailToCheck = request.Email;
+            }
+
+            string? usernameToCheck = null;
+            if (!string.IsNullOrWhiteSpace(request.UserName) && request.UserName != user.Username)
+            {
+                usernameToCheck = request.UserName;
+            }
+
+            var duplicateError = await CheckDuplicateEmailAndUsernameAsync(emailToCheck, usernameToCheck, excludeUserId: user.Id);
+            if (duplicateError != null)
+            {
+                return (null, duplicateError);
+            }
+
+            bool isUpdated = false;
+
+            if (!string.IsNullOrWhiteSpace(request.FirstName) && request.FirstName != user.FirstName)
+            {
+                user.FirstName = request.FirstName;
+                isUpdated = true;
+            }
+
+            if (!string.IsNullOrWhiteSpace(request.LastName) && request.LastName != user.LastName)
+            {
+                user.LastName = request.LastName;
+                isUpdated = true;
+            }
+
+            if (!string.IsNullOrWhiteSpace(request.Email) && request.Email != user.Email)
+            {
+                user.Email = request.Email;
+                isUpdated = true;
+            }
+
+            if (!string.IsNullOrWhiteSpace(request.UserName) && request.UserName != user.Username)
+            {
+                user.Username = request.UserName;
+                isUpdated = true;
+            }
+
+            if (!isUpdated)
+            {
+                return (null, ApiError.Create(400, Constant.Error.NoChangesToUpdate));
+            }
+
+            await _unitOfWork.BeginTransactionAsync();
+            _unitOfWork.Users.Update(user);
+            var result = await _unitOfWork.CommitAsync();
+
+            if (result > 0)
+            {
+                var dto = mapper.Map<UserDto>(user);
+                return (ApiResponse<UserDto>.Create(dto, Constant.Success.ProfileUpdated), null);
+            }
+
+            return (null, ApiError.Create(500, Constant.Error.FailedToUpdateProfile));
+        }
+
+        public async Task<(ApiResponse<string>? Success, ApiError? Error)> ChangePasswordAsync(string userId, ChangePasswordRequest request)
+        {
+            if (string.IsNullOrWhiteSpace(userId) || !Guid.TryParse(userId, out Guid userGuid))
+            {
+                return (null, ApiError.Create(400, Constant.Error.InvalidUserId));
+            }
+
+            var user = await _unitOfWork.Users.GetByIdAsync(userGuid);
+            if (user == null)
+            {
+                return (null, ApiError.Create(404, Constant.Error.UserNotFound));
+            }
+
+            if (user.Role != UserRole.Player)
+            {
+                return (null, ApiError.Create(403, Constant.Error.OnlyPlayerCanUpdateProfile));
+            }
+
+            if (user.IsDeleted)
+            {
+                return (null, ApiError.Create(403, Constant.Error.AccountDeleted));
+            }
+
+            if (user.IsBanned)
+            {
+                return (null, ApiError.Create(403, Constant.Error.AccountBanned));
+            }
+
+            if (!PasswordHasher.VerifyPassword(request.CurrentPassword, user.HashedPassword))
+            {
+                return (null, ApiError.Create(400, Constant.Error.InvalidCurrentPassword));
+            }
+
+            await _unitOfWork.BeginTransactionAsync();
+            user.HashedPassword = PasswordHasher.HashPassword(request.NewPassword);
+            _unitOfWork.Users.Update(user);
+            var result = await _unitOfWork.CommitAsync();
+
+            if (result > 0)
+            {
+                return (ApiResponse<string>.Create(Constant.Success.PasswordChanged, Constant.Success.PasswordChanged), null);
+            }
+
+            return (null, ApiError.Create(500, Constant.Error.FailedToChangePassword));
+        }
+
         private async Task<ApiError?> CheckDuplicateEmailAndUsernameAsync(string? email, string? username, Guid? excludeUserId)
         {
             if (!string.IsNullOrWhiteSpace(email))

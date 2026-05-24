@@ -25,6 +25,8 @@
             public const string ValidEmailRequired = "Email phải hợp lệ.";
             public const string UsernameMinLength = "Username phải có ít nhất 3 ký tự.";
             public const string AccountRequired = "Email hoặc Username là bắt buộc.";
+            public const string CurrentPasswordRequired = "Mật khẩu hiện tại là bắt buộc.";
+            public const string NewPasswordMustDifferFromCurrent = "Mật khẩu mới phải khác mật khẩu hiện tại.";
             public const string CurrencyGreaterThanOrEqualZero = "Currency phải lớn hơn hoặc bằng 0.";
             public const string LevelGreaterThanOrEqualOne = "Level phải lớn hơn hoặc bằng 1.";
         }
@@ -63,6 +65,8 @@
             public const string UserRetrieved = "Lấy thông tin người dùng thành công.";
             public const string UserCreated = "Tạo người dùng thành công.";
             public const string UserUpdated = "Cập nhật người dùng thành công.";
+            public const string ProfileUpdated = "Cập nhật thông tin cá nhân thành công.";
+            public const string PasswordChanged = "Đổi mật khẩu thành công.";
         }
 
         public static class Error
@@ -120,6 +124,10 @@
             public const string FailedToBanUser = "Cấm người dùng thất bại. Vui lòng thử lại.";
             public const string FailedToUnbanUser = "Bỏ cấm người dùng thất bại. Vui lòng thử lại.";
             public const string OnlyPlayerCanBeUnbanned = "Chỉ người dùng có vai trò Player mới có thể bị bỏ cấm.";
+            public const string OnlyPlayerCanUpdateProfile = "Chỉ người chơi mới có thể cập nhật thông tin cá nhân.";
+            public const string InvalidCurrentPassword = "Mật khẩu hiện tại không đúng.";
+            public const string FailedToChangePassword = "Đổi mật khẩu thất bại.";
+            public const string FailedToUpdateProfile = "Cập nhật thông tin cá nhân thất bại.";
             public const string FailedToCreateUser = "Tạo người dùng thất bại.";
             public const string FailedToUpdateUser = "Cập nhật người dùng thất bại.";
             public const string CannotUpdateNonPlayerUser = "Chỉ có thể cập nhật người dùng có vai trò Player.";
