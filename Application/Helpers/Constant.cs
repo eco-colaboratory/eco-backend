@@ -65,6 +65,7 @@
             public const string UserRetrieved = "Lấy thông tin người dùng thành công.";
             public const string UserCreated = "Tạo người dùng thành công.";
             public const string UserUpdated = "Cập nhật người dùng thành công.";
+            public const string ProfileRetrieved = "Lấy thông tin cá nhân thành công.";
             public const string ProfileUpdated = "Cập nhật thông tin cá nhân thành công.";
             public const string PasswordChanged = "Đổi mật khẩu thành công.";
         }

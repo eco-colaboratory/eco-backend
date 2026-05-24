@@ -300,6 +300,34 @@ namespace Application.Services
             return (ApiResponse<UserDto>.Create(userDto, Constant.Success.UserRetrieved), null);
         }
 
+        public async Task<(ApiResponse<UserDto>? Success, ApiError? Error)> GetProfileAsync(string userId)
+        {
+            if (string.IsNullOrWhiteSpace(userId) || !Guid.TryParse(userId, out Guid userGuid))
+            {
+                return (null, ApiError.Create(400, Constant.Error.InvalidUserId));
+            }
+
+            var user = await _unitOfWork.Users.GetByIdAsync(userGuid);
+            if (user == null)
+            {
+                return (null, ApiError.Create(404, Constant.Error.UserNotFound));
+            }
+
+
+            if (user.IsDeleted)
+            {
+                return (null, ApiError.Create(403, Constant.Error.AccountDeleted));
+            }
+
+            if (user.IsBanned)
+            {
+                return (null, ApiError.Create(403, Constant.Error.AccountBanned));
+            }
+
+            var userDto = mapper.Map<UserDto>(user);
+            return (ApiResponse<UserDto>.Create(userDto, Constant.Success.ProfileRetrieved), null);
+        }
+
         public async Task<(ApiResponse<UserDto>? Success, ApiError? Error)> AdminCreateUserAsync(AdminCreateUserRequest request)
         {
             var duplicateError = await CheckDuplicateEmailAndUsernameAsync(request.Email, request.UserName, excludeUserId: null);

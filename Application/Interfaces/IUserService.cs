@@ -16,6 +16,7 @@ namespace Application.Interfaces
         Task<(ApiResponse<UserDto>? Success, ApiError? Error)> GetUserByIdAsync(string userId);
         Task<(ApiResponse<UserDto>? Success, ApiError? Error)> AdminCreateUserAsync(AdminCreateUserRequest request);
         Task<(ApiResponse<UserDto>? Success, ApiError? Error)> AdminUpdateUserAsync(string userId, AdminUpdateUserRequest request);
+        Task<(ApiResponse<UserDto>? Success, ApiError? Error)> GetProfileAsync(string userId);
         Task<(ApiResponse<UserDto>? Success, ApiError? Error)> UpdateProfileAsync(string userId, UpdateProfileRequest request);
         Task<(ApiResponse<string>? Success, ApiError? Error)> ChangePasswordAsync(string userId, ChangePasswordRequest request);
     }

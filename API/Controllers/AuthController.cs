@@ -63,6 +63,35 @@ namespace API.Controllers
             return Ok(successResponse);
         }
 
+        [HttpGet("profile")]
+        [Authorize(Roles = "Player")]
+        [ProducesResponseType(typeof(ApiResponse<UserDto>), 200)]
+        [ProducesResponseType(typeof(ApiError), 400)]
+        [ProducesResponseType(401)]
+        [ProducesResponseType(typeof(ApiError), 403)]
+        [ProducesResponseType(typeof(ApiError), 404)]
+        [ProducesResponseType(typeof(ApiError), 500)]
+        public async Task<IActionResult> GetProfile()
+        {
+            var userId = User.FindFirst("id")?.Value;
+            if (string.IsNullOrWhiteSpace(userId))
+            {
+                return Unauthorized(ApiError.Create(401, Constant.Error.InvalidUserId));
+            }
+
+            var (successResponse, errorResponse) = await _userService.GetProfileAsync(userId);
+
+            if (errorResponse != null)
+            {
+                if (errorResponse.Code == 404) return NotFound(errorResponse);
+                if (errorResponse.Code == 403) return StatusCode(403, errorResponse);
+                if (errorResponse.Code == 400) return BadRequest(errorResponse);
+                return StatusCode(500, errorResponse);
+            }
+
+            return Ok(successResponse);
+        }
+
         [HttpPut("profile")]
         [Authorize(Roles = "Player")]
         [ProducesResponseType(typeof(ApiResponse<UserDto>), 200)]
