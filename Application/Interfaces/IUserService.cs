@@ -13,5 +13,7 @@ namespace Application.Interfaces
         Task<(ApiResponse<string>? Success, ApiError? Error)> BanUserAsync(string userId);
         Task<(ApiResponse<IEnumerable<UserDto>>? Success, ApiError? Error)> GetAllPlayersAsync(UserQueryParameters queryParams);
         Task<(ApiResponse<UserDto>? Success, ApiError? Error)> GetUserByIdAsync(string userId);
+        Task<(ApiResponse<UserDto>? Success, ApiError? Error)> AdminCreateUserAsync(AdminCreateUserRequest request);
+        Task<(ApiResponse<UserDto>? Success, ApiError? Error)> AdminUpdateUserAsync(string userId, AdminUpdateUserRequest request);
     }
 }

@@ -25,6 +25,8 @@
             public const string ValidEmailRequired = "Email phải hợp lệ.";
             public const string UsernameMinLength = "Username phải có ít nhất 3 ký tự.";
             public const string AccountRequired = "Email hoặc Username là bắt buộc.";
+            public const string CurrencyGreaterThanOrEqualZero = "Currency phải lớn hơn hoặc bằng 0.";
+            public const string LevelGreaterThanOrEqualOne = "Level phải lớn hơn hoặc bằng 1.";
         }
 
         public static class Success
@@ -57,6 +59,8 @@
             public const string BannedSuccessfully = "Cấm thành công.";
             public const string PlayersRetrieved = "Lấy danh sách người chơi thành công.";
             public const string UserRetrieved = "Lấy thông tin người dùng thành công.";
+            public const string UserCreated = "Tạo người dùng thành công.";
+            public const string UserUpdated = "Cập nhật người dùng thành công.";
         }
 
         public static class Error
@@ -111,6 +115,10 @@
             public const string OnlyPlayerCanBeBanned = "Chỉ người dùng có vai trò Player mới có thể bị cấm.";
             public const string UserAlreadyBanned = "Người dùng đã bị cấm trước đó.";
             public const string FailedToBanUser = "Cấm người dùng thất bại. Vui lòng thử lại.";
+            public const string FailedToCreateUser = "Tạo người dùng thất bại.";
+            public const string FailedToUpdateUser = "Cập nhật người dùng thất bại.";
+            public const string CannotUpdateNonPlayerUser = "Chỉ có thể cập nhật người dùng có vai trò Player.";
+            public const string NoChangesToUpdate = "Không có thay đổi.";
         }
 
         public static class Exception
