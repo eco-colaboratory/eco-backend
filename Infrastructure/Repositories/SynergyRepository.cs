@@ -18,7 +18,7 @@ namespace Infrastructure.Repositories
                 .FirstOrDefaultAsync(s => s.Id == id);
         }
 
-        public async Task<(IEnumerable<Synergy> Synergies, int TotalCount)> GetSynergiesAsync(bool? isDeleted, string? sortBy, bool sortDescending, int page, int pageSize)
+        public async Task<(IEnumerable<Synergy> Synergies, int TotalCount)> GetSynergiesAsync(bool? isDeleted, string? search, string? sortBy, bool sortDescending, int page, int pageSize)
         {
             var query = _dbSet.AsQueryable();
 
@@ -27,6 +27,7 @@ namespace Infrastructure.Repositories
                 query = query.Where(s => s.IsDeleted == isDeleted.Value);
             }
 
+            query = SearchQueryHelper.ApplyNameSearch(query, search);
             query = ApplySort(query, sortBy, sortDescending);
             query = query.Include(s => s.FlowerTemplates);
 

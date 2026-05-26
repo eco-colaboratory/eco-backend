@@ -42,6 +42,7 @@ namespace Application.Services
             var (items, totalCount) = await _unitOfWork.Items.GetItemsAsync(
                 queryParams.Type,
                 queryParams.IsDeleted,
+                queryParams.Search,
                 queryParams.SortBy,
                 queryParams.SortDescending,
                 queryParams.Page,

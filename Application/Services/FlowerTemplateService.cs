@@ -39,6 +39,7 @@ namespace Application.Services
         {
             var (templates, totalCount) = await _unitOfWork.FlowerTemplates.GetFlowerTemplatesAsync(
                 queryParams.IsDeleted,
+                queryParams.Search,
                 queryParams.SortBy,
                 queryParams.SortDescending,
                 queryParams.Page,
