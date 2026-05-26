@@ -11,7 +11,7 @@ namespace Infrastructure.Repositories
         {
         }
 
-        public async Task<(IEnumerable<FlowerTemplate> Templates, int TotalCount)> GetFlowerTemplatesAsync(bool? isDeleted, string? sortBy, bool sortDescending, int page, int pageSize)
+        public async Task<(IEnumerable<FlowerTemplate> Templates, int TotalCount)> GetFlowerTemplatesAsync(bool? isDeleted, string? search, string? sortBy, bool sortDescending, int page, int pageSize)
         {
             var query = _dbSet.AsQueryable();
 
@@ -20,6 +20,7 @@ namespace Infrastructure.Repositories
                 query = query.Where(t => t.IsDeleted == isDeleted.Value);
             }
 
+            query = SearchQueryHelper.ApplyNameSearch(query, search);
             query = ApplySort(query, sortBy, sortDescending);
 
             var totalCount = await query.CountAsync();
