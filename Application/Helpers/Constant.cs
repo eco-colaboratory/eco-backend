@@ -29,6 +29,14 @@
             public const string NewPasswordMustDifferFromCurrent = "Mật khẩu mới phải khác mật khẩu hiện tại.";
             public const string CurrencyGreaterThanOrEqualZero = "Currency phải lớn hơn hoặc bằng 0.";
             public const string LevelGreaterThanOrEqualOne = "Level phải lớn hơn hoặc bằng 1.";
+            public const string LatitudeOutOfRange = "lat phải từ -90 đến 90.";
+            public const string LongitudeOutOfRange = "lon phải từ -180 đến 180.";
+            public const string WeatherLocationRequired = "Phải cung cấp lat/lon hoặc city.";
+            public const string WeatherLocationConflict = "Chỉ được dùng lat/lon hoặc city, không dùng cả hai.";
+            public const string WeatherLatLonPairRequired = "lat và lon phải được cung cấp cùng nhau.";
+            public const string WeatherCityMaxLength = "Tên thành phố không được vượt quá 100 ký tự.";
+            public const string WeatherUnitsInvalid = "units phải là metric, imperial hoặc standard.";
+            public const string WeatherLangMaxLength = "lang không được vượt quá 10 ký tự.";
         }
 
         public static class Success
@@ -68,6 +76,7 @@
             public const string ProfileRetrieved = "Lấy thông tin cá nhân thành công.";
             public const string ProfileUpdated = "Cập nhật thông tin cá nhân thành công.";
             public const string PasswordChanged = "Đổi mật khẩu thành công.";
+            public const string WeatherRetrieved = "Lấy thông tin thời tiết thành công.";
         }
 
         public static class Error
@@ -133,6 +142,9 @@
             public const string FailedToUpdateUser = "Cập nhật người dùng thất bại.";
             public const string CannotUpdateNonPlayerUser = "Chỉ có thể cập nhật người dùng có vai trò Player.";
             public const string NoChangesToUpdate = "Không có thay đổi.";
+            public const string OpenWeatherNotConfigured = "Dịch vụ thời tiết chưa được cấu hình.";
+            public const string OpenWeatherRequestFailed = "Không thể lấy dữ liệu thời tiết từ dịch vụ bên ngoài.";
+            public const string WeatherCityNotFound = "Không tìm thấy thành phố hoặc vị trí.";
         }
 
         public static class Exception
