@@ -1,5 +1,4 @@
-﻿
-using Domain.Repositories;
+﻿using Domain.Repositories;
 using Infrastructure.Data;
 using Microsoft.EntityFrameworkCore.Storage;
 
@@ -16,8 +15,19 @@ namespace Infrastructure.Repositories
         public IDecorRepository Decors { get; }
         public IItemRepository Items { get; }
         public IApiConfigRepository ApiConfigs { get; }
+        public IUserGardenRepository UserGardens { get; }
+        public IInventoryRepository Inventories { get; }
 
-        public UnitOfWork(AppDbContext context, IUserRepository users, IFlowerTemplateRepository flowerTemplates, ISynergyRepository synergies, IDecorRepository decors, IItemRepository items, IApiConfigRepository apiConfigs)
+        public UnitOfWork(
+            AppDbContext context,
+            IUserRepository users,
+            IFlowerTemplateRepository flowerTemplates,
+            ISynergyRepository synergies,
+            IDecorRepository decors,
+            IItemRepository items,
+            IApiConfigRepository apiConfigs,
+            IUserGardenRepository userGardens,
+            IInventoryRepository inventories)
         {
             _context = context;
             Users = users;
@@ -26,6 +36,8 @@ namespace Infrastructure.Repositories
             Decors = decors;
             Items = items;
             ApiConfigs = apiConfigs;
+            UserGardens = userGardens;
+            Inventories = inventories;
         }
 
         public async Task BeginTransactionAsync()

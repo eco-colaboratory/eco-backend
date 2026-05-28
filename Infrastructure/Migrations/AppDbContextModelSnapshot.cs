@@ -261,9 +261,11 @@ namespace Infrastructure.Migrations
 
                     b.HasIndex("FlowerTemplateId");
 
-                    b.HasIndex("InventoryId");
-
                     b.HasIndex("ItemId");
+
+                    b.HasIndex("InventoryId", "ItemId")
+                        .IsUnique()
+                        .HasFilter("\"ItemId\" IS NOT NULL");
 
                     b.ToTable("InventoryItems");
                 });
@@ -349,6 +351,9 @@ namespace Infrastructure.Migrations
                         .HasColumnType("boolean");
 
                     b.Property<DateTime?>("LastFertilizedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("LastPesticideAt")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTime?>("LastWateredAt")
@@ -593,7 +598,8 @@ namespace Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("UserId");
+                    b.HasIndex("UserId")
+                        .IsUnique();
 
                     b.ToTable("UserGardens");
                 });

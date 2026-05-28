@@ -112,6 +112,9 @@ namespace Application.Services
 
             if (rs > 0)
             {
+                // Seed starter inventory — best-effort, never fails registration
+                await SeedStarterInventoryAsync(newUser.UserInventory.Id);
+
                 var registerResponse = new RegisterResponse()
                 {
                     AccessToken = accessToken,
@@ -620,6 +623,56 @@ namespace Application.Services
         private static void AttachUserInventory(User user)
         {
             user.UserInventory = new UserInventory();
+        }
+
+        private async Task SeedStarterInventoryAsync(Guid inventoryId)
+        {
+            // Starter pack seeding - best-effort, never fails registration
+            try
+            {
+                await _unitOfWork.BeginTransactionAsync();
+
+                var itemTypes = new[] {
+                    (Domain.Enums.ItemType.WATER, 5),
+                    (Domain.Enums.ItemType.FERTILIZER, 3),
+                    (Domain.Enums.ItemType.PESTICIDE, 2)
+                };
+
+                foreach (var (type, qty) in itemTypes)
+                {
+                    var (items, _) = await _unitOfWork.Items.GetItemsAsync(type, false, null, null, false, 1, 1);
+                    var item = items.FirstOrDefault();
+                    if (item == null) continue;
+
+                    var existing = await _unitOfWork.Inventories.GetInventoryItemForCareAsync(inventoryId, type);
+                    if (existing != null)
+                    {
+                        existing.Quantity += qty;
+                        _unitOfWork.Inventories.UpdateInventoryItem(existing);
+                    }
+                    else
+                        await _unitOfWork.Inventories.AddInventoryItemAsync(new InventoryItem { InventoryId = inventoryId, ItemId = item.Id, Quantity = qty });
+                }
+
+                var (templates, _) = await _unitOfWork.FlowerTemplates.GetFlowerTemplatesAsync(false, null, null, false, 1, 10);
+                foreach (var template in templates.Take(2))
+                {
+                    var existing = await _unitOfWork.Inventories.GetSeedInventoryItemAsync(inventoryId, template.Id);
+                    if (existing != null)
+                    {
+                        existing.Quantity += 2;
+                        _unitOfWork.Inventories.UpdateInventoryItem(existing);
+                    }
+                    else
+                        await _unitOfWork.Inventories.AddInventoryItemAsync(new InventoryItem { InventoryId = inventoryId, FlowerTemplateId = template.Id, Quantity = 2 });
+                }
+
+                await _unitOfWork.CommitAsync();
+            }
+            catch (Exception)
+            {
+                // Starter pack seeding failure must never fail registration
+            }
         }
     }
 }

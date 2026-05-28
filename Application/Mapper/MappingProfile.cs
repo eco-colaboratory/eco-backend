@@ -1,6 +1,8 @@
 ﻿using Application.DTOs.ApiConfig;
 using Application.DTOs.Decor;
 using Application.DTOs.FlowerTemplate;
+using Application.DTOs.Garden;
+using Application.DTOs.Inventory;
 using Application.DTOs.Item;
 using Application.DTOs.Synergy;
 using Application.DTOs.User;
@@ -35,6 +37,26 @@ namespace Application.Mapper
 
             CreateMap<ApiConfig, ApiConfigDto>();
             CreateMap<AddApiConfigRequest, ApiConfig>();
+
+            // Garden mappings
+            CreateMap<UserGarden, GardenStateDto>()
+                .ForMember(dest => dest.GardenId, opt => opt.MapFrom(src => src.Id))
+                .ForMember(dest => dest.Plots, opt => opt.MapFrom(src => src.Plots));
+
+            CreateMap<Plot, PlotDto>()
+                .ForMember(dest => dest.PlotId, opt => opt.MapFrom(src => src.Id))
+                .ForMember(dest => dest.PlantedFlower, opt => opt.MapFrom(src =>
+                    src.PlantedFlower != null && !src.PlantedFlower.IsDeleted ? src.PlantedFlower : null));
+
+            CreateMap<PlantedFlower, PlantedFlowerDto>();
+
+            // Inventory mappings
+            CreateMap<UserInventory, InventoryDto>()
+                .ForMember(dest => dest.Items, opt => opt.MapFrom(src => src.InventoryItems));
+
+            CreateMap<InventoryItem, InventoryItemDto>()
+                .ForMember(dest => dest.ItemName, opt => opt.MapFrom(src => src.Item != null ? src.Item.Name : null))
+                .ForMember(dest => dest.FlowerTemplateName, opt => opt.MapFrom(src => src.FlowerTemplate != null ? src.FlowerTemplate.Name : null));
         }
     }
 }

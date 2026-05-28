@@ -132,6 +132,21 @@ namespace Infrastructure.Data
             //    .HasForeignKey<Image>(i => i.DecorId)
             //    .IsRequired(false) // Image có thể không có DecorId, vì một Image có thể không thuộc về bất kỳ Decor nào
             //    .OnDelete(DeleteBehavior.SetNull); // Khi một Decor bị xóa, Image liên quan sẽ không bị xóa nhưng sẽ có DecorId được set null
+// Unique index: one garden per user (prevents duplicate-creation race condition)
+            modelBuilder.Entity<UserGarden>()
+                .HasIndex(g => g.UserId)
+                .IsUnique();
+
+            // Unique partial index: one InventoryItem row per (inventory, item) pair
+            modelBuilder.Entity<InventoryItem>()
+                .HasIndex(ii => new { ii.InventoryId, ii.ItemId })
+                .IsUnique()
+                .HasFilter("\"ItemId\" IS NOT NULL");
+
+            // Global query filter: soft-deleted PlantedFlowers never appear in queries
+            modelBuilder.Entity<PlantedFlower>()
+                .HasQueryFilter(pf => !pf.IsDeleted);
         }
     }
 }
+
