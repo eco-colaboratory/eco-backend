@@ -84,7 +84,7 @@ if (string.IsNullOrWhiteSpace(redisConnection))
 {
     throw new InvalidOperationException("REDIS_CONNECTION_STRING is required.");
 }
-
+//dependency injection cho RedisCacheService (private readonly IDistributedCache _cache; de truy cap Redis cache)
 builder.Services.AddStackExchangeRedisCache(options =>
 {
     options.Configuration = redisConnection;
