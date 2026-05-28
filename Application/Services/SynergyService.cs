@@ -22,6 +22,7 @@ namespace Application.Services
         {
             var (synergies, totalCount) = await _unitOfWork.Synergies.GetSynergiesAsync(
                 queryParams.IsDeleted,
+                queryParams.Search,
                 queryParams.SortBy,
                 queryParams.SortDescending,
                 queryParams.Page,

@@ -10,7 +10,7 @@ namespace Infrastructure.Repositories
     {
         public ItemRepository(AppDbContext context) : base(context) { }
 
-        public async Task<(IEnumerable<Item> Items, int TotalCount)> GetItemsAsync(ItemType? type, bool? isDeleted, string? sortBy, bool sortDescending, int page, int pageSize)
+        public async Task<(IEnumerable<Item> Items, int TotalCount)> GetItemsAsync(ItemType? type, bool? isDeleted, string? search, string? sortBy, bool sortDescending, int page, int pageSize)
         {
             var query = _dbSet.AsQueryable();
 
@@ -24,6 +24,7 @@ namespace Infrastructure.Repositories
                 query = query.Where(i => i.Type == type.Value);
             }
 
+            query = SearchQueryHelper.ApplyNameSearch(query, search);
             query = ApplySort(query, sortBy, sortDescending);
 
             var totalCount = await query.CountAsync();

@@ -257,6 +257,7 @@ namespace Application.Services
         {
             var (users, totalCount) = await _unitOfWork.Users.GetPlayersAsync(
                 queryParams.IsBanned,
+                queryParams.Search,
                 queryParams.SortBy,
                 queryParams.SortDescending,
                 queryParams.Page,

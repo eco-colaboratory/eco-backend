@@ -28,7 +28,7 @@ namespace Infrastructure.Repositories
                                .FirstOrDefaultAsync(u => u.RefreshTokens.Any(rt => rt.HashedToken == hashedRefreshToken));
         }
 
-        public async Task<(IEnumerable<User> Users, int TotalCount)> GetPlayersAsync(bool? isBanned, string? sortBy, bool sortDescending, int page, int pageSize)
+        public async Task<(IEnumerable<User> Users, int TotalCount)> GetPlayersAsync(bool? isBanned, string? search, string? sortBy, bool sortDescending, int page, int pageSize)
         {
             var query = _dbSet.Where(u => u.Role == UserRole.Player);
 
@@ -37,6 +37,7 @@ namespace Infrastructure.Repositories
                 query = query.Where(u => u.IsBanned == isBanned.Value);
             }
 
+            query = SearchQueryHelper.ApplyPlayerSearch(query, search);
             query = ApplySort(query, sortBy, sortDescending);
 
             var totalCount = await query.CountAsync();

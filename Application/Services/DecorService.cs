@@ -39,6 +39,7 @@ namespace Application.Services
         {
             var (decors, totalCount) = await _unitOfWork.Decors.GetDecorsAsync(
                 queryParams.IsDeleted,
+                queryParams.Search,
                 queryParams.SortBy,
                 queryParams.SortDescending,
                 queryParams.Page,

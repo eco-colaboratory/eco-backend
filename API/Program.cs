@@ -5,6 +5,7 @@ using Application.DTOs.Decor;
 using Application.DTOs.FlowerTemplate;
 using Application.DTOs.Item;
 using Application.DTOs.Synergy;
+using Application.Configuration;
 using Application.DTOs.User;
 using Application.Helpers;
 using Application.Interfaces;
@@ -14,6 +15,7 @@ using Domain.Repositories;
 using DotNetEnv;
 using FluentValidation;
 using FluentValidation.AspNetCore;
+using Infrastructure.Caching;
 using Infrastructure.Data;
 using Infrastructure.Repositories;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -76,6 +78,41 @@ builder.Services.AddSwaggerGen(options =>
     });
 });
 
+//setup redis cache
+var redisConnection = Environment.GetEnvironmentVariable("REDIS_CONNECTION_STRING");
+if (string.IsNullOrWhiteSpace(redisConnection))
+{
+    throw new InvalidOperationException("REDIS_CONNECTION_STRING is required.");
+}
+//dependency injection cho RedisCacheService (private readonly IDistributedCache _cache; de truy cap Redis cache)
+builder.Services.AddStackExchangeRedisCache(options =>
+{
+    options.Configuration = redisConnection;
+    options.InstanceName = "eco:"; //prefix cho tat ca key trong redis
+                                   //de tranh trung lap voi cac du lieu khac neu cung dung redis cho muc dich khac
+});
+
+//setup openweather config
+//dependency injection cho OpenWeatherSettings de co the inject vao WeatherService sau do lay cac gia tri cau hinh nhu
+//API url, API key, va TTL cache tu environment variables
+var apiUrl = Environment.GetEnvironmentVariable("OPENWEATHER_API_URL") ?? string.Empty;
+var apiKey = Environment.GetEnvironmentVariable("OPENWEATHER_API_KEY") ?? string.Empty;
+var cacheTtlSeconds = int.TryParse(Environment.GetEnvironmentVariable("WEATHER_CACHE_TTL_SECONDS"), out var seconds) && seconds > 0
+    ? seconds
+    : 900;
+builder.Services.Configure<OpenWeatherSettings>(options =>
+{
+    options.ApiUrl = apiUrl;
+    options.ApiKey = apiKey;
+    options.CacheTtlSeconds = cacheTtlSeconds;
+});
+
+//setup http client for openweather with timeout
+builder.Services.AddHttpClient(WeatherConstants.HttpClientName, client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(10);
+});
+
 //database
 var connectionString = Environment.GetEnvironmentVariable("DB_CONNECTION_STRING");
 builder.Services.AddDbContext<AppDbContext>(options =>
@@ -124,6 +161,8 @@ builder.Services.AddScoped<ISynergyService, SynergyService>();
 builder.Services.AddScoped<IDecorService, DecorService>();
 builder.Services.AddScoped<IItemService, ItemService>();
 builder.Services.AddScoped<IApiConfigService, ApiConfigService>();
+builder.Services.AddScoped<IWeatherCacheService, RedisWeatherCacheService>();
+builder.Services.AddScoped<IWeatherService, WeatherService>();
 
 //DI for fluent validation
 builder.Services.AddFluentValidationAutoValidation();
@@ -142,7 +181,6 @@ builder.Services.AddTransient<IValidator<AdminCreateUserRequest>, AdminCreateUse
 builder.Services.AddTransient<IValidator<AdminUpdateUserRequest>, AdminUpdateUserValidator>();
 builder.Services.AddTransient<IValidator<UpdateProfileRequest>, UpdateProfileValidator>();
 builder.Services.AddTransient<IValidator<ChangePasswordRequest>, ChangePasswordValidator>();
-
 //cors policy
 var allowedOrigin = Environment.GetEnvironmentVariable("ALLOWED_ORIGIN") ?? "http://localhost:5173";
 builder.Services.AddCors(options =>
