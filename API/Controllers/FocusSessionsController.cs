@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace API.Controllers
 {
     [ApiController]
-    [Route("api/[controller]")]
+    [Route("api/focus-sessions")]
     [Authorize(Roles = Constant.Roles.Player)]
     public class FocusSessionsController : ControllerBase
     {
