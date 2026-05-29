@@ -12,6 +12,7 @@ namespace Application.DTOs.User
         public string Role { get; set; } = string.Empty;
         public int Currency { get; set; }
         public int Level { get; set; }
+        public int CurrentXp { get; set; }
         public bool IsBanned { get; set; }
     }
 }
