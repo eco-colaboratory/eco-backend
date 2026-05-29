@@ -10,6 +10,25 @@ namespace Infrastructure.Repositories
     {
         public InventoryRepository(AppDbContext context) : base(context) { }
 
+        public async Task<UserInventory?> GetByUserIdTrackedAsync(Guid userId)
+        {
+            return await _dbSet
+                .Include(ui => ui.InventoryItems.Where(ii => !ii.IsDeleted))
+                .FirstOrDefaultAsync(ui => ui.UserId == userId && !ui.IsDeleted);
+        }
+
+        public async Task<InventoryItem?> GetInventoryItemByItemIdAsync(Guid inventoryId, Guid itemId)
+        {
+            return await _context.InventoryItems
+                .FirstOrDefaultAsync(ii => ii.InventoryId == inventoryId && ii.ItemId == itemId && !ii.IsDeleted);
+        }
+
+        public async Task<InventoryItem?> GetInventoryItemByFlowerTemplateIdAsync(Guid inventoryId, Guid flowerTemplateId)
+        {
+            return await _context.InventoryItems
+                .FirstOrDefaultAsync(ii => ii.InventoryId == inventoryId && ii.FlowerTemplateId == flowerTemplateId && !ii.IsDeleted);
+        }
+
         public async Task<UserInventory?> GetByUserIdWithDetailsAsync(Guid userId)
         {
             return await _dbSet

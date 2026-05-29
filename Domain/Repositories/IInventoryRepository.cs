@@ -10,6 +10,9 @@ namespace Domain.Repositories
     public interface IInventoryRepository : IGenericRepository<UserInventory>
     {
         Task<UserInventory?> GetByUserIdWithDetailsAsync(Guid userId);
+        Task<UserInventory?> GetByUserIdTrackedAsync(Guid userId);
+        Task<InventoryItem?> GetInventoryItemByItemIdAsync(Guid inventoryId, Guid itemId);
+        Task<InventoryItem?> GetInventoryItemByFlowerTemplateIdAsync(Guid inventoryId, Guid flowerTemplateId);
         Task<InventoryItem?> GetSeedInventoryItemAsync(Guid inventoryId, Guid flowerTemplateId);
         Task<InventoryItem?> GetInventoryItemForCareAsync(Guid inventoryId, ItemType itemType);
         Task AddInventoryItemAsync(InventoryItem item);
