@@ -1,6 +1,7 @@
 ﻿using Application.DTOs.ApiConfig;
 using Application.DTOs.Decor;
 using Application.DTOs.FlowerTemplate;
+using Application.DTOs.FocusSession;
 using Application.DTOs.Garden;
 using Application.DTOs.Inventory;
 using Application.DTOs.Item;
@@ -49,6 +50,10 @@ namespace Application.Mapper
                     src.PlantedFlower != null && !src.PlantedFlower.IsDeleted ? src.PlantedFlower : null));
 
             CreateMap<PlantedFlower, PlantedFlowerDto>();
+
+            // FocusSession mappings
+            CreateMap<FocusSession, FocusSessionDto>()
+                .ForMember(dest => dest.Status, opt => opt.MapFrom(src => src.Status.ToString()));
 
             // Inventory mappings
             CreateMap<UserInventory, InventoryDto>()

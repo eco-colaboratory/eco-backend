@@ -10,6 +10,7 @@
         public IApiConfigRepository ApiConfigs { get; }
         public IUserGardenRepository UserGardens { get; }
         public IInventoryRepository Inventories { get; }
+        public IFocusSessionRepository FocusSessions { get; }
         Task BeginTransactionAsync();
         Task<int> CommitAsync();
     }
