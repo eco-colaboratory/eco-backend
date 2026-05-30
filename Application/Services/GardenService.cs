@@ -81,9 +81,10 @@ namespace Application.Services
 
             await _unitOfWork.BeginTransactionAsync();
 
-            seedItem.Quantity--;
-            if (seedItem.Quantity <= 0)
-                _unitOfWork.Inventories.DeleteInventoryItem(seedItem);
+            var seedAffected = await _unitOfWork.Inventories.DecrementQuantityIfPositiveAsync(seedItem.Id);
+            if (seedAffected == 0)
+                return (null, ApiError.Create(400, Constant.Error.FlowerTemplateNotInInventory));
+            seedItem.Quantity -= 1;
 
             var flower = new PlantedFlower
             {
@@ -130,26 +131,13 @@ namespace Application.Services
                 return (null, ApiError.Create(400, Constant.Error.InsufficientItem));
 
             var flower = plot.PlantedFlower;
-            var lastCareAt = request.Action switch
-            {
-                CareAction.Water => flower.LastWateredAt,
-                CareAction.Fertilize => flower.LastFertilizedAt,
-                CareAction.Pesticide => flower.LastPesticideAt,
-                _ => null
-            };
-
-            if (lastCareAt.HasValue)
-            {
-                var elapsedSeconds = (DateTime.UtcNow - lastCareAt.Value).TotalSeconds;
-                if (elapsedSeconds < careItem.Item.CooldownTime)
-                    return (null, ApiError.Create(400, Constant.Error.CareOnCooldown));
-            }
 
             await _unitOfWork.BeginTransactionAsync();
 
-            careItem.Quantity--;
-            if (careItem.Quantity <= 0)
-                _unitOfWork.Inventories.DeleteInventoryItem(careItem);
+            var affected = await _unitOfWork.Inventories.DecrementQuantityIfPositiveAsync(careItem.Id);
+            if (affected == 0)
+                return (null, ApiError.Create(400, Constant.Error.InsufficientItem));
+            careItem.Quantity -= 1;
 
             flower.CurrentXp += careItem.Item.ReceivedExp;
             var now = DateTime.UtcNow;
@@ -222,7 +210,8 @@ namespace Application.Services
                 {
                     new() { ItemName = template.Name, Quantity = 1 }
                 },
-                NewCurrencyTotal = newCurrencyTotal
+                NewCurrencyTotal = newCurrencyTotal,
+                XpEarned = template.BasePrice
             };
 
             return (ApiResponse<HarvestRewardDto>.Create(reward, Constant.Success.FlowerHarvested), null);

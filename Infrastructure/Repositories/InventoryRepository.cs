@@ -79,5 +79,12 @@ namespace Infrastructure.Repositories
         {
             _context.InventoryItems.Remove(item);
         }
+
+        public async Task<int> DecrementQuantityIfPositiveAsync(Guid inventoryItemId)
+        {
+            return await _context.InventoryItems
+                .Where(ii => ii.Id == inventoryItemId && ii.Quantity > 0)
+                .ExecuteUpdateAsync(s => s.SetProperty(ii => ii.Quantity, ii => ii.Quantity - 1));
+        }
     }
 }

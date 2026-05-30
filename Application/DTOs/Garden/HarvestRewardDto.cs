@@ -6,5 +6,6 @@ namespace Application.DTOs.Garden
         public Guid HarvestedFlowerId { get; set; }
         public List<HarvestRewardItemDto> RewardItems { get; set; } = new();
         public int NewCurrencyTotal { get; set; }
+        public int XpEarned { get; set; }
     }
 }
