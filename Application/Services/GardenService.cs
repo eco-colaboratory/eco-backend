@@ -13,6 +13,33 @@ namespace Application.Services
         private readonly IUnitOfWork _unitOfWork;
         private readonly IMapper _mapper;
 
+        public const int TotalPlots = 16;
+
+        // (zoneId, requiredLevel, plotCount) — zones are contiguous blocks of plots ordered by PlotIndex
+        private static readonly (string ZoneId, int RequiredLevel, int PlotCount)[] ZoneDefinitions =
+        {
+            ("zone_0", 1, 8),
+            ("zone_1", 3, 8),
+        };
+
+        private static List<ZoneStateDto> BuildZoneStates(List<Plot> orderedPlots, int userLevel)
+        {
+            var result = new List<ZoneStateDto>();
+            int offset = 0;
+            foreach (var (zoneId, requiredLevel, plotCount) in ZoneDefinitions)
+            {
+                result.Add(new ZoneStateDto
+                {
+                    ZoneId = zoneId,
+                    IsUnlocked = userLevel >= requiredLevel,
+                    RequiredLevel = requiredLevel,
+                    PlotIds = orderedPlots.Skip(offset).Take(plotCount).Select(p => p.Id.ToString()).ToList()
+                });
+                offset += plotCount;
+            }
+            return result;
+        }
+
         public GardenService(IUnitOfWork unitOfWork, IMapper mapper)
         {
             _unitOfWork = unitOfWork;
@@ -34,7 +61,7 @@ namespace Application.Services
                     {
                         UserId = userGuid,
                         GardenName = "My Garden",
-                        Plots = Enumerable.Range(0, 12)
+                        Plots = Enumerable.Range(0, GardenService.TotalPlots)
                             .Select(i => new Plot { PlotIndex = i })
                             .ToList()
                     };
@@ -51,7 +78,14 @@ namespace Application.Services
                     return (null, ApiError.Create(500, Constant.Error.GardenNotFound));
             }
 
-            return (ApiResponse<GardenStateDto>.Create(_mapper.Map<GardenStateDto>(garden), Constant.Success.GardenRetrieved), null);
+            var user = await _unitOfWork.Users.GetByIdAsync(userGuid);
+            var userLevel = user?.Level ?? 1;
+
+            var dto = _mapper.Map<GardenStateDto>(garden);
+            dto.UserLevel = userLevel;
+            dto.Zones = GardenService.BuildZoneStates(garden.Plots.OrderBy(p => p.PlotIndex).ToList(), userLevel);
+
+            return (ApiResponse<GardenStateDto>.Create(dto, Constant.Success.GardenRetrieved), null);
         }
 
         public async Task<(ApiResponse<PlotDto>? Success, ApiError? Error)> PlantFlowerAsync(string userId, string plotId, PlantRequest request)
@@ -218,6 +252,7 @@ namespace Application.Services
         }
     }
 }
+
 
 
 
