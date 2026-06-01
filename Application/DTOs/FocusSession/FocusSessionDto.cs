@@ -7,5 +7,7 @@ namespace Application.DTOs.FocusSession
         public int TargetDuration { get; set; }
         public int Strikes { get; set; }
         public string Status { get; set; } = string.Empty;
+        // Populated manually in CompleteAsync — not mapped by AutoMapper
+        public List<RewardItemDto> RewardItems { get; set; } = [];
     }
 }

@@ -1,4 +1,5 @@
 using Application.DTOs.FocusSession;
+using Application.DTOs.Shop;
 using Application.Helpers;
 using Application.Interfaces;
 using AutoMapper;
@@ -12,11 +13,19 @@ namespace Application.Services
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly IMapper _mapper;
+        private readonly IInventoryService _inventoryService;
+        private readonly IRewardCalculationService _rewardService;
 
-        public FocusSessionService(IUnitOfWork unitOfWork, IMapper mapper)
+        public FocusSessionService(
+            IUnitOfWork unitOfWork,
+            IMapper mapper,
+            IInventoryService inventoryService,
+            IRewardCalculationService rewardService)
         {
             _unitOfWork = unitOfWork;
             _mapper = mapper;
+            _inventoryService = inventoryService;
+            _rewardService = rewardService;
         }
 
         public async Task<(ApiResponse<FocusSessionDto>? Success, ApiError? Error)> CreateAsync(string userId, CreateFocusSessionRequest request)
@@ -39,8 +48,35 @@ namespace Application.Services
             return (ApiResponse<FocusSessionDto>.Create(_mapper.Map<FocusSessionDto>(session)), null);
         }
 
+        // Non-idempotent: items are granted on every successful call. Client must not retry on timeout.
         public async Task<(ApiResponse<FocusSessionDto>? Success, ApiError? Error)> CompleteAsync(string userId, string sessionId, UpdateFocusSessionRequest request)
-            => await UpdateStatusAsync(userId, sessionId, request.Strikes, FocusSessionStatus.COMPLETED);
+        {
+            var (response, error) = await UpdateStatusAsync(userId, sessionId, request.Strikes, FocusSessionStatus.COMPLETED);
+            if (error != null || response?.Data == null)
+                return (response, error);
+
+            // TargetDuration used intentionally — Pomodoro timer fires at zero,
+            // so the user focused for exactly the duration they set.
+            var rewards = _rewardService.Calculate(response.Data.TargetDuration);
+
+            if (Guid.TryParse(userId, out var userGuid))
+            {
+                foreach (var reward in rewards)
+                {
+                    var (_, grantError) = await _inventoryService.GrantItemAsync(new GrantItemRequest
+                    {
+                        TargetUserId = userGuid,
+                        ItemId = reward.ItemId,
+                        Quantity = reward.Quantity
+                    });
+                    if (grantError != null)
+                        Console.Error.WriteLine($"[WARN] Focus reward grant failed for item {reward.ItemId}: {grantError.Message}");
+                }
+            }
+
+            response.Data.RewardItems = rewards;
+            return (response, null);
+        }
 
         public async Task<(ApiResponse<FocusSessionDto>? Success, ApiError? Error)> FailAsync(string userId, string sessionId, UpdateFocusSessionRequest request)
             => await UpdateStatusAsync(userId, sessionId, request.Strikes, FocusSessionStatus.FAILED);

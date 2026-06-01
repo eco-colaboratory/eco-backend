@@ -55,7 +55,8 @@ namespace Application.Mapper
 
             // FocusSession mappings
             CreateMap<FocusSession, FocusSessionDto>()
-                .ForMember(dest => dest.Status, opt => opt.MapFrom(src => src.Status.ToString()));
+                .ForMember(dest => dest.Status, opt => opt.MapFrom(src => src.Status.ToString()))
+                .ForMember(dest => dest.RewardItems, opt => opt.Ignore());
 
             // Inventory mappings
             CreateMap<UserInventory, InventoryDto>()

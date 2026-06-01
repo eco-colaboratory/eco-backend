@@ -171,6 +171,7 @@ builder.Services.AddScoped<IInventoryService, InventoryService>();
 builder.Services.AddScoped<IWeatherCacheService, RedisWeatherCacheService>();
 builder.Services.AddScoped<IWeatherService, WeatherService>();
 builder.Services.AddScoped<IFocusSessionService, FocusSessionService>();
+builder.Services.AddSingleton<IRewardCalculationService, RewardCalculationService>();
 
 //DI for fluent validation
 builder.Services.AddFluentValidationAutoValidation();
