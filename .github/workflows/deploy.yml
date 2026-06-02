@@ -1,0 +1,58 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore API/API.csproj
+
+      - name: Publish application
+        run: |
+          dotnet publish API/API.csproj -c Release -r linux-x64 --self-contained false -o ./publish
+
+      - name: Package files
+        run: |
+          tar -czf eco-backend.tar.gz API Application Domain Infrastructure docker-compose.yml .dockerignore .gitignore publish
+
+      - name: Copy deployment tarball and .env template via SCP
+        uses: appleboy/scp-action@master
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USERNAME }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          source: "eco-backend.tar.gz"
+          target: "/home/${{ secrets.SSH_USERNAME }}/"
+
+      - name: Execute remote deployment commands via SSH
+        uses: appleboy/ssh-action@master
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USERNAME }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          script: |
+            # Clean up old deployment files
+            mkdir -p /home/${{ secrets.SSH_USERNAME }}/eco-backend
+            
+            # Extract new files
+            tar -xzf /home/${{ secrets.SSH_USERNAME }}/eco-backend.tar.gz -C /home/${{ secrets.SSH_USERNAME }}/eco-backend/
+            rm /home/${{ secrets.SSH_USERNAME }}/eco-backend.tar.gz
+            
+            # Restart containers using optimized Dockerfile
+            cd /home/${{ secrets.SSH_USERNAME }}/eco-backend
+            sudo docker-compose down --remove-orphans || true
+            sudo docker-compose up --build -d

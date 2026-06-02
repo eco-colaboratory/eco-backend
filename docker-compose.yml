@@ -6,7 +6,7 @@ services:
     container_name: backendservice
     build:
       context: .
-      dockerfile: API/Dockerfile
+      dockerfile: API/Dockerfile.vps
     ports:
       - "5000:8080"
       - "5001:8081"   
