@@ -11,8 +11,9 @@ namespace Domain.Entities
         public Guid? SynergyId { get; set; }
         public Synergy? Synergy { get; set; }
         
+        public bool IsActive { get; set; } = true;
         public List<PlantedFlower> PlantedFlowers { get; set; } = new List<PlantedFlower>();
-        public List<InventoryItem> InventoryItems { get; set; } = new List<InventoryItem>();    
+        public List<InventoryItem> InventoryItems { get; set; } = new List<InventoryItem>();
 
         public FlowerTemplate() { } 
         public FlowerTemplate(string name, int basePrice, string imageUrl, Guid? synergyId = null)

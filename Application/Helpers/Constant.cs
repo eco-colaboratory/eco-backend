@@ -90,6 +90,10 @@
             public const string InventoryRetrieved = "Lấy kho đồ thành công.";
             public const string ItemPurchased = "Mua vật phẩm thành công.";
             public const string ItemGranted = "Tặng vật phẩm thành công.";
+            public const string ShopCatalogRetrieved = "Lấy danh sách cửa hàng thành công.";
+            public const string ItemToggled = "Cập nhật trạng thái vật phẩm thành công.";
+            public const string VitalityClaimed = "Nhận thưởng sức sống thành công.";
+            public const string VitalityStatusRetrieved = "Lấy trạng thái sức sống thành công.";
         }
 
         public static class Error
@@ -168,6 +172,9 @@
             public const string InsufficientCurrency = "Không đủ tiền để mua vật phẩm này.";
             public const string ShopItemNotFound = "Không tìm thấy vật phẩm trong cửa hàng.";
             public const string HarvestFailed = "Thu hoạch thất bại.";
+            public const string VitalityNotReady = "Sức sống chưa đầy. Vui lòng chờ thêm.";
+            public const string VitalityAlreadyClaimed = "Sức sống đã được nhận bởi yêu cầu khác.";
+            public const string VitalityRewardItemNotFound = "Không tìm thấy vật phẩm thưởng sức sống.";
             public const string OpenWeatherNotConfigured = "Dịch vụ thời tiết chưa được cấu hình.";
             public const string OpenWeatherRequestFailed = "Không thể lấy dữ liệu thời tiết từ dịch vụ bên ngoài.";
             public const string WeatherCityNotFound = "Không tìm thấy thành phố hoặc vị trí.";

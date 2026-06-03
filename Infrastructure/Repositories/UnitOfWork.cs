@@ -1,5 +1,6 @@
 ﻿using Domain.Repositories;
 using Infrastructure.Data;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 
 namespace Infrastructure.Repositories
@@ -61,6 +62,33 @@ namespace Infrastructure.Repositories
                     await _transaction.CommitAsync();
                 }
                 return result;
+            }
+            catch
+            {
+                await RollbackAsync();
+                await DisposeTransactionAsync();
+                throw;
+            }
+            finally
+            {
+                await DisposeTransactionAsync();
+            }
+        }
+
+        public async Task<(int Rows, bool HasConcurrencyConflict)> TryCommitAsync()
+        {
+            try
+            {
+                int rows = await _context.SaveChangesAsync();
+                if (_transaction is not null)
+                    await _transaction.CommitAsync();
+                return (rows, false);
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                await RollbackAsync();
+                await DisposeTransactionAsync();
+                return (0, true);
             }
             catch
             {

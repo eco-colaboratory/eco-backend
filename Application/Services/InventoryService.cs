@@ -112,7 +112,7 @@ namespace Application.Services
         }
 
         // Shared upsert: add quantity to existing InventoryItem or create new one.
-        // Does NOT commit — caller is responsible.
+        // Does NOT commit — caller is responsible for the full transaction boundary.
         private async Task<(ShopReceiptDto? Receipt, ApiError? Error)> UpsertInventoryItemAsync(
             Guid targetUserId, Guid? itemId, Guid? flowerTemplateId, int quantity, string itemName)
         {
@@ -121,7 +121,6 @@ namespace Application.Services
             {
                 inventory = new UserInventory { UserId = targetUserId };
                 await _unitOfWork.Inventories.AddAsync(inventory);
-                await _unitOfWork.CommitAsync();
             }
 
             InventoryItem? existing = itemId.HasValue

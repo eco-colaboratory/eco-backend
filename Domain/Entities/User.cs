@@ -2,6 +2,7 @@
 using Domain.Enums;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -19,7 +20,11 @@ namespace Domain.Entities
         public UserRole Role { get; set; } = UserRole.Player;
         public int Currency { get; set; } = 0;
         public int Level { get; set; } = 1;
+        public int CurrentXP { get; set; } = 0;
         public bool IsBanned { get; set; } = false;
+
+        [ConcurrencyCheck]
+        public DateTime? VitalityReadyAt { get; set; } = null;
 
 
         public Guid UserInventoryId { get; set; }

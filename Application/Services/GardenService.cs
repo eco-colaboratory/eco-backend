@@ -183,6 +183,14 @@ namespace Application.Services
             }
             _unitOfWork.UserGardens.UpdatePlantedFlower(flower);
 
+            var careUser = await _unitOfWork.Users.GetByIdAsync(userGuid);
+            if (careUser != null)
+            {
+                careUser.CurrentXP += careItem.Item.ReceivedExp;
+                careUser.Level = LevelHelper.ComputeLevel(careUser.CurrentXP);
+                _unitOfWork.Users.Update(careUser);
+            }
+
             await _unitOfWork.CommitAsync();
 
             var updatedPlot = await _unitOfWork.UserGardens.GetPlotByIdWithFlowerAsync(plotGuid);
@@ -191,7 +199,9 @@ namespace Application.Services
             {
                 UpdatedPlot = _mapper.Map<PlotDto>(updatedPlot),
                 ConsumedItemId = careItem.ItemId ?? Guid.Empty,
-                RemainingQuantity = careItem.Quantity
+                RemainingQuantity = careItem.Quantity,
+                NewUserXP = careUser?.CurrentXP ?? 0,
+                NewUserLevel = careUser?.Level ?? 1
             };
             return (ApiResponse<CareResponseDto>.Create(response, Constant.Success.CareDone), null);
         }
@@ -225,17 +235,16 @@ namespace Application.Services
             plot.PlantedFlowerId = null;
             _unitOfWork.UserGardens.UpdatePlot(plot);
 
-            // Atomic currency increment via user update
             var user = await _unitOfWork.Users.GetByIdAsync(userGuid);
             if (user != null)
             {
-                user.Currency += template.BasePrice;
+                user.CurrentXP += template.BasePrice;
+                user.Level = LevelHelper.ComputeLevel(user.CurrentXP);
                 _unitOfWork.Users.Update(user);
             }
 
             await _unitOfWork.CommitAsync();
 
-            var newCurrencyTotal = user?.Currency ?? 0;
             var reward = new HarvestRewardDto
             {
                 PlotId = plotGuid,
@@ -244,8 +253,10 @@ namespace Application.Services
                 {
                     new() { ItemName = template.Name, Quantity = 1 }
                 },
-                NewCurrencyTotal = newCurrencyTotal,
-                XpEarned = template.BasePrice
+                NewCurrencyTotal = user?.Currency ?? 0,
+                XpEarned = template.BasePrice,
+                NewUserXP = user?.CurrentXP ?? 0,
+                NewUserLevel = user?.Level ?? 1
             };
 
             return (ApiResponse<HarvestRewardDto>.Create(reward, Constant.Success.FlowerHarvested), null);

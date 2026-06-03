@@ -17,7 +17,8 @@ namespace Application.Mapper
         public MappingProfile()
         {
             CreateMap<User, UserDto>()
-                .ForMember(dest => dest.CurrentXp, opt => opt.MapFrom(src => 0))
+                .ForMember(dest => dest.CurrentXp, opt => opt.MapFrom(src => src.CurrentXP))
+                .ForMember(dest => dest.VitalityReadyAt, opt => opt.MapFrom(src => src.VitalityReadyAt))
                 .ReverseMap();
             CreateMap<AdminCreateUserRequest, User>()
                 .ForMember(dest => dest.Username, opt => opt.MapFrom(src => src.UserName ?? string.Empty))

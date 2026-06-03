@@ -13,6 +13,7 @@ namespace Domain.Entities
         public int CooldownTime { get; set; }
         public ItemType Type { get; set; }
         public int ReceivedExp { get; set; }
+        public bool IsActive { get; set; } = true;
         public List<InventoryItem> InventoryItems { get; set; } = new List<InventoryItem>();
         public Item() { }
         public Item(string name, int price, string imageUrl = "", int cooldownTime = 0, ItemType type = ItemType.WATER, int receivedExp = 0)
