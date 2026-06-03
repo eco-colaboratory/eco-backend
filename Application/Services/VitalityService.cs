@@ -62,6 +62,14 @@ namespace Application.Services
 
             var reward = RollReward();
 
+            // Pre-validate item availability before opening transaction
+            if (reward.Type == "item")
+            {
+                var (precheck, _) = await _unitOfWork.Items.GetItemsAsync(reward.ItemType!.Value, false, null, null, false, 1, 1);
+                if (!precheck.Any())
+                    return (null, ApiError.Create(500, Constant.Error.VitalityRewardItemNotFound));
+            }
+
             await _unitOfWork.BeginTransactionAsync();
 
             if (reward.Type == "xp")
@@ -73,10 +81,14 @@ namespace Application.Services
             {
                 user.Currency += CurrencyRewardAmount;
             }
-            else // item
+            else // item — item existence already confirmed above
             {
                 var grantError = await GrantItemInTransactionAsync(userGuid, reward.ItemType!.Value, reward.Amount);
-                if (grantError != null) return (null, grantError);
+                if (grantError != null)
+                {
+                    await _unitOfWork.RollbackAsync();
+                    return (null, grantError);
+                }
             }
 
             user.VitalityReadyAt = now.AddHours(CooldownHours);

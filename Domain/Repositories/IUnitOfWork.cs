@@ -12,6 +12,7 @@
         public IInventoryRepository Inventories { get; }
         public IFocusSessionRepository FocusSessions { get; }
         Task BeginTransactionAsync();
+        Task RollbackAsync();
         Task<int> CommitAsync();
         /// <summary>Returns (rows, hasConcurrencyConflict). Use when [ConcurrencyCheck] fields are involved.</summary>
         Task<(int Rows, bool HasConcurrencyConflict)> TryCommitAsync();

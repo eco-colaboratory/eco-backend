@@ -50,7 +50,7 @@ namespace Application.Services
             if (request.ItemId.HasValue)
             {
                 var item = await _unitOfWork.Items.GetByIdAsync(request.ItemId.Value);
-                if (item == null || item.IsDeleted)
+                if (item == null || item.IsDeleted || !item.IsActive)
                     return (null, ApiError.Create(404, Constant.Error.ShopItemNotFound));
                 unitPrice = item.Price;
                 itemName = item.Name;
@@ -58,7 +58,7 @@ namespace Application.Services
             else
             {
                 var template = await _unitOfWork.FlowerTemplates.GetByIdAsync(request.FlowerTemplateId!.Value);
-                if (template == null || template.IsDeleted)
+                if (template == null || template.IsDeleted || !template.IsActive)
                     return (null, ApiError.Create(404, Constant.Error.ShopItemNotFound));
                 unitPrice = (int)template.BasePrice;
                 itemName = template.Name;

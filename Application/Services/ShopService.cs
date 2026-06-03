@@ -26,7 +26,7 @@ namespace Application.Services
 
             var catalog = new List<ShopCatalogItemDto>();
 
-            foreach (var item in items.Where(i => !i.IsDeleted))
+            foreach (var item in items.Where(i => !i.IsDeleted && i.IsActive))
             {
                 catalog.Add(new ShopCatalogItemDto
                 {
@@ -40,7 +40,7 @@ namespace Application.Services
                 });
             }
 
-            foreach (var template in templates.Where(t => !t.IsDeleted))
+            foreach (var template in templates.Where(t => !t.IsDeleted && t.IsActive))
             {
                 catalog.Add(new ShopCatalogItemDto
                 {
@@ -64,6 +64,8 @@ namespace Application.Services
         {
             if (!Guid.TryParse(userId, out _))
                 return (null, ApiError.Create(400, Constant.Error.InvalidUserId));
+            if (quantity < 1)
+                return (null, ApiError.Create(400, Constant.Validation.QuantityMustBeAtLeastOne));
 
             BuyItemRequest request;
             if (prefixedId.StartsWith(ItemPrefix, StringComparison.OrdinalIgnoreCase))
