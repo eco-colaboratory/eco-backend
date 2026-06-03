@@ -13,6 +13,7 @@ namespace Domain.Entities
         public int CurrentXp { get; set; }
         public DateTime? LastWateredAt { get; set; }
         public DateTime? LastFertilizedAt { get; set; }
+        public DateTime? LastPesticideAt { get; set; }
         public DateTime PlantedAt { get; set; } = DateTime.UtcNow;
         public Guid PlotId { get; set; }
         public Plot Plot { get; set; } = null!;

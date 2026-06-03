@@ -1,5 +1,7 @@
-using API.FluentValidation;
+﻿using API.FluentValidation;
 using Application.DTOs.ApiConfig;
+using Application.DTOs.FocusSession;
+using Application.DTOs.Garden;
 using Application.DTOs.Auth;
 using Application.DTOs.Decor;
 using Application.DTOs.FlowerTemplate;
@@ -155,14 +157,23 @@ builder.Services.AddScoped<ISynergyRepository, SynergyRepository>();
 builder.Services.AddScoped<IDecorRepository, DecorRepository>();
 builder.Services.AddScoped<IItemRepository, ItemRepository>();
 builder.Services.AddScoped<IApiConfigRepository, ApiConfigRepository>();
+builder.Services.AddScoped<IUserGardenRepository, UserGardenRepository>();
+builder.Services.AddScoped<IInventoryRepository, InventoryRepository>();
+builder.Services.AddScoped<IFocusSessionRepository, FocusSessionRepository>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IFlowerTemplateService, FlowerTemplateService>();
 builder.Services.AddScoped<ISynergyService, SynergyService>();
 builder.Services.AddScoped<IDecorService, DecorService>();
 builder.Services.AddScoped<IItemService, ItemService>();
 builder.Services.AddScoped<IApiConfigService, ApiConfigService>();
+builder.Services.AddScoped<IGardenService, GardenService>();
+builder.Services.AddScoped<IInventoryService, InventoryService>();
 builder.Services.AddScoped<IWeatherCacheService, RedisWeatherCacheService>();
 builder.Services.AddScoped<IWeatherService, WeatherService>();
+builder.Services.AddScoped<IFocusSessionService, FocusSessionService>();
+builder.Services.AddScoped<IVitalityService, VitalityService>();
+builder.Services.AddScoped<IShopService, ShopService>();
+builder.Services.AddSingleton<IRewardCalculationService, RewardCalculationService>();
 
 //DI for fluent validation
 builder.Services.AddFluentValidationAutoValidation();
@@ -181,6 +192,10 @@ builder.Services.AddTransient<IValidator<AdminCreateUserRequest>, AdminCreateUse
 builder.Services.AddTransient<IValidator<AdminUpdateUserRequest>, AdminUpdateUserValidator>();
 builder.Services.AddTransient<IValidator<UpdateProfileRequest>, UpdateProfileValidator>();
 builder.Services.AddTransient<IValidator<ChangePasswordRequest>, ChangePasswordValidator>();
+builder.Services.AddTransient<IValidator<PlantRequest>, PlantRequestValidator>();
+builder.Services.AddTransient<IValidator<CareRequest>, CareRequestValidator>();
+builder.Services.AddTransient<IValidator<CreateFocusSessionRequest>, CreateFocusSessionRequestValidator>();
+builder.Services.AddTransient<IValidator<UpdateFocusSessionRequest>, UpdateFocusSessionRequestValidator>();
 //cors policy
 var allowedOrigin = Environment.GetEnvironmentVariable("ALLOWED_ORIGIN") ?? "http://localhost:5173";
 builder.Services.AddCors(options =>
@@ -261,3 +276,6 @@ app.UseRateLimiter();
 app.MapControllers().RequireRateLimiting("sliding");
 
 app.Run();
+
+
+

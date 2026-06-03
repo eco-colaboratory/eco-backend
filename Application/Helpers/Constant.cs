@@ -34,6 +34,12 @@
             public const string WeatherLocationRequired = "Phải cung cấp lat/lon hoặc city.";
             public const string WeatherLocationConflict = "Chỉ được dùng lat/lon hoặc city, không dùng cả hai.";
             public const string WeatherLatLonPairRequired = "lat và lon phải được cung cấp cùng nhau.";
+            public const string QuantityMustBeAtLeastOne = "Số lượng phải ít nhất là 1.";
+            public const string QuantityCannotExceedLimit = "Số lượng không được vượt quá giới hạn.";
+            public const string MustSpecifyOneItemType = "Phải chỉ định ItemId hoặc FlowerTemplateId (không được để trống hoặc cung cấp cả hai).";
+            public const string FlowerTemplateIdRequired = "ID mẫu hoa là bắt buộc.";
+            public const string CareActionRequired = "Hành động chăm sóc là bắt buộc.";
+            public const string InvalidCareActionValue = "Giá trị hành động chăm sóc không hợp lệ.";
             public const string WeatherCityMaxLength = "Tên thành phố không được vượt quá 100 ký tự.";
             public const string WeatherUnitsInvalid = "units phải là metric, imperial hoặc standard.";
             public const string WeatherLangMaxLength = "lang không được vượt quá 10 ký tự.";
@@ -77,6 +83,17 @@
             public const string ProfileUpdated = "Cập nhật thông tin cá nhân thành công.";
             public const string PasswordChanged = "Đổi mật khẩu thành công.";
             public const string WeatherRetrieved = "Lấy thông tin thời tiết thành công.";
+            public const string GardenRetrieved = "Lấy thông tin vườn thành công.";
+            public const string FlowerPlanted = "Trồng hoa thành công.";
+            public const string CareDone = "Chăm sóc cây thành công.";
+            public const string FlowerHarvested = "Thu hoạch hoa thành công.";
+            public const string InventoryRetrieved = "Lấy kho đồ thành công.";
+            public const string ItemPurchased = "Mua vật phẩm thành công.";
+            public const string ItemGranted = "Tặng vật phẩm thành công.";
+            public const string ShopCatalogRetrieved = "Lấy danh sách cửa hàng thành công.";
+            public const string ItemToggled = "Cập nhật trạng thái vật phẩm thành công.";
+            public const string VitalityClaimed = "Nhận thưởng sức sống thành công.";
+            public const string VitalityStatusRetrieved = "Lấy trạng thái sức sống thành công.";
         }
 
         public static class Error
@@ -142,12 +159,35 @@
             public const string FailedToUpdateUser = "Cập nhật người dùng thất bại.";
             public const string CannotUpdateNonPlayerUser = "Chỉ có thể cập nhật người dùng có vai trò Player.";
             public const string NoChangesToUpdate = "Không có thay đổi.";
+            public const string GardenNotFound = "Không tìm thấy vườn.";
+            public const string PlotNotFound = "Không tìm thấy ô đất.";
+            public const string PlotOccupied = "Ô đất đã có cây.";
+            public const string PlotEmpty = "Ô đất chưa có cây.";
+            public const string FlowerTemplateNotInInventory = "Hạt giống không có trong kho đồ.";
+            public const string InsufficientItem = "Không đủ vật phẩm để thực hiện.";
+            public const string CareOnCooldown = "Hành động chăm sóc đang trong thời gian hồi.";
+            public const string InvalidPlotId = "ID ô đất không hợp lệ.";
+            public const string InvalidCareAction = "Hành động chăm sóc không hợp lệ.";
+            public const string InventoryNotFound = "Không tìm thấy kho đồ.";
+            public const string InsufficientCurrency = "Không đủ tiền để mua vật phẩm này.";
+            public const string ShopItemNotFound = "Không tìm thấy vật phẩm trong cửa hàng.";
+            public const string HarvestFailed = "Thu hoạch thất bại.";
+            public const string VitalityNotReady = "Sức sống chưa đầy. Vui lòng chờ thêm.";
+            public const string VitalityAlreadyClaimed = "Sức sống đã được nhận bởi yêu cầu khác.";
+            public const string VitalityRewardItemNotFound = "Không tìm thấy vật phẩm thưởng sức sống.";
             public const string OpenWeatherNotConfigured = "Dịch vụ thời tiết chưa được cấu hình.";
             public const string OpenWeatherRequestFailed = "Không thể lấy dữ liệu thời tiết từ dịch vụ bên ngoài.";
             public const string WeatherCityNotFound = "Không tìm thấy thành phố hoặc vị trí.";
         }
 
-        public static class Exception
+        public static class Roles
+    {
+        public const string Player = "Player";
+        public const string Admin = "Admin";
+        public const string SuperAdmin = "SuperAdmin";
+    }
+
+    public static class Exception
         {
             public const string ValidationFailed = "Xác thực dữ liệu thất bại.";
             public const string Unauthorized = "Truy cập bị từ chối.";
@@ -160,3 +200,4 @@
         }
     }
 }
+

@@ -1,6 +1,6 @@
-﻿
-using Domain.Repositories;
+﻿using Domain.Repositories;
 using Infrastructure.Data;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 
 namespace Infrastructure.Repositories
@@ -16,8 +16,21 @@ namespace Infrastructure.Repositories
         public IDecorRepository Decors { get; }
         public IItemRepository Items { get; }
         public IApiConfigRepository ApiConfigs { get; }
+        public IUserGardenRepository UserGardens { get; }
+        public IInventoryRepository Inventories { get; }
+        public IFocusSessionRepository FocusSessions { get; }
 
-        public UnitOfWork(AppDbContext context, IUserRepository users, IFlowerTemplateRepository flowerTemplates, ISynergyRepository synergies, IDecorRepository decors, IItemRepository items, IApiConfigRepository apiConfigs)
+        public UnitOfWork(
+            AppDbContext context,
+            IUserRepository users,
+            IFlowerTemplateRepository flowerTemplates,
+            ISynergyRepository synergies,
+            IDecorRepository decors,
+            IItemRepository items,
+            IApiConfigRepository apiConfigs,
+            IUserGardenRepository userGardens,
+            IInventoryRepository inventories,
+            IFocusSessionRepository focusSessions)
         {
             _context = context;
             Users = users;
@@ -26,6 +39,9 @@ namespace Infrastructure.Repositories
             Decors = decors;
             Items = items;
             ApiConfigs = apiConfigs;
+            UserGardens = userGardens;
+            Inventories = inventories;
+            FocusSessions = focusSessions;
         }
 
         public async Task BeginTransactionAsync()
@@ -46,6 +62,33 @@ namespace Infrastructure.Repositories
                     await _transaction.CommitAsync();
                 }
                 return result;
+            }
+            catch
+            {
+                await RollbackAsync();
+                await DisposeTransactionAsync();
+                throw;
+            }
+            finally
+            {
+                await DisposeTransactionAsync();
+            }
+        }
+
+        public async Task<(int Rows, bool HasConcurrencyConflict)> TryCommitAsync()
+        {
+            try
+            {
+                int rows = await _context.SaveChangesAsync();
+                if (_transaction is not null)
+                    await _transaction.CommitAsync();
+                return (rows, false);
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                await RollbackAsync();
+                await DisposeTransactionAsync();
+                return (0, true);
             }
             catch
             {
