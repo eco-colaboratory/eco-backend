@@ -9,5 +9,6 @@ namespace Application.DTOs.User
         public string? Password { get; set; }
         public int? Currency { get; set; }
         public int? Level { get; set; }
+        public DateTime? VitalityReadyAt { get; set; }
     }
 }
