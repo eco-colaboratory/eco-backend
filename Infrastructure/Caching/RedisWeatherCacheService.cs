@@ -51,6 +51,12 @@ namespace Infrastructure.Caching
             }
         }
 
+        public async Task RemoveAsync(CancellationToken cancellationToken = default)
+        {
+            try { await _cache.RemoveAsync(GetCacheKey(), cancellationToken); }
+            catch (Exception ex) { _logger.LogWarning(ex, "Weather cache remove failed"); }
+        }
+
         public async Task SetAsync(WeatherDto dto, TimeSpan ttl, CancellationToken cancellationToken = default)
         {
             try
