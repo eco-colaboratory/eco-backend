@@ -248,7 +248,7 @@ using (var scope = app.Services.CreateScope())
         {
             // Create DB if it doesnt exist and apply all migrations
             await db.Database.MigrateAsync();
-            await Seeder.SeedAsync(db);
+            //await Seeder.SeedAsync(db);
             Console.WriteLine("Database migrated and seeded successfully.");
             break;
         }
