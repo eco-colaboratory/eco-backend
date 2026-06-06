@@ -13,6 +13,7 @@ namespace Domain.Repositories
         Task<UserInventory?> GetByUserIdTrackedAsync(Guid userId);
         Task<InventoryItem?> GetInventoryItemByItemIdAsync(Guid inventoryId, Guid itemId);
         Task<InventoryItem?> GetInventoryItemByFlowerTemplateIdAsync(Guid inventoryId, Guid flowerTemplateId);
+        Task<InventoryItem?> GetInventoryItemByDecorIdAsync(Guid inventoryId, Guid decorId);
         Task<InventoryItem?> GetSeedInventoryItemAsync(Guid inventoryId, Guid flowerTemplateId);
         Task<InventoryItem?> GetInventoryItemForCareAsync(Guid inventoryId, ItemType itemType);
         Task AddInventoryItemAsync(InventoryItem item);

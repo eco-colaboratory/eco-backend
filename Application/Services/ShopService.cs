@@ -9,6 +9,7 @@ namespace Application.Services
     {
         private const string ItemPrefix = "item:";
         private const string SeedPrefix = "seed:";
+        private const string DecoPrefix = "deco:";
 
         private readonly IUnitOfWork _unitOfWork;
         private readonly IInventoryService _inventoryService;
@@ -54,6 +55,21 @@ namespace Application.Services
                 });
             }
 
+            var decors = await _unitOfWork.Decors.GetAllAsync(false);
+            foreach (var decor in decors.Where(d => !d.IsDeleted))
+            {
+                catalog.Add(new ShopCatalogItemDto
+                {
+                    Id = $"{DecoPrefix}{decor.Id}",
+                    Name = decor.Name,
+                    Description = string.Empty,
+                    Price = decor.Price,
+                    Category = "Decoration",
+                    ImageUrl = decor.ImageUrl,
+                    IsActive = true
+                });
+            }
+
             if (!string.IsNullOrWhiteSpace(category))
                 catalog = catalog.Where(c => c.Category.Equals(category, StringComparison.OrdinalIgnoreCase)).ToList();
 
@@ -79,6 +95,12 @@ namespace Application.Services
                 if (!Guid.TryParse(prefixedId[SeedPrefix.Length..], out var templateGuid))
                     return (null, ApiError.Create(400, Constant.Error.InvalidFlowerTemplateId));
                 request = new BuyItemRequest { FlowerTemplateId = templateGuid, Quantity = quantity };
+            }
+            else if (prefixedId.StartsWith(DecoPrefix, StringComparison.OrdinalIgnoreCase))
+            {
+                if (!Guid.TryParse(prefixedId[DecoPrefix.Length..], out var decorGuid))
+                    return (null, ApiError.Create(400, Constant.Error.InvalidItemId));
+                request = new BuyItemRequest { DecorId = decorGuid, Quantity = quantity };
             }
             else
             {

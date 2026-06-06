@@ -2,10 +2,10 @@ namespace Infrastructure.Data
 {
     public class Seeder
     {
-        public static Task SeedAsync(AppDbContext context)
+        public static Task SeedAsync(AppDbContext _)
         {
-            // Seed data removed — all reference data (flower templates, items, synergies, decors)
-            // and test users must be added manually via Swagger or admin panel.
+            // All reference data (flower templates, items, synergies, decors)
+            // is managed via admin API endpoints — do not seed here.
             return Task.CompletedTask;
         }
     }
