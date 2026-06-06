@@ -183,14 +183,6 @@ namespace Application.Services
             }
             _unitOfWork.UserGardens.UpdatePlantedFlower(flower);
 
-            var careUser = await _unitOfWork.Users.GetByIdAsync(userGuid);
-            if (careUser != null)
-            {
-                careUser.CurrentXP += careItem.Item.ReceivedExp;
-                careUser.Level = LevelHelper.ComputeLevel(careUser.CurrentXP);
-                _unitOfWork.Users.Update(careUser);
-            }
-
             await _unitOfWork.CommitAsync();
 
             var updatedPlot = await _unitOfWork.UserGardens.GetPlotByIdWithFlowerAsync(plotGuid);
@@ -200,8 +192,8 @@ namespace Application.Services
                 UpdatedPlot = _mapper.Map<PlotDto>(updatedPlot),
                 ConsumedItemId = careItem.ItemId ?? Guid.Empty,
                 RemainingQuantity = careItem.Quantity,
-                NewUserXP = careUser?.CurrentXP ?? 0,
-                NewUserLevel = careUser?.Level ?? 1
+                NewUserXP = null,
+                NewUserLevel = null
             };
             return (ApiResponse<CareResponseDto>.Create(response, Constant.Success.CareDone), null);
         }

@@ -443,6 +443,12 @@ namespace Application.Services
                 isUpdated = true;
             }
 
+            if (request.VitalityReadyAt.HasValue)
+            {
+                user.VitalityReadyAt = request.VitalityReadyAt.Value.ToUniversalTime();
+                isUpdated = true;
+            }
+
             if (!isUpdated)
             {
                 return (null, ApiError.Create(400, Constant.Error.NoChangesToUpdate));

@@ -11,12 +11,26 @@ namespace Application.Helpers
             "Thunderstorm"
         };
 
+        private static readonly Dictionary<string, string> ConditionMap = new(StringComparer.OrdinalIgnoreCase)
+        {
+            { "Clear",        "sunny"  },
+            { "Clouds",       "cloudy" },
+            { "Rain",         "rainy"  },
+            { "Drizzle",      "rainy"  },
+            { "Thunderstorm", "storm"  },
+        };
+
         public static WeatherDto MapToDto(OpenWeatherApiResponse payload)
         {
+            var main = payload.Weather?.FirstOrDefault()?.Main ?? "";
+            var condition = ConditionMap.TryGetValue(main, out var c) ? c : "cloudy";
             return new WeatherDto
             {
-                IsDay = ResolveIsDay(payload),
-                IsRaining = ResolveIsRaining(payload)
+                IsDay      = ResolveIsDay(payload),
+                IsRaining  = ResolveIsRaining(payload),
+                Condition  = condition,
+                Sunrise    = payload.Sys?.Sunrise ?? 0,
+                Sunset     = payload.Sys?.Sunset  ?? 0,
             };
         }
 

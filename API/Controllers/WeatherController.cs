@@ -3,6 +3,7 @@ using Application.Helpers;
 using Application.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Domain.Enums;
 
 namespace API.Controllers
 {
@@ -11,10 +12,12 @@ namespace API.Controllers
     public class WeatherController : ControllerBase
     {
         private readonly IWeatherService _weatherService;
+        private readonly IWeatherCacheService _weatherCacheService;
 
-        public WeatherController(IWeatherService weatherService)
+        public WeatherController(IWeatherService weatherService, IWeatherCacheService weatherCacheService)
         {
             _weatherService = weatherService;
+            _weatherCacheService = weatherCacheService;
         }
 
         [HttpGet("current")]
@@ -30,6 +33,14 @@ namespace API.Controllers
                 return StatusCode(errorResponse.Code ?? 400, errorResponse);
 
             return Ok(successResponse);
+        }
+
+        [HttpDelete("cache")]
+        [Authorize(Roles = "Admin,SuperAdmin")]
+        public async Task<IActionResult> ClearCache()
+        {
+            await _weatherCacheService.RemoveAsync();
+            return Ok(new { message = "Weather cache cleared." });
         }
     }
 }

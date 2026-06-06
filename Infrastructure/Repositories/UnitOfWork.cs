@@ -87,7 +87,6 @@ namespace Infrastructure.Repositories
             catch (DbUpdateConcurrencyException)
             {
                 await RollbackAsync();
-                await DisposeTransactionAsync();
                 return (0, true);
             }
             catch
@@ -107,7 +106,7 @@ namespace Infrastructure.Repositories
             _context.Dispose();
         }
 
-        private async Task RollbackAsync()
+        public async Task RollbackAsync()
         {
             if (_transaction is not null)
             {

@@ -1,5 +1,6 @@
 ﻿using API.FluentValidation;
 using Application.DTOs.ApiConfig;
+using Application.DTOs.Shop;
 using Application.DTOs.FocusSession;
 using Application.DTOs.Garden;
 using Application.DTOs.Auth;
@@ -196,6 +197,8 @@ builder.Services.AddTransient<IValidator<PlantRequest>, PlantRequestValidator>()
 builder.Services.AddTransient<IValidator<CareRequest>, CareRequestValidator>();
 builder.Services.AddTransient<IValidator<CreateFocusSessionRequest>, CreateFocusSessionRequestValidator>();
 builder.Services.AddTransient<IValidator<UpdateFocusSessionRequest>, UpdateFocusSessionRequestValidator>();
+builder.Services.AddTransient<IValidator<BuyItemRequest>, BuyItemRequestValidator>();
+builder.Services.AddTransient<IValidator<ShopPurchaseRequest>, ShopPurchaseRequestValidator>();
 //cors policy
 var allowedOrigin = Environment.GetEnvironmentVariable("ALLOWED_ORIGIN") ?? "http://localhost:5173";
 builder.Services.AddCors(options =>

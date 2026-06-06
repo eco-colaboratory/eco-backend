@@ -29,6 +29,12 @@ namespace Infrastructure.Repositories
                 .FirstOrDefaultAsync(ii => ii.InventoryId == inventoryId && ii.FlowerTemplateId == flowerTemplateId && !ii.IsDeleted);
         }
 
+        public async Task<InventoryItem?> GetInventoryItemByDecorIdAsync(Guid inventoryId, Guid decorId)
+        {
+            return await _context.InventoryItems
+                .FirstOrDefaultAsync(ii => ii.InventoryId == inventoryId && ii.DecorId == decorId && !ii.IsDeleted);
+        }
+
         public async Task<UserInventory?> GetByUserIdWithDetailsAsync(Guid userId)
         {
             return await _dbSet
@@ -37,6 +43,8 @@ namespace Infrastructure.Repositories
                     .ThenInclude(ii => ii.Item)
                 .Include(ui => ui.InventoryItems.Where(ii => !ii.IsDeleted))
                     .ThenInclude(ii => ii.FlowerTemplate)
+                .Include(ui => ui.InventoryItems.Where(ii => !ii.IsDeleted))
+                    .ThenInclude(ii => ii.Decor)
                 .FirstOrDefaultAsync(ui => ui.UserId == userId && !ui.IsDeleted);
         }
 

@@ -50,18 +50,30 @@ namespace Application.Services
             if (request.ItemId.HasValue)
             {
                 var item = await _unitOfWork.Items.GetByIdAsync(request.ItemId.Value);
-                if (item == null || item.IsDeleted)
+                if (item == null || item.IsDeleted || !item.IsActive)
                     return (null, ApiError.Create(404, Constant.Error.ShopItemNotFound));
                 unitPrice = item.Price;
                 itemName = item.Name;
             }
-            else
+            else if (request.FlowerTemplateId.HasValue)
             {
-                var template = await _unitOfWork.FlowerTemplates.GetByIdAsync(request.FlowerTemplateId!.Value);
-                if (template == null || template.IsDeleted)
+                var template = await _unitOfWork.FlowerTemplates.GetByIdAsync(request.FlowerTemplateId.Value);
+                if (template == null || template.IsDeleted || !template.IsActive)
                     return (null, ApiError.Create(404, Constant.Error.ShopItemNotFound));
                 unitPrice = (int)template.BasePrice;
                 itemName = template.Name;
+            }
+            else if (request.DecorId.HasValue)
+            {
+                var decor = await _unitOfWork.Decors.GetByIdAsync(request.DecorId.Value);
+                if (decor == null || decor.IsDeleted)
+                    return (null, ApiError.Create(404, Constant.Error.ShopItemNotFound));
+                unitPrice = decor.Price;
+                itemName = decor.Name;
+            }
+            else
+            {
+                return (null, ApiError.Create(400, Constant.Error.ShopItemNotFound));
             }
 
             int totalCost = unitPrice * request.Quantity;
@@ -69,7 +81,7 @@ namespace Application.Services
                 return (null, ApiError.Create(400, Constant.Error.InsufficientCurrency));
 
             var (receipt, upsertError) = await UpsertInventoryItemAsync(
-                userGuid, request.ItemId, request.FlowerTemplateId, request.Quantity, itemName);
+                userGuid, request.ItemId, request.FlowerTemplateId, request.DecorId, request.Quantity, itemName);
             if (upsertError != null) return (null, upsertError);
 
             user.Currency -= totalCost;
@@ -103,7 +115,7 @@ namespace Application.Services
             }
 
             var (receipt, upsertError) = await UpsertInventoryItemAsync(
-                request.TargetUserId, request.ItemId, request.FlowerTemplateId, request.Quantity, itemName);
+                request.TargetUserId, request.ItemId, request.FlowerTemplateId, null, request.Quantity, itemName);
             if (upsertError != null) return (null, upsertError);
 
             await _unitOfWork.CommitAsync();
@@ -114,7 +126,7 @@ namespace Application.Services
         // Shared upsert: add quantity to existing InventoryItem or create new one.
         // Does NOT commit — caller is responsible for the full transaction boundary.
         private async Task<(ShopReceiptDto? Receipt, ApiError? Error)> UpsertInventoryItemAsync(
-            Guid targetUserId, Guid? itemId, Guid? flowerTemplateId, int quantity, string itemName)
+            Guid targetUserId, Guid? itemId, Guid? flowerTemplateId, Guid? decorId, int quantity, string itemName)
         {
             var inventory = await _unitOfWork.Inventories.GetByUserIdTrackedAsync(targetUserId);
             if (inventory == null)
@@ -123,9 +135,15 @@ namespace Application.Services
                 await _unitOfWork.Inventories.AddAsync(inventory);
             }
 
-            InventoryItem? existing = itemId.HasValue
-                ? await _unitOfWork.Inventories.GetInventoryItemByItemIdAsync(inventory.Id, itemId.Value)
-                : await _unitOfWork.Inventories.GetInventoryItemByFlowerTemplateIdAsync(inventory.Id, flowerTemplateId!.Value);
+            InventoryItem? existing;
+            if (itemId.HasValue)
+                existing = await _unitOfWork.Inventories.GetInventoryItemByItemIdAsync(inventory.Id, itemId.Value);
+            else if (flowerTemplateId.HasValue)
+                existing = await _unitOfWork.Inventories.GetInventoryItemByFlowerTemplateIdAsync(inventory.Id, flowerTemplateId.Value);
+            else
+                existing = decorId.HasValue
+                    ? await _unitOfWork.Inventories.GetInventoryItemByDecorIdAsync(inventory.Id, decorId.Value)
+                    : null;
 
             int finalQuantity;
             if (existing != null)
@@ -141,6 +159,7 @@ namespace Application.Services
                     InventoryId = inventory.Id,
                     ItemId = itemId,
                     FlowerTemplateId = flowerTemplateId,
+                    DecorId = decorId,
                     Quantity = quantity
                 };
                 await _unitOfWork.Inventories.AddInventoryItemAsync(newItem);
