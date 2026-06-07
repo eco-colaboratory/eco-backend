@@ -116,6 +116,26 @@ namespace API.Controllers
             return Ok(successResponse);
         }
 
+        [HttpPost("top-up-coin")]
+        [Authorize(Roles = "Admin,SuperAdmin")]
+        [ProducesResponseType(typeof(ApiResponse<UserDto>), 200)]
+        [ProducesResponseType(typeof(ApiError), 400)]
+        [ProducesResponseType(typeof(ApiError), 404)]
+        [ProducesResponseType(typeof(ApiError), 500)]
+        public async Task<IActionResult> AdminTopUpCoin([FromBody] AdminTopUpCoinRequest request)
+        {
+            var (successResponse, errorResponse) = await _userService.AdminTopUpCoinAsync(request);
+
+            if (errorResponse != null)
+            {
+                if (errorResponse.Code == 404) return NotFound(errorResponse);
+                if (errorResponse.Code == 400) return BadRequest(errorResponse);
+                return StatusCode(500, errorResponse);
+            }
+
+            return Ok(successResponse);
+        }
+
         [HttpPut("{userId}")]
         [Authorize(Roles = "Admin,SuperAdmin")]
         [ProducesResponseType(typeof(ApiResponse<UserDto>), 200)]

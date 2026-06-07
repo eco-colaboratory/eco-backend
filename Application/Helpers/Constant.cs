@@ -86,6 +86,7 @@
             public const string GardenRetrieved = "Lấy thông tin vườn thành công.";
             public const string FlowerPlanted = "Trồng hoa thành công.";
             public const string CareDone = "Chăm sóc cây thành công.";
+            public const string CoinToppedUp = "Nạp coin thành công.";
             public const string FlowerHarvested = "Thu hoạch hoa thành công.";
             public const string InventoryRetrieved = "Lấy kho đồ thành công.";
             public const string ItemPurchased = "Mua vật phẩm thành công.";
@@ -178,6 +179,9 @@
             public const string OpenWeatherNotConfigured = "Dịch vụ thời tiết chưa được cấu hình.";
             public const string OpenWeatherRequestFailed = "Không thể lấy dữ liệu thời tiết từ dịch vụ bên ngoài.";
             public const string WeatherCityNotFound = "Không tìm thấy thành phố hoặc vị trí.";
+            public const string InvalidTopUpAmount = "Số coin nạp phải lớn hơn 0.";
+            public const string UserEmailNotFound = "Không tìm thấy người dùng với email này.";
+            public const string FailedToTopUpCoin = "Nạp coin thất bại. Vui lòng thử lại.";
         }
 
         public static class Roles
