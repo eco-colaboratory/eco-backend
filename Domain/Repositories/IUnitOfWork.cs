@@ -11,6 +11,7 @@
         public IUserGardenRepository UserGardens { get; }
         public IInventoryRepository Inventories { get; }
         public IFocusSessionRepository FocusSessions { get; }
+        public IDecoPlacementRepository DecoPlacemens { get; }
         Task BeginTransactionAsync();
         Task RollbackAsync();
         Task<int> CommitAsync();

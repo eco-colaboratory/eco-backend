@@ -23,6 +23,7 @@ namespace Infrastructure.Data
         public DbSet<Plot> Plots { get; set; }
         public DbSet<FocusSession> FocusSessions { get; set; }
         public DbSet<ApiConfig> ApiConfigs { get; set; }
+        public DbSet<UserDecoPlacement> UserDecoPlacemens { get; set; }
         //public DbSet<Image> Images { get; set; }    
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -146,6 +147,26 @@ namespace Infrastructure.Data
             // Global query filter: soft-deleted PlantedFlowers never appear in queries
             modelBuilder.Entity<PlantedFlower>()
                 .HasQueryFilter(pf => !pf.IsDeleted);
+
+            modelBuilder.Entity<UserDecoPlacement>()
+                .HasKey(p => p.Id);
+
+            modelBuilder.Entity<UserDecoPlacement>()
+                .HasOne(p => p.InventoryItem)
+                .WithMany()
+                .HasForeignKey(p => p.InventoryItemId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<UserDecoPlacement>()
+                .Property(p => p.PositionX)
+                .HasColumnType("REAL");
+
+            modelBuilder.Entity<UserDecoPlacement>()
+                .Property(p => p.PositionY)
+                .HasColumnType("REAL");
+
+            modelBuilder.Entity<UserDecoPlacement>()
+                .HasIndex(p => new { p.InventoryItemId, p.SceneName });
         }
     }
 }

@@ -1,5 +1,6 @@
 ﻿using API.FluentValidation;
 using Application.DTOs.ApiConfig;
+using Application.DTOs.DecoPlacement;
 using Application.DTOs.Shop;
 using Application.DTOs.FocusSession;
 using Application.DTOs.Garden;
@@ -161,6 +162,10 @@ builder.Services.AddScoped<IApiConfigRepository, ApiConfigRepository>();
 builder.Services.AddScoped<IUserGardenRepository, UserGardenRepository>();
 builder.Services.AddScoped<IInventoryRepository, InventoryRepository>();
 builder.Services.AddScoped<IFocusSessionRepository, FocusSessionRepository>();
+builder.Services.AddScoped<IDecoPlacementRepository, DecoPlacementRepository>();
+builder.Services.AddScoped<IDecoPlacementService, DecoPlacementService>();
+builder.Services.AddTransient<IValidator<PlaceDecoRequest>, PlaceDecoRequestValidator>();
+builder.Services.AddTransient<IValidator<BatchMoveDecoRequest>, BatchMoveDecoRequestValidator>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IFlowerTemplateService, FlowerTemplateService>();
 builder.Services.AddScoped<ISynergyService, SynergyService>();

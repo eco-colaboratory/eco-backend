@@ -87,6 +87,10 @@
             public const string FlowerPlanted = "Trồng hoa thành công.";
             public const string CareDone = "Chăm sóc cây thành công.";
             public const string CoinToppedUp = "Nạp coin thành công.";
+            public const string DecosFetched = "Lấy danh sách trang trí đã đặt thành công.";
+            public const string DecoPlaced = "Đặt trang trí thành công.";
+            public const string DecoRecalled = "Thu hồi trang trí thành công.";
+            public const string DecoBatchMoved = "Cập nhật vị trí trang trí thành công.";
             public const string FlowerHarvested = "Thu hoạch hoa thành công.";
             public const string InventoryRetrieved = "Lấy kho đồ thành công.";
             public const string ItemPurchased = "Mua vật phẩm thành công.";
@@ -180,6 +184,10 @@
             public const string OpenWeatherRequestFailed = "Không thể lấy dữ liệu thời tiết từ dịch vụ bên ngoài.";
             public const string WeatherCityNotFound = "Không tìm thấy thành phố hoặc vị trí.";
             public const string InvalidTopUpAmount = "Số coin nạp phải lớn hơn 0.";
+            public const string InsufficientDecorQuantity = "Không đủ số lượng trang trí trong kho.";
+            public const string DecoPlacementNotFound = "Không tìm thấy vị trí trang trí.";
+            public const string NotADecorItem = "Vật phẩm này không phải trang trí.";
+            public const string InvalidSceneName = "Tên scene không hợp lệ. Chấp nhận: garden, school.";
             public const string UserEmailNotFound = "Không tìm thấy người dùng với email này.";
             public const string FailedToTopUpCoin = "Nạp coin thất bại. Vui lòng thử lại.";
         }

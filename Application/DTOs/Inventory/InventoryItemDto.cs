@@ -9,5 +9,7 @@ namespace Application.DTOs.Inventory
         public Guid? DecorId { get; set; }
         public string? ItemName { get; set; }
         public string? FlowerTemplateName { get; set; }
+        public string? DecorName { get; set; }
+        public string? DecorSlug { get; set; }
     }
 }

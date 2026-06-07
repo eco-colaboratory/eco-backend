@@ -20,5 +20,7 @@ namespace Domain.Repositories
         void UpdateInventoryItem(InventoryItem item);
         void DeleteInventoryItem(InventoryItem item);
         Task<int> DecrementQuantityIfPositiveAsync(Guid inventoryItemId);
+        Task<InventoryItem?> GetInventoryItemByIdForUserAsync(Guid inventoryItemId, Guid userId);
+        Task<InventoryItem?> GetInventoryItemTrackedAsync(Guid inventoryItemId);
     }
 }

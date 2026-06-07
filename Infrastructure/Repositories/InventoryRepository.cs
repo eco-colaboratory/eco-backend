@@ -94,5 +94,21 @@ namespace Infrastructure.Repositories
                 .Where(ii => ii.Id == inventoryItemId && ii.Quantity > 0)
                 .ExecuteUpdateAsync(s => s.SetProperty(ii => ii.Quantity, ii => ii.Quantity - 1));
         }
+
+        public async Task<InventoryItem?> GetInventoryItemByIdForUserAsync(Guid inventoryItemId, Guid userId)
+        {
+            return await _context.InventoryItems
+                .Include(ii => ii.Inventory)
+                .Include(ii => ii.Decor)
+                .FirstOrDefaultAsync(ii => ii.Id == inventoryItemId
+                    && ii.Inventory.UserId == userId
+                    && !ii.IsDeleted);
+        }
+
+        public async Task<InventoryItem?> GetInventoryItemTrackedAsync(Guid inventoryItemId)
+        {
+            return await _context.InventoryItems
+                .FirstOrDefaultAsync(ii => ii.Id == inventoryItemId && !ii.IsDeleted);
+        }
     }
 }
