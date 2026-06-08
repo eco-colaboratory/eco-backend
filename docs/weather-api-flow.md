@@ -203,7 +203,34 @@ Xem mục 7.
 
 ---
 
-## 7. Quy tắc map OWM → `isDay` / `isRaining`
+## 7. Quy tắc map OWM → `condition` / `isDay` / `isRaining`
+
+### `condition` (sunny / cloudy / rainy / storm)
+
+`WeatherHelper.ResolveCondition()` — thứ tự ưu tiên:
+
+```mermaid
+flowchart TD
+    A[Payload OWM] --> B{main ∈ Thunderstorm, Squall, Tornado?}
+    B -->|Có| ST[condition = storm]
+    B -->|Không| C{main = Snow?}
+    C -->|Có| CL[condition = cloudy]
+    C -->|Không| D{main ∈ Rain, Drizzle hoặc rain.1h/3h > 0?}
+    D -->|Có| RN[condition = rainy]
+    D -->|Không| E{main = Clear hoặc Clouds?}
+    E -->|Clear| SU[condition = sunny]
+    E -->|Clouds| CL
+    E -->|Khác| CL2[condition = cloudy mặc định]
+```
+
+| OWM `main` | `condition` |
+|------------|-------------|
+| `Clear` | `sunny` |
+| `Clouds` | `cloudy` (trừ khi có `rain` volume → `rainy`) |
+| `Rain`, `Drizzle` | `rainy` |
+| `Thunderstorm`, `Squall`, `Tornado` | `storm` |
+| `Snow` | `cloudy` |
+| `Mist`, `Fog`, … | `cloudy` |
 
 ### `isDay` (ngày / đêm)
 
@@ -219,24 +246,14 @@ flowchart TD
 
 - `dt`, `sunrise`, `sunset` là **Unix timestamp UTC** (theo tài liệu OWM).
 
-### `isRaining` (mưa / không mưa)
+### `isRaining` (derived)
 
-```mermaid
-flowchart TD
-    A[Payload OWM] --> B{weather.main ∈ Rain, Drizzle, Thunderstorm?}
-    B -->|Có| R[isRaining = true]
-    B -->|Không| C{rain.1h hoặc rain.3h > 0?}
-    C -->|Có| R
-    C -->|Không| D{snow.1h hoặc snow.3h > 0?}
-    D -->|Có| R
-    D -->|Không| S[isRaining = false]
-```
+`isRaining = (condition == "rainy" || condition == "storm")` — luôn đồng bộ với `condition`, không tính riêng từ snow volume.
 
-| Tình huống OWM | `isRaining` |
-|----------------|-------------|
-| `Rain`, `Drizzle`, `Thunderstorm` | `true` |
-| Có lượng `rain` / `snow` | `true` |
-| `Clouds`, `Clear`, `Mist`, ... | `false` (**Clouds = không mưa = sunny**) |
+| `condition` | `isRaining` |
+|-------------|-------------|
+| `sunny`, `cloudy` | `false` |
+| `rainy`, `storm` | `true` |
 
 ---
 
@@ -254,8 +271,8 @@ Response OWM (rút gọn):
 
 | Bước | Kết quả |
 |------|---------|
-| `1779834584 <= 1779853659 < 1779880296` | `isDay = true` |
-| `main = Clouds` | `isRaining = false` |
+| `1780871405 <= dt < 1780917294` | `isDay = true` |
+| `main = Clouds` | `condition = cloudy`, `isRaining = false` |
 
 API trả về:
 
@@ -264,6 +281,9 @@ API trả về:
   "isSuccess": true,
   "message": "Lấy thông tin thời tiết thành công.",
   "data": {
+    "condition": "cloudy",
+    "sunrise": 1780871405,
+    "sunset": 1780917294,
     "isDay": true,
     "isRaining": false
   },
