@@ -65,7 +65,9 @@ namespace Application.Mapper
 
             CreateMap<InventoryItem, InventoryItemDto>()
                 .ForMember(dest => dest.ItemName, opt => opt.MapFrom(src => src.Item != null ? src.Item.Name : null))
-                .ForMember(dest => dest.FlowerTemplateName, opt => opt.MapFrom(src => src.FlowerTemplate != null ? src.FlowerTemplate.Name : null));
+                .ForMember(dest => dest.FlowerTemplateName, opt => opt.MapFrom(src => src.FlowerTemplate != null ? src.FlowerTemplate.Name : null))
+                .ForMember(dest => dest.DecorName, opt => opt.MapFrom(src => src.Decor != null ? src.Decor.Name : null))
+                .ForMember(dest => dest.DecorSlug, opt => opt.MapFrom(src => src.Decor != null ? src.Decor.ImageUrl : null));
         }
     }
 }

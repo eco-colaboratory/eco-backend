@@ -603,6 +603,29 @@ namespace Application.Services
             return (null, ApiError.Create(500, Constant.Error.FailedToChangePassword));
         }
 
+        public async Task<(ApiResponse<UserDto>? Success, ApiError? Error)> AdminTopUpCoinAsync(AdminTopUpCoinRequest request)
+        {
+            if (request.Amount <= 0)
+                return (null, ApiError.Create(400, Constant.Error.InvalidTopUpAmount));
+
+            var user = await _unitOfWork.Users.GetByEmailAsync(request.Email);
+            if (user == null)
+                return (null, ApiError.Create(404, Constant.Error.UserEmailNotFound));
+
+            await _unitOfWork.BeginTransactionAsync();
+            user.Currency += request.Amount;
+            _unitOfWork.Users.Update(user);
+            var result = await _unitOfWork.CommitAsync();
+
+            if (result > 0)
+            {
+                var dto = mapper.Map<UserDto>(user);
+                return (ApiResponse<UserDto>.Create(dto, Constant.Success.CoinToppedUp), null);
+            }
+
+            return (null, ApiError.Create(500, Constant.Error.FailedToTopUpCoin));
+        }
+
         private async Task<ApiError?> CheckDuplicateEmailAndUsernameAsync(string? email, string? username, Guid? excludeUserId)
         {
             if (!string.IsNullOrWhiteSpace(email))
