@@ -317,7 +317,6 @@ namespace Application.Services
                 return (null, ApiError.Create(404, Constant.Error.UserNotFound));
             }
 
-
             if (user.IsDeleted)
             {
                 return (null, ApiError.Create(403, Constant.Error.AccountDeleted));
@@ -328,8 +327,53 @@ namespace Application.Services
                 return (null, ApiError.Create(403, Constant.Error.AccountBanned));
             }
 
+            var today = DateTime.UtcNow.Date;
+            var lastDate = user.LastLoginDate?.Date;
+            if (lastDate != today)
+            {
+                user.LoginStreak = lastDate == today.AddDays(-1) ? user.LoginStreak + 1 : 1;
+                user.LastLoginDate = DateTime.UtcNow;
+                try
+                {
+                    await _unitOfWork.BeginTransactionAsync();
+                    _unitOfWork.Users.Update(user);
+                    await _unitOfWork.CommitAsync();
+                }
+                catch (Exception)
+                {
+                    // Concurrent update or transient failure — streak update is non-critical, continue
+                }
+            }
+
             var userDto = mapper.Map<UserDto>(user);
             return (ApiResponse<UserDto>.Create(userDto, Constant.Success.ProfileRetrieved), null);
+        }
+
+        public async Task<(ApiResponse<UserDto>? Success, ApiError? Error)> UpdateAvatarIndexAsync(string userId, UpdateAvatarIndexRequest request)
+        {
+            if (string.IsNullOrWhiteSpace(userId) || !Guid.TryParse(userId, out Guid userGuid))
+            {
+                return (null, ApiError.Create(400, Constant.Error.InvalidUserId));
+            }
+
+            var user = await _unitOfWork.Users.GetByIdAsync(userGuid);
+            if (user == null)
+            {
+                return (null, ApiError.Create(404, Constant.Error.UserNotFound));
+            }
+
+            user.AvatarIndex = request.AvatarIndex;
+            await _unitOfWork.BeginTransactionAsync();
+            _unitOfWork.Users.Update(user);
+            var result = await _unitOfWork.CommitAsync();
+
+            if (result > 0)
+            {
+                var dto = mapper.Map<UserDto>(user);
+                return (ApiResponse<UserDto>.Create(dto, Constant.Success.AvatarIndexUpdated), null);
+            }
+
+            return (null, ApiError.Create(500, Constant.Error.FailedToUpdateAvatarIndex));
         }
 
         public async Task<(ApiResponse<UserDto>? Success, ApiError? Error)> AdminCreateUserAsync(AdminCreateUserRequest request)

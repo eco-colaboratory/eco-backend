@@ -15,5 +15,9 @@ namespace Application.DTOs.User
         public int CurrentXp { get; set; }
         public bool IsBanned { get; set; }
         public DateTime? VitalityReadyAt { get; set; }
+        public int LoginStreak { get; set; }
+        public DateTime? LastLoginDate { get; set; }
+        public int AvatarIndex { get; set; }
+        public DateTime CreatedAt { get; set; }
     }
 }

@@ -99,6 +99,7 @@
             public const string ItemToggled = "Cập nhật trạng thái vật phẩm thành công.";
             public const string VitalityClaimed = "Nhận thưởng sức sống thành công.";
             public const string VitalityStatusRetrieved = "Lấy trạng thái sức sống thành công.";
+            public const string AvatarIndexUpdated = "Cập nhật avatar thành công.";
         }
 
         public static class Error
@@ -190,6 +191,7 @@
             public const string InvalidSceneName = "Tên scene không hợp lệ. Chấp nhận: garden, school.";
             public const string UserEmailNotFound = "Không tìm thấy người dùng với email này.";
             public const string FailedToTopUpCoin = "Nạp coin thất bại. Vui lòng thử lại.";
+            public const string FailedToUpdateAvatarIndex = "Cập nhật avatar thất bại. Vui lòng thử lại.";
         }
 
         public static class Roles
