@@ -26,6 +26,10 @@ namespace Domain.Entities
         [ConcurrencyCheck]
         public DateTime? VitalityReadyAt { get; set; } = null;
 
+        public int LoginStreak { get; set; } = 0;
+        [ConcurrencyCheck]
+        public DateTime? LastLoginDate { get; set; } = null;
+        public int AvatarIndex { get; set; } = 0;
 
         public Guid UserInventoryId { get; set; }
         public UserInventory UserInventory { get; set; } = null!;
