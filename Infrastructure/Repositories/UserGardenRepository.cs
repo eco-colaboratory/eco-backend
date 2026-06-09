@@ -29,6 +29,11 @@ namespace Infrastructure.Repositories
                 .FirstOrDefaultAsync(p => p.Id == plotId && !p.IsDeleted);
         }
 
+        public async Task AddRangePlotsAsync(IEnumerable<Plot> plots)
+        {
+            await _context.Plots.AddRangeAsync(plots);
+        }
+
         public async Task AddPlantedFlowerAsync(PlantedFlower flower)
         {
             await _context.PlantedFlowers.AddAsync(flower);

@@ -10,6 +10,7 @@ namespace Domain.Repositories
     {
         Task<UserGarden?> GetByUserIdWithDetailsAsync(Guid userId);
         Task<Plot?> GetPlotByIdWithFlowerAsync(Guid plotId);
+        Task AddRangePlotsAsync(IEnumerable<Plot> plots);
         Task AddPlantedFlowerAsync(PlantedFlower flower);
         void UpdatePlot(Plot plot);
         void UpdatePlantedFlower(PlantedFlower flower);
