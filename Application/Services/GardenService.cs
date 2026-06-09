@@ -20,11 +20,11 @@ namespace Application.Services
         {
             ("zone_0", 1,  8),
             ("zone_1", 1,  8),
-            ("zone_2", 9,  8),
-            ("zone_3", 12, 8),
-            ("zone_4", 15, 8),
-            ("zone_5", 18, 8),
-            ("zone_6", 21, 8),
+            ("zone_2", 3,  8),
+            ("zone_3", 6,  8),
+            ("zone_4", 9,  8),
+            ("zone_5", 12, 8),
+            ("zone_6", 15, 8),
         };
 
         private static List<ZoneStateDto> BuildZoneStates(List<Plot> orderedPlots, int userLevel)
