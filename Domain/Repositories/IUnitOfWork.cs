@@ -12,6 +12,7 @@
         public IInventoryRepository Inventories { get; }
         public IFocusSessionRepository FocusSessions { get; }
         public IDecoPlacementRepository DecoPlacemens { get; }
+        public IRewardTierConfigRepository RewardTierConfigs { get; }
         Task BeginTransactionAsync();
         Task RollbackAsync();
         Task<int> CommitAsync();

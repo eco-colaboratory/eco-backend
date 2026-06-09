@@ -1,41 +1,34 @@
 using Application.DTOs.FocusSession;
 using Application.Interfaces;
+using Domain.Repositories;
 
 namespace Application.Services
 {
-    // Reward tier table (Pomodoro milestones).
-    // TargetDuration is used intentionally — in Pomodoro the timer fires at zero,
-    // so the user focused for exactly the duration they set.
-    // Pesticide tier (≥100 min) is omitted — item not yet seeded in DB.
     public class RewardCalculationService : IRewardCalculationService
     {
         private static readonly Guid WateringCanId = Guid.Parse("3c9606a3-f3ed-4491-9793-45f1dcd81511");
         private static readonly Guid FertilizerId  = Guid.Parse("37ea3e52-1cbc-45b1-856f-dabd569b61f7");
 
-        public List<RewardItemDto> Calculate(int durationMinutes)
+        private readonly IRewardTierConfigRepository _repo;
+
+        public RewardCalculationService(IRewardTierConfigRepository repo)
         {
-            if (durationMinutes < 25)
+            _repo = repo;
+        }
+
+        public async Task<List<RewardItemDto>> CalculateAsync(int durationMinutes)
+        {
+            var tiers = await _repo.GetAllSortedAsync();
+            var tier = tiers.LastOrDefault(t => durationMinutes >= t.MinMinutes);
+            if (tier == null)
                 return [];
 
-            if (durationMinutes < 50)
-                return
-                [
-                    new RewardItemDto { ItemId = WateringCanId, ItemName = "Watering Can", Quantity = 2 }
-                ];
-
-            if (durationMinutes < 75)
-                return
-                [
-                    new RewardItemDto { ItemId = WateringCanId, ItemName = "Watering Can", Quantity = 2 },
-                    new RewardItemDto { ItemId = FertilizerId,  ItemName = "Fertilizer",   Quantity = 1 }
-                ];
-
-            // ≥75 min (covers 75–99 and ≥100 since Pesticide is unavailable)
-            return
-            [
-                new RewardItemDto { ItemId = WateringCanId, ItemName = "Watering Can", Quantity = 3 },
-                new RewardItemDto { ItemId = FertilizerId,  ItemName = "Fertilizer",   Quantity = 2 }
-            ];
+            var result = new List<RewardItemDto>();
+            if (tier.WateringCanQty > 0)
+                result.Add(new RewardItemDto { ItemId = WateringCanId, ItemName = "Watering Can", Quantity = tier.WateringCanQty });
+            if (tier.FertilizerQty > 0)
+                result.Add(new RewardItemDto { ItemId = FertilizerId, ItemName = "Fertilizer", Quantity = tier.FertilizerQty });
+            return result;
         }
     }
 }

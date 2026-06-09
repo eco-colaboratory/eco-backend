@@ -458,6 +458,26 @@ namespace Infrastructure.Migrations
                     b.ToTable("RefreshTokens");
                 });
 
+            modelBuilder.Entity("Domain.Entities.RewardTierConfig", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("FertilizerQty")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("MinMinutes")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("WateringCanQty")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("RewardTierConfigs");
+                });
+
             modelBuilder.Entity("Domain.Entities.Synergy", b =>
                 {
                     b.Property<Guid>("Id")

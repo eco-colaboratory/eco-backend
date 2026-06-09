@@ -164,6 +164,7 @@ builder.Services.AddScoped<IInventoryRepository, InventoryRepository>();
 builder.Services.AddScoped<IFocusSessionRepository, FocusSessionRepository>();
 builder.Services.AddScoped<IDecoPlacementRepository, DecoPlacementRepository>();
 builder.Services.AddScoped<IDecoPlacementService, DecoPlacementService>();
+builder.Services.AddScoped<IRewardTierConfigRepository, RewardTierConfigRepository>();
 builder.Services.AddTransient<IValidator<PlaceDecoRequest>, PlaceDecoRequestValidator>();
 builder.Services.AddTransient<IValidator<BatchMoveDecoRequest>, BatchMoveDecoRequestValidator>();
 builder.Services.AddScoped<IUserService, UserService>();
@@ -179,7 +180,8 @@ builder.Services.AddScoped<IWeatherService, WeatherService>();
 builder.Services.AddScoped<IFocusSessionService, FocusSessionService>();
 builder.Services.AddScoped<IVitalityService, VitalityService>();
 builder.Services.AddScoped<IShopService, ShopService>();
-builder.Services.AddSingleton<IRewardCalculationService, RewardCalculationService>();
+builder.Services.AddScoped<IRewardCalculationService, RewardCalculationService>();
+builder.Services.AddScoped<IRewardTierConfigService, RewardTierConfigService>();
 
 //DI for fluent validation
 builder.Services.AddFluentValidationAutoValidation();
