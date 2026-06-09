@@ -13,13 +13,18 @@ namespace Application.Services
         private readonly IUnitOfWork _unitOfWork;
         private readonly IMapper _mapper;
 
-        public const int TotalPlots = 16;
+        public const int TotalPlots = 56;
 
         // (zoneId, requiredLevel, plotCount) — zones are contiguous blocks of plots ordered by PlotIndex
         private static readonly (string ZoneId, int RequiredLevel, int PlotCount)[] ZoneDefinitions =
         {
-            ("zone_0", 1, 8),
-            ("zone_1", 3, 8),
+            ("zone_0", 1,  8),
+            ("zone_1", 1,  8),
+            ("zone_2", 9,  8),
+            ("zone_3", 12, 8),
+            ("zone_4", 15, 8),
+            ("zone_5", 18, 8),
+            ("zone_6", 21, 8),
         };
 
         private static List<ZoneStateDto> BuildZoneStates(List<Plot> orderedPlots, int userLevel)
@@ -76,6 +81,18 @@ namespace Application.Services
                 garden = await _unitOfWork.UserGardens.GetByUserIdWithDetailsAsync(userGuid);
                 if (garden == null)
                     return (null, ApiError.Create(500, Constant.Error.GardenNotFound));
+            }
+
+            var existingIndices = garden.Plots.Select(p => p.PlotIndex).ToHashSet();
+            if (existingIndices.Count < TotalPlots)
+            {
+                var missingPlots = Enumerable.Range(0, TotalPlots)
+                    .Where(i => !existingIndices.Contains(i))
+                    .Select(i => new Plot { GardenId = garden.Id, PlotIndex = i })
+                    .ToList();
+                await _unitOfWork.UserGardens.AddRangePlotsAsync(missingPlots);
+                await _unitOfWork.CommitAsync();
+                garden.Plots.AddRange(missingPlots);
             }
 
             var user = await _unitOfWork.Users.GetByIdAsync(userGuid);
