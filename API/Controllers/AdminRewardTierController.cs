@@ -26,6 +26,14 @@ namespace API.Controllers
             return Ok(ApiResponse<List<RewardTierConfigDto>>.Create(tiers));
         }
 
+        [HttpPost]
+        [ProducesResponseType(typeof(ApiResponse<RewardTierConfigDto>), 201)]
+        public async Task<IActionResult> Create([FromBody] CreateRewardTierRequest request)
+        {
+            var result = await _service.CreateAsync(request);
+            return StatusCode(201, result);
+        }
+
         [HttpPatch("{id}")]
         [ProducesResponseType(typeof(ApiResponse<RewardTierConfigDto>), 200)]
         [ProducesResponseType(typeof(ApiError), 404)]
@@ -35,6 +43,17 @@ namespace API.Controllers
             if (error != null)
                 return StatusCode(error.Code ?? 400, error);
             return Ok(success);
+        }
+
+        [HttpDelete("{id}")]
+        [ProducesResponseType(204)]
+        [ProducesResponseType(typeof(ApiError), 404)]
+        public async Task<IActionResult> Delete(Guid id)
+        {
+            var error = await _service.DeleteAsync(id);
+            if (error != null)
+                return StatusCode(error.Code ?? 400, error);
+            return NoContent();
         }
     }
 }
