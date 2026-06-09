@@ -6,8 +6,8 @@ namespace Application.Services
 {
     public class RewardCalculationService : IRewardCalculationService
     {
-        private static readonly Guid WateringCanId = Guid.Parse("3c9606a3-f3ed-4491-9793-45f1dcd81511");
-        private static readonly Guid FertilizerId  = Guid.Parse("37ea3e52-1cbc-45b1-856f-dabd569b61f7");
+        private static readonly Guid WateringCanId = Guid.Parse("d276067c-5426-48f7-b925-9a3c9ed309da");
+        private static readonly Guid FertilizerId  = Guid.Parse("ec7e1e68-3dda-40db-a34a-72a783266f32");
 
         private readonly IRewardTierConfigRepository _repo;
 
