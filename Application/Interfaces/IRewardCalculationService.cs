@@ -4,6 +4,6 @@ namespace Application.Interfaces
 {
     public interface IRewardCalculationService
     {
-        List<RewardItemDto> Calculate(int durationMinutes);
+        Task<List<RewardItemDto>> CalculateAsync(int durationMinutes);
     }
 }

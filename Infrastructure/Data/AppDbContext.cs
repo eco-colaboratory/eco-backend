@@ -24,6 +24,7 @@ namespace Infrastructure.Data
         public DbSet<FocusSession> FocusSessions { get; set; }
         public DbSet<ApiConfig> ApiConfigs { get; set; }
         public DbSet<UserDecoPlacement> UserDecoPlacemens { get; set; }
+        public DbSet<RewardTierConfig> RewardTierConfigs { get; set; }
         //public DbSet<Image> Images { get; set; }    
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)

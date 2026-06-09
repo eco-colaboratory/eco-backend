@@ -20,6 +20,7 @@ namespace Infrastructure.Repositories
         public IInventoryRepository Inventories { get; }
         public IFocusSessionRepository FocusSessions { get; }
         public IDecoPlacementRepository DecoPlacemens { get; }
+        public IRewardTierConfigRepository RewardTierConfigs { get; }
 
         public UnitOfWork(
             AppDbContext context,
@@ -32,7 +33,8 @@ namespace Infrastructure.Repositories
             IUserGardenRepository userGardens,
             IInventoryRepository inventories,
             IFocusSessionRepository focusSessions,
-            IDecoPlacementRepository decoPlacemens)
+            IDecoPlacementRepository decoPlacemens,
+            IRewardTierConfigRepository rewardTierConfigs)
         {
             _context = context;
             Users = users;
@@ -45,6 +47,7 @@ namespace Infrastructure.Repositories
             Inventories = inventories;
             FocusSessions = focusSessions;
             DecoPlacemens = decoPlacemens;
+            RewardTierConfigs = rewardTierConfigs;
         }
 
         public async Task BeginTransactionAsync()

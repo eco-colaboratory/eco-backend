@@ -57,7 +57,7 @@ namespace Application.Services
 
             // TargetDuration used intentionally — Pomodoro timer fires at zero,
             // so the user focused for exactly the duration they set.
-            var rewards = _rewardService.Calculate(response.Data.TargetDuration);
+            var rewards = await _rewardService.CalculateAsync(response.Data.TargetDuration);
 
             if (Guid.TryParse(userId, out var userGuid))
             {
