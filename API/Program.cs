@@ -207,13 +207,12 @@ builder.Services.AddTransient<IValidator<UpdateFocusSessionRequest>, UpdateFocus
 builder.Services.AddTransient<IValidator<BuyItemRequest>, BuyItemRequestValidator>();
 builder.Services.AddTransient<IValidator<ShopPurchaseRequest>, ShopPurchaseRequestValidator>();
 //cors policy
-var allowedOrigin = Environment.GetEnvironmentVariable("ALLOWED_ORIGIN") ?? "http://localhost:5173";
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowFrontend",
         policy =>
         {
-            policy.WithOrigins(allowedOrigin)
+            policy.SetIsOriginAllowed(origin => true)
                   .AllowAnyHeader()
                   .AllowAnyMethod()
                   .AllowCredentials();
