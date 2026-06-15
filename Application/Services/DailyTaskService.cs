@@ -1,0 +1,168 @@
+using Application.DTOs.DailyTask;
+using Application.Helpers;
+using Application.Interfaces;
+using Domain.Enums;
+using Domain.Repositories;
+
+namespace Application.Services
+{
+    public class DailyTaskService : IDailyTaskService
+    {
+        private readonly IDailyTaskRepository _taskRepo;
+        private readonly IUnitOfWork _unitOfWork;
+
+        public DailyTaskService(IDailyTaskRepository taskRepo, IUnitOfWork unitOfWork)
+        {
+            _taskRepo  = taskRepo;
+            _unitOfWork = unitOfWork;
+        }
+
+        public async Task<ApiResponse<DailyTaskListResponse>> GetTasksAsync(string userId)
+        {
+            if (!Guid.TryParse(userId, out var userGuid))
+                return ApiResponse<DailyTaskListResponse>.Create(new DailyTaskListResponse(), "Invalid user ID");
+
+            var tasks      = await _taskRepo.GetActiveTaskDefinitionsAsync();
+            var progresses = await _taskRepo.GetAllProgressForUserAsync(userGuid);
+            var progressMap = progresses.ToDictionary(p => p.TaskDefinitionId);
+            var now         = DateTime.UtcNow;
+
+            foreach (var task in tasks)
+            {
+                var periodStart = GetCurrentPeriodStart(task.Cycle, now);
+                if (progressMap.TryGetValue(task.Id, out var prog))
+                {
+                    if (prog.PeriodStart < periodStart)
+                    {
+                        prog.Progress    = 0;
+                        prog.Claimed     = false;
+                        prog.PeriodStart = periodStart;
+                    }
+                }
+                else
+                {
+                    prog = new Domain.Entities.UserTaskProgress
+                    {
+                        UserId           = userGuid,
+                        TaskDefinitionId = task.Id,
+                        Progress         = 0,
+                        Claimed          = false,
+                        PeriodStart      = periodStart,
+                    };
+                    await _taskRepo.AddProgressAsync(prog);
+                    progressMap[task.Id] = prog;
+                }
+            }
+
+            try { await _taskRepo.SaveChangesAsync(); }
+            catch { /* concurrent first-login race — harmless, second request will find the row */ }
+
+            var taskDtos = tasks.Select(MapToDto).ToList();
+            var progressDtos = tasks
+                .Select(t => progressMap.TryGetValue(t.Id, out var p) ? MapProgressToDto(t.Id, p) : null)
+                .Where(d => d != null)
+                .Select(d => d!)
+                .ToList();
+
+            return ApiResponse<DailyTaskListResponse>.Create(new DailyTaskListResponse
+            {
+                Tasks       = taskDtos,
+                Progress    = progressDtos,
+                ServerTimeUtc = new DateTimeOffset(now).ToUnixTimeSeconds(),
+            });
+        }
+
+        public async Task<(ApiResponse<ClaimResultDto>? Success, ApiError? Error)> ClaimTaskAsync(string userId, Guid taskId)
+        {
+            if (!Guid.TryParse(userId, out var userGuid))
+                return (null, ApiError.Create(400, "Invalid user ID"));
+
+            var taskDef = await _taskRepo.GetDefinitionByIdAsync(taskId);
+            if (taskDef == null)
+                return (null, ApiError.Create(404, "Task not found"));
+
+            var progress = await _taskRepo.GetProgressAsync(userGuid, taskId);
+            if (progress == null)
+                return (null, ApiError.Create(400, "No progress record found. Call GET /api/daily-tasks first."));
+
+            if (progress.Claimed)
+                return (null, ApiError.Create(409, "Task already claimed"));
+
+            var currentPeriodStart = GetCurrentPeriodStart(taskDef.Cycle, DateTime.UtcNow);
+            if (progress.PeriodStart.Date != currentPeriodStart.Date)
+                return (null, ApiError.Create(400, "period_expired"));
+
+            var validatedProgress = progress.Progress;
+            if (taskDef.Type == TaskType.FOCUS_SESSION)
+            {
+                validatedProgress = await _taskRepo.CountCompletedFocusSessionsAsync(userGuid, currentPeriodStart);
+            }
+            // TODO: GARDEN_CARE — no PlantActionLog table yet; trust client progress (EXE2 accepted)
+            // TODO: HARVEST    — trust client progress (EXE2 accepted)
+            // TODO: ONLINE_TIME — trust client progress (EXE2 accepted)
+
+            if (validatedProgress < taskDef.Target)
+                return (null, ApiError.Create(400, "Insufficient progress to claim this task"));
+
+            var user = await _taskRepo.GetUserTrackedAsync(userGuid);
+            if (user == null)
+                return (null, ApiError.Create(404, "User not found"));
+
+            await _unitOfWork.BeginTransactionAsync();
+
+            user.Currency   += taskDef.RewardCurrency;
+            user.CurrentXP  += taskDef.RewardXP;
+            user.Level       = LevelHelper.ComputeLevel(user.CurrentXP);
+            progress.Claimed = true;
+
+            // TODO: item reward via GrantItemInTransactionAsync when RewardItemId is set (EXE2 seeds have no item rewards)
+
+            var (_, hasConcurrencyConflict) = await _unitOfWork.TryCommitAsync();
+            if (hasConcurrencyConflict)
+                return (null, ApiError.Create(409, "Conflict — please retry"));
+
+            return (ApiResponse<ClaimResultDto>.Create(new ClaimResultDto
+            {
+                NewCurrencyTotal = user.Currency,
+                NewUserXP        = user.CurrentXP,
+                NewUserLevel     = user.Level,
+                RewardItemId     = taskDef.RewardItemId?.ToString(),
+                RewardItemQty    = taskDef.RewardItemId.HasValue ? taskDef.RewardItemQty : 0,
+            }), null);
+        }
+
+        // 7AM UTC+7 = midnight UTC. Daily period start = today midnight UTC.
+        // Weekly period start = Monday midnight UTC of current week.
+        public static DateTime GetCurrentPeriodStart(TaskCycle cycle, DateTime utcNow)
+        {
+            var today = utcNow.Date;
+            if (cycle == TaskCycle.DAILY)
+                return today;
+            var daysToMonday = ((int)today.DayOfWeek - (int)DayOfWeek.Monday + 7) % 7;
+            return today.AddDays(-daysToMonday);
+        }
+
+        private static DailyTaskDto MapToDto(Domain.Entities.DailyTaskDefinition t) => new()
+        {
+            Id              = t.Id.ToString(),
+            Title           = t.Title,
+            Description     = t.Description,
+            Type            = t.Type.ToString(),
+            ActionSubtype   = t.ActionSubtype,
+            Target          = t.Target,
+            Cycle           = t.Cycle.ToString(),
+            RewardCurrency  = t.RewardCurrency,
+            RewardItemId    = t.RewardItemId?.ToString(),
+            RewardItemQty   = t.RewardItemQty,
+            RewardXP        = t.RewardXP,
+        };
+
+        private static TaskProgressDto MapProgressToDto(Guid taskId, Domain.Entities.UserTaskProgress p) => new()
+        {
+            TaskId      = taskId.ToString(),
+            Progress    = p.Progress,
+            Claimed     = p.Claimed,
+            PeriodStart = new DateTimeOffset(p.PeriodStart, TimeSpan.Zero).ToUnixTimeSeconds(),
+        };
+    }
+}

@@ -22,6 +22,8 @@ namespace Infrastructure.Data
         public DbSet<InventoryItem> InventoryItems { get; set; }
         public DbSet<Plot> Plots { get; set; }
         public DbSet<FocusSession> FocusSessions { get; set; }
+        public DbSet<DailyTaskDefinition> DailyTaskDefinitions { get; set; }
+        public DbSet<UserTaskProgress> UserTaskProgresses { get; set; }
         public DbSet<ApiConfig> ApiConfigs { get; set; }
         public DbSet<UserDecoPlacement> UserDecoPlacemens { get; set; }
         public DbSet<RewardTierConfig> RewardTierConfigs { get; set; }
@@ -168,6 +170,29 @@ namespace Infrastructure.Data
 
             modelBuilder.Entity<UserDecoPlacement>()
                 .HasIndex(p => new { p.InventoryItemId, p.SceneName });
+
+            // DailyTaskDefinition — enum-to-string storage
+            modelBuilder.Entity<DailyTaskDefinition>()
+                .Property(t => t.Type)
+                .HasConversion<string>();
+            modelBuilder.Entity<DailyTaskDefinition>()
+                .Property(t => t.Cycle)
+                .HasConversion<string>();
+
+            // UserTaskProgress — FK to DailyTaskDefinition and User (no nav on User)
+            modelBuilder.Entity<UserTaskProgress>()
+                .HasOne(p => p.TaskDefinition)
+                .WithMany(t => t.UserProgresses)
+                .HasForeignKey(p => p.TaskDefinitionId)
+                .OnDelete(DeleteBehavior.Cascade);
+            modelBuilder.Entity<UserTaskProgress>()
+                .HasOne(p => p.User)
+                .WithMany()
+                .HasForeignKey(p => p.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+            modelBuilder.Entity<UserTaskProgress>()
+                .HasIndex(p => new { p.UserId, p.TaskDefinitionId })
+                .IsUnique();
         }
     }
 }
