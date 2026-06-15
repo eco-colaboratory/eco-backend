@@ -182,6 +182,9 @@ builder.Services.AddScoped<IVitalityService, VitalityService>();
 builder.Services.AddScoped<IShopService, ShopService>();
 builder.Services.AddScoped<IRewardCalculationService, RewardCalculationService>();
 builder.Services.AddScoped<IRewardTierConfigService, RewardTierConfigService>();
+builder.Services.AddScoped<IDailyTaskRepository, DailyTaskRepository>();
+builder.Services.AddScoped<IDailyTaskService, DailyTaskService>();
+builder.Services.AddHostedService<DailyTaskResetJob>();
 
 //DI for fluent validation
 builder.Services.AddFluentValidationAutoValidation();
