@@ -178,6 +178,38 @@ namespace Application.Services
             return (ApiResponse<bool>.Create(true), null);
         }
 
+        public async Task<ApiResponse<List<DailyTaskAdminDto>>> GetAdminTaskListAsync()
+        {
+            var tasks = await _taskRepo.GetAllTaskDefinitionsAsync();
+            return ApiResponse<List<DailyTaskAdminDto>>.Create(tasks.Select(MapToAdminDto).ToList());
+        }
+
+        public async Task<(ApiResponse<DailyTaskAdminDto>? Success, ApiError? Error)> UpdateTaskRewardAsync(Guid id, UpdateDailyTaskRewardRequest request)
+        {
+            var tasks = await _taskRepo.GetAllTaskDefinitionsAsync();
+            var task = tasks.FirstOrDefault(t => t.Id == id);
+            if (task == null)
+                return (null, ApiError.Create(404, Constant.Error.DailyTaskNotFound));
+
+            if (request.RewardItemId.HasValue)
+            {
+                var item = await _unitOfWork.Items.GetByIdAsync(request.RewardItemId.Value);
+                if (item == null)
+                    return (null, ApiError.Create(400, Constant.Error.RewardItemIdNotFound));
+                if (request.RewardItemQty <= 0)
+                    return (null, ApiError.Create(400, Constant.Error.RewardItemQtyMustBePositiveWhenItemSet));
+            }
+
+            task.RewardCurrency = request.RewardCurrency;
+            task.RewardXP       = request.RewardXP;
+            task.RewardItemId   = request.RewardItemId;
+            task.RewardItemQty  = request.RewardItemId.HasValue ? request.RewardItemQty : 0;
+
+            await _taskRepo.SaveChangesAsync();
+
+            return (ApiResponse<DailyTaskAdminDto>.Create(MapToAdminDto(task)), null);
+        }
+
         // 7AM UTC+7 = midnight UTC. Daily period start = today midnight UTC.
         // Weekly period start = Monday midnight UTC of current week.
         public static DateTime GetCurrentPeriodStart(TaskCycle cycle, DateTime utcNow)
@@ -198,6 +230,22 @@ namespace Application.Services
             ActionSubtype   = t.ActionSubtype,
             Target          = t.Target,
             Cycle           = t.Cycle.ToString(),
+            RewardCurrency  = t.RewardCurrency,
+            RewardItemId    = t.RewardItemId?.ToString(),
+            RewardItemQty   = t.RewardItemQty,
+            RewardXP        = t.RewardXP,
+        };
+
+        private static DailyTaskAdminDto MapToAdminDto(Domain.Entities.DailyTaskDefinition t) => new()
+        {
+            Id              = t.Id.ToString(),
+            Title           = t.Title,
+            Description     = t.Description,
+            Type            = t.Type.ToString(),
+            ActionSubtype   = t.ActionSubtype,
+            Target          = t.Target,
+            Cycle           = t.Cycle.ToString(),
+            IsActive        = t.IsActive,
             RewardCurrency  = t.RewardCurrency,
             RewardItemId    = t.RewardItemId?.ToString(),
             RewardItemQty   = t.RewardItemQty,

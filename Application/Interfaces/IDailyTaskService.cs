@@ -14,5 +14,8 @@ namespace Application.Interfaces
         Task IncrementProgressAsync(Guid userId, TaskType type, string? actionSubtype, int amount);
 
         Task<(ApiResponse<bool>? Success, ApiError? Error)> RecordOnlineTimeAsync(string userId, int minutes);
+
+        Task<ApiResponse<List<DailyTaskAdminDto>>> GetAdminTaskListAsync();
+        Task<(ApiResponse<DailyTaskAdminDto>? Success, ApiError? Error)> UpdateTaskRewardAsync(Guid id, UpdateDailyTaskRewardRequest request);
     }
 }
