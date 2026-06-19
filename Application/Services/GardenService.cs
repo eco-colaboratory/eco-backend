@@ -12,6 +12,7 @@ namespace Application.Services
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly IMapper _mapper;
+        private readonly IDailyTaskService _dailyTaskService;
 
         public const int TotalPlots = 56;
 
@@ -45,10 +46,11 @@ namespace Application.Services
             return result;
         }
 
-        public GardenService(IUnitOfWork unitOfWork, IMapper mapper)
+        public GardenService(IUnitOfWork unitOfWork, IMapper mapper, IDailyTaskService dailyTaskService)
         {
             _unitOfWork = unitOfWork;
             _mapper = mapper;
+            _dailyTaskService = dailyTaskService;
         }
 
         public async Task<(ApiResponse<GardenStateDto>? Success, ApiError? Error)> GetOrCreateGardenAsync(string userId)
@@ -192,15 +194,19 @@ namespace Application.Services
 
             flower.CurrentXp += careItem.Item.ReceivedExp;
             var now = DateTime.UtcNow;
+            string careSubtype;
             switch (request.Action)
             {
-                case CareAction.Water: flower.LastWateredAt = now; break;
-                case CareAction.Fertilize: flower.LastFertilizedAt = now; break;
-                case CareAction.Pesticide: flower.LastPesticideAt = now; break;
+                case CareAction.Water: flower.LastWateredAt = now; careSubtype = "water"; break;
+                case CareAction.Fertilize: flower.LastFertilizedAt = now; careSubtype = "fertilize"; break;
+                case CareAction.Pesticide: flower.LastPesticideAt = now; careSubtype = "pesticide"; break;
+                default: careSubtype = ""; break;
             }
             _unitOfWork.UserGardens.UpdatePlantedFlower(flower);
 
             await _unitOfWork.CommitAsync();
+
+            await _dailyTaskService.IncrementProgressAsync(userGuid, TaskType.GARDEN_CARE, careSubtype, 1);
 
             var updatedPlot = await _unitOfWork.UserGardens.GetPlotByIdWithFlowerAsync(plotGuid);
             if (updatedPlot == null) return (null, ApiError.Create(500, Constant.Error.PlotNotFound));
@@ -253,6 +259,8 @@ namespace Application.Services
             }
 
             await _unitOfWork.CommitAsync();
+
+            await _dailyTaskService.IncrementProgressAsync(userGuid, TaskType.HARVEST, null, 1);
 
             var reward = new HarvestRewardDto
             {
