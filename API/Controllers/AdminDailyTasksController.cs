@@ -26,13 +26,13 @@ namespace API.Controllers
             return Ok(response);
         }
 
-        [HttpPatch("{id}/reward")]
+        [HttpPatch("{id}/config")]
         [ProducesResponseType(typeof(ApiResponse<DailyTaskAdminDto>), 200)]
         [ProducesResponseType(typeof(ApiError), 400)]
         [ProducesResponseType(typeof(ApiError), 404)]
-        public async Task<IActionResult> UpdateReward(Guid id, [FromBody] UpdateDailyTaskRewardRequest request)
+        public async Task<IActionResult> UpdateConfig(Guid id, [FromBody] UpdateDailyTaskConfigRequest request)
         {
-            var (success, error) = await _service.UpdateTaskRewardAsync(id, request);
+            var (success, error) = await _service.UpdateTaskConfigAsync(id, request);
             if (error != null)
                 return StatusCode(error.Code ?? 400, error);
             return Ok(success);
