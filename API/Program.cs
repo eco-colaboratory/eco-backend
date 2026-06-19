@@ -3,6 +3,7 @@ using Application.DTOs.ApiConfig;
 using Application.DTOs.DecoPlacement;
 using Application.DTOs.Shop;
 using Application.DTOs.FocusSession;
+using Application.DTOs.Payment;
 using Application.DTOs.Garden;
 using Application.DTOs.Auth;
 using Application.DTOs.Decor;
@@ -235,6 +236,7 @@ builder.Services.AddTransient<IValidator<CreateFocusSessionRequest>, CreateFocus
 builder.Services.AddTransient<IValidator<UpdateFocusSessionRequest>, UpdateFocusSessionRequestValidator>();
 builder.Services.AddTransient<IValidator<BuyItemRequest>, BuyItemRequestValidator>();
 builder.Services.AddTransient<IValidator<ShopPurchaseRequest>, ShopPurchaseRequestValidator>();
+builder.Services.AddTransient<IValidator<CreateOrderRequest>, CreateOrderRequestValidator>();
 //cors policy
 builder.Services.AddCors(options =>
 {

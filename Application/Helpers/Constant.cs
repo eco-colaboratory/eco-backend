@@ -41,6 +41,7 @@
             public const string QuantityCannotExceedLimit = "Số lượng không được vượt quá giới hạn.";
             public const string MustSpecifyOneItemType = "Phải chỉ định ItemId hoặc FlowerTemplateId (không được để trống hoặc cung cấp cả hai).";
             public const string FlowerTemplateIdRequired = "ID mẫu hoa là bắt buộc.";
+            public const string PackageIdRequired = "PackageId là bắt buộc.";
             public const string CareActionRequired = "Hành động chăm sóc là bắt buộc.";
             public const string InvalidCareActionValue = "Giá trị hành động chăm sóc không hợp lệ.";
             public const string WeatherCityMaxLength = "Tên thành phố không được vượt quá 100 ký tự.";
