@@ -13,6 +13,8 @@
         public IFocusSessionRepository FocusSessions { get; }
         public IDecoPlacementRepository DecoPlacemens { get; }
         public IRewardTierConfigRepository RewardTierConfigs { get; }
+        public ICoinPackageRepository CoinPackages { get; }
+        public IPaymentOrderRepository PaymentOrders { get; }
         Task BeginTransactionAsync();
         Task RollbackAsync();
         Task<int> CommitAsync();

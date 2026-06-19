@@ -103,6 +103,9 @@
             public const string VitalityClaimed = "Nhận thưởng sức sống thành công.";
             public const string VitalityStatusRetrieved = "Lấy trạng thái sức sống thành công.";
             public const string AvatarIndexUpdated = "Cập nhật avatar thành công.";
+            public const string CoinPackagesRetrieved = "Lấy danh sách gói nạp coin thành công.";
+            public const string PaymentOrderCreated = "Tạo đơn nạp coin thành công.";
+            public const string PaymentStatusRetrieved = "Lấy trạng thái đơn nạp coin thành công.";
         }
 
         public static class Error
@@ -198,6 +201,12 @@
             public const string DailyTaskNotFound = "Không tìm thấy nhiệm vụ.";
             public const string RewardItemIdNotFound = "RewardItemId không tồn tại trong danh sách vật phẩm.";
             public const string RewardItemQtyMustBePositiveWhenItemSet = "RewardItemQty phải lớn hơn 0 khi đã chọn RewardItemId.";
+            public const string CoinPackageNotFound = "Không tìm thấy gói nạp coin.";
+            public const string CoinPackageInactive = "Gói nạp coin hiện không khả dụng.";
+            public const string PaymentOrderNotFound = "Không tìm thấy đơn nạp coin.";
+            public const string FailedToCreatePaymentOrder = "Tạo đơn nạp coin thất bại. Vui lòng thử lại.";
+            public const string PayOsNotConfigured = "Dịch vụ thanh toán chưa được cấu hình.";
+            public const string InvalidWebhookSignature = "Chữ ký webhook không hợp lệ.";
         }
 
         public static class Roles

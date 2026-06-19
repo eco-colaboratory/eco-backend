@@ -21,6 +21,8 @@ namespace Infrastructure.Repositories
         public IFocusSessionRepository FocusSessions { get; }
         public IDecoPlacementRepository DecoPlacemens { get; }
         public IRewardTierConfigRepository RewardTierConfigs { get; }
+        public ICoinPackageRepository CoinPackages { get; }
+        public IPaymentOrderRepository PaymentOrders { get; }
 
         public UnitOfWork(
             AppDbContext context,
@@ -34,7 +36,9 @@ namespace Infrastructure.Repositories
             IInventoryRepository inventories,
             IFocusSessionRepository focusSessions,
             IDecoPlacementRepository decoPlacemens,
-            IRewardTierConfigRepository rewardTierConfigs)
+            IRewardTierConfigRepository rewardTierConfigs,
+            ICoinPackageRepository coinPackages,
+            IPaymentOrderRepository paymentOrders)
         {
             _context = context;
             Users = users;
@@ -48,6 +52,8 @@ namespace Infrastructure.Repositories
             FocusSessions = focusSessions;
             DecoPlacemens = decoPlacemens;
             RewardTierConfigs = rewardTierConfigs;
+            CoinPackages = coinPackages;
+            PaymentOrders = paymentOrders;
         }
 
         public async Task BeginTransactionAsync()

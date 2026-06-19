@@ -20,6 +20,25 @@ Lấy token qua `POST /api/auth/login`.
 
 ---
 
+## Giá trị mặc định (seed)
+
+Mọi nhiệm vụ đã có `target` + reward mặc định ngay từ khi seed DB (`Infrastructure/Data/Seeder.cs`) — **không có trạng thái "chưa cấu hình"**. GET luôn trả về giá trị thật (mặc định hoặc giá trị admin đã sửa), không bao giờ `null`/rỗng cho các field này.
+
+| Title | Cycle | Target | RewardCurrency | RewardXP | RewardItemId |
+|---|---|---|---|---|---|
+| Tưới cây 3 lần | DAILY | 3 | 50 | 20 | null |
+| Bón phân 2 lần | DAILY | 2 | 30 | 15 | null |
+| Thu hoạch 2 bông hoa | DAILY | 2 | 100 | 50 | null |
+| Hoàn thành 1 phiên Focus | DAILY | 1 | 80 | 40 | null |
+| Online 30 phút | DAILY | 30 | 20 | 10 | null |
+| Chăm sóc cây 10 lần | WEEKLY | 10 | 200 | 80 | null |
+| Thu hoạch 5 bông hoa | WEEKLY | 5 | 300 | 120 | null |
+| Hoàn thành 3 phiên Focus | WEEKLY | 3 | 250 | 100 | null |
+
+FE admin nên hiển thị các giá trị này làm giá trị khởi tạo của form khi load trang lần đầu (lấy thật từ GET, bảng trên chỉ để FE biết trước baseline, không hardcode).
+
+---
+
 ## Luồng sử dụng
 
 1. **GET** để lấy toàn bộ danh sách nhiệm vụ (cả nhiệm vụ đang inactive) cùng `target` và 4 field reward hiện tại.

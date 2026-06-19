@@ -21,12 +21,14 @@ using FluentValidation;
 using FluentValidation.AspNetCore;
 using Infrastructure.Caching;
 using Infrastructure.Data;
+using Infrastructure.ExternalServices;
 using Infrastructure.Repositories;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
+using PayOS;
 using System.Text;
 using System.Threading.RateLimiting;
 
@@ -111,6 +113,25 @@ builder.Services.Configure<OpenWeatherSettings>(options =>
     options.CacheTtlSeconds = cacheTtlSeconds;
 });
 
+//setup payOS config — credentials are empty placeholders until a merchant account is registered (see plan.md Risks)
+var payOsClientId = Environment.GetEnvironmentVariable("PAYOS_CLIENT_ID") ?? string.Empty;
+var payOsApiKey = Environment.GetEnvironmentVariable("PAYOS_API_KEY") ?? string.Empty;
+var payOsChecksumKey = Environment.GetEnvironmentVariable("PAYOS_CHECKSUM_KEY") ?? string.Empty;
+builder.Services.Configure<PayOsSettings>(options =>
+{
+    options.ClientId = payOsClientId;
+    options.ApiKey = payOsApiKey;
+    options.ChecksumKey = payOsChecksumKey;
+    options.ReturnUrl = Environment.GetEnvironmentVariable("PAYOS_RETURN_URL") ?? string.Empty;
+    options.CancelUrl = Environment.GetEnvironmentVariable("PAYOS_CANCEL_URL") ?? string.Empty;
+});
+builder.Services.AddSingleton(new PayOSClient(new PayOSOptions
+{
+    ClientId = payOsClientId,
+    ApiKey = payOsApiKey,
+    ChecksumKey = payOsChecksumKey,
+}));
+
 //setup http client for openweather with timeout
 builder.Services.AddHttpClient(WeatherConstants.HttpClientName, client =>
 {
@@ -165,6 +186,8 @@ builder.Services.AddScoped<IFocusSessionRepository, FocusSessionRepository>();
 builder.Services.AddScoped<IDecoPlacementRepository, DecoPlacementRepository>();
 builder.Services.AddScoped<IDecoPlacementService, DecoPlacementService>();
 builder.Services.AddScoped<IRewardTierConfigRepository, RewardTierConfigRepository>();
+builder.Services.AddScoped<ICoinPackageRepository, CoinPackageRepository>();
+builder.Services.AddScoped<IPaymentOrderRepository, PaymentOrderRepository>();
 builder.Services.AddTransient<IValidator<PlaceDecoRequest>, PlaceDecoRequestValidator>();
 builder.Services.AddTransient<IValidator<BatchMoveDecoRequest>, BatchMoveDecoRequestValidator>();
 builder.Services.AddScoped<IUserService, UserService>();
@@ -185,6 +208,9 @@ builder.Services.AddScoped<IRewardTierConfigService, RewardTierConfigService>();
 builder.Services.AddScoped<IDailyTaskRepository, DailyTaskRepository>();
 builder.Services.AddScoped<IDailyTaskService, DailyTaskService>();
 builder.Services.AddHostedService<DailyTaskResetJob>();
+builder.Services.AddScoped<IPayOsGateway, PayOsGateway>();
+builder.Services.AddScoped<IPaymentService, PaymentService>();
+builder.Services.AddHostedService<PaymentReconciliationJob>();
 
 //DI for fluent validation
 builder.Services.AddFluentValidationAutoValidation();
