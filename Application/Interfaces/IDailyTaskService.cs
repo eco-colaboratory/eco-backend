@@ -16,6 +16,6 @@ namespace Application.Interfaces
         Task<(ApiResponse<bool>? Success, ApiError? Error)> RecordOnlineTimeAsync(string userId, int minutes);
 
         Task<ApiResponse<List<DailyTaskAdminDto>>> GetAdminTaskListAsync();
-        Task<(ApiResponse<DailyTaskAdminDto>? Success, ApiError? Error)> UpdateTaskRewardAsync(Guid id, UpdateDailyTaskRewardRequest request);
+        Task<(ApiResponse<DailyTaskAdminDto>? Success, ApiError? Error)> UpdateTaskConfigAsync(Guid id, UpdateDailyTaskConfigRequest request);
     }
 }

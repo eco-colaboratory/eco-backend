@@ -4,10 +4,14 @@ using FluentValidation;
 
 namespace API.FluentValidation
 {
-    public class UpdateDailyTaskRewardValidator : AbstractValidator<UpdateDailyTaskRewardRequest>
+    public class UpdateDailyTaskConfigValidator : AbstractValidator<UpdateDailyTaskConfigRequest>
     {
-        public UpdateDailyTaskRewardValidator()
+        public UpdateDailyTaskConfigValidator()
         {
+            RuleFor(x => x.Target)
+                .GreaterThan(0)
+                .WithMessage(Constant.Validation.TargetGreaterThanZero);
+
             RuleFor(x => x.RewardCurrency)
                 .GreaterThanOrEqualTo(0)
                 .WithMessage(Constant.Validation.RewardCurrencyGreaterThanOrEqualZero);

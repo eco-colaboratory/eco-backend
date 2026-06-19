@@ -16,6 +16,7 @@
             public const string ReceivedExpGreaterThanOrEqualZero = "ReceivedExp phải lớn hơn hoặc bằng 0.";
             public const string RewardCurrencyGreaterThanOrEqualZero = "RewardCurrency phải lớn hơn hoặc bằng 0.";
             public const string RewardXPGreaterThanOrEqualZero = "RewardXP phải lớn hơn hoặc bằng 0.";
+            public const string TargetGreaterThanZero = "Target phải lớn hơn 0.";
             public const string InvalidItemType = "Loại vật phẩm không hợp lệ.";
             public const string FirstNameRequired = "Họ là bắt buộc.";
             public const string FirstNameMaxLength = "Họ không được vượt quá 50 ký tự.";

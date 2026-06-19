@@ -184,7 +184,7 @@ namespace Application.Services
             return ApiResponse<List<DailyTaskAdminDto>>.Create(tasks.Select(MapToAdminDto).ToList());
         }
 
-        public async Task<(ApiResponse<DailyTaskAdminDto>? Success, ApiError? Error)> UpdateTaskRewardAsync(Guid id, UpdateDailyTaskRewardRequest request)
+        public async Task<(ApiResponse<DailyTaskAdminDto>? Success, ApiError? Error)> UpdateTaskConfigAsync(Guid id, UpdateDailyTaskConfigRequest request)
         {
             var tasks = await _taskRepo.GetAllTaskDefinitionsAsync();
             var task = tasks.FirstOrDefault(t => t.Id == id);
@@ -200,10 +200,11 @@ namespace Application.Services
                     return (null, ApiError.Create(400, Constant.Error.RewardItemQtyMustBePositiveWhenItemSet));
             }
 
-            task.RewardCurrency = request.RewardCurrency;
-            task.RewardXP       = request.RewardXP;
-            task.RewardItemId   = request.RewardItemId;
-            task.RewardItemQty  = request.RewardItemId.HasValue ? request.RewardItemQty : 0;
+            task.Target          = request.Target;
+            task.RewardCurrency  = request.RewardCurrency;
+            task.RewardXP        = request.RewardXP;
+            task.RewardItemId    = request.RewardItemId;
+            task.RewardItemQty   = request.RewardItemId.HasValue ? request.RewardItemQty : 0;
 
             await _taskRepo.SaveChangesAsync();
 
