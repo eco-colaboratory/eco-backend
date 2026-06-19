@@ -30,28 +30,7 @@ namespace Application.Services
             foreach (var task in tasks)
             {
                 var periodStart = GetCurrentPeriodStart(task.Cycle, now);
-                if (progressMap.TryGetValue(task.Id, out var prog))
-                {
-                    if (prog.PeriodStart < periodStart)
-                    {
-                        prog.Progress    = 0;
-                        prog.Claimed     = false;
-                        prog.PeriodStart = periodStart;
-                    }
-                }
-                else
-                {
-                    prog = new Domain.Entities.UserTaskProgress
-                    {
-                        UserId           = userGuid,
-                        TaskDefinitionId = task.Id,
-                        Progress         = 0,
-                        Claimed          = false,
-                        PeriodStart      = periodStart,
-                    };
-                    await _taskRepo.AddProgressAsync(prog);
-                    progressMap[task.Id] = prog;
-                }
+                await GetOrCreateProgressAsync(progressMap, userGuid, task, periodStart);
             }
 
             try { await _taskRepo.SaveChangesAsync(); }
@@ -97,9 +76,8 @@ namespace Application.Services
             {
                 validatedProgress = await _taskRepo.CountCompletedFocusSessionsAsync(userGuid, currentPeriodStart);
             }
-            // TODO: GARDEN_CARE — no PlantActionLog table yet; trust client progress (EXE2 accepted)
-            // TODO: HARVEST    — trust client progress (EXE2 accepted)
-            // TODO: ONLINE_TIME — trust client progress (EXE2 accepted)
+            // GARDEN_CARE / HARVEST / ONLINE_TIME are incremented server-side as the
+            // matching actions happen — see IncrementProgressAsync / RecordOnlineTimeAsync.
 
             if (validatedProgress < taskDef.Target)
                 return (null, ApiError.Create(400, "Insufficient progress to claim this task"));
@@ -129,6 +107,75 @@ namespace Application.Services
                 RewardItemId     = taskDef.RewardItemId?.ToString(),
                 RewardItemQty    = taskDef.RewardItemId.HasValue ? taskDef.RewardItemQty : 0,
             }), null);
+        }
+
+        public async Task IncrementProgressAsync(Guid userId, TaskType type, string? actionSubtype, int amount)
+        {
+            var now = DateTime.UtcNow;
+            var tasks = await _taskRepo.GetActiveTaskDefinitionsAsync();
+            var matching = tasks.Where(t => t.Type == type
+                && (string.IsNullOrEmpty(t.ActionSubtype) || string.Equals(t.ActionSubtype, actionSubtype, StringComparison.OrdinalIgnoreCase)))
+                .ToList();
+            if (matching.Count == 0)
+                return;
+
+            var progresses = await _taskRepo.GetAllProgressForUserAsync(userId);
+            var progressMap = progresses.ToDictionary(p => p.TaskDefinitionId);
+
+            foreach (var task in matching)
+            {
+                var periodStart = GetCurrentPeriodStart(task.Cycle, now);
+                var progress = await GetOrCreateProgressAsync(progressMap, userId, task, periodStart);
+                if (progress.Claimed)
+                    continue;
+                progress.Progress = Math.Min(progress.Progress + amount, task.Target);
+            }
+
+            await _taskRepo.SaveChangesAsync();
+        }
+
+        // Shared by GetTasksAsync (bulk, all tasks) and IncrementProgressAsync (targeted):
+        // returns the user's progress row for this task in the current period, creating or
+        // resetting it as needed. progressMap is mutated so repeated lookups stay in-memory.
+        private async Task<Domain.Entities.UserTaskProgress> GetOrCreateProgressAsync(
+            Dictionary<Guid, Domain.Entities.UserTaskProgress> progressMap,
+            Guid userId,
+            Domain.Entities.DailyTaskDefinition task,
+            DateTime periodStart)
+        {
+            if (progressMap.TryGetValue(task.Id, out var prog))
+            {
+                if (prog.PeriodStart < periodStart)
+                {
+                    prog.Progress    = 0;
+                    prog.Claimed     = false;
+                    prog.PeriodStart = periodStart;
+                }
+                return prog;
+            }
+
+            prog = new Domain.Entities.UserTaskProgress
+            {
+                UserId           = userId,
+                TaskDefinitionId = task.Id,
+                Progress         = 0,
+                Claimed          = false,
+                PeriodStart      = periodStart,
+            };
+            await _taskRepo.AddProgressAsync(prog);
+            progressMap[task.Id] = prog;
+            return prog;
+        }
+
+        public async Task<(ApiResponse<bool>? Success, ApiError? Error)> RecordOnlineTimeAsync(string userId, int minutes)
+        {
+            if (!Guid.TryParse(userId, out var userGuid))
+                return (null, ApiError.Create(400, "Invalid user ID"));
+            if (minutes <= 0 || minutes > 5)
+                return (null, ApiError.Create(400, "Invalid minutes value"));
+
+            await IncrementProgressAsync(userGuid, TaskType.ONLINE_TIME, null, minutes);
+            return (ApiResponse<bool>.Create(true), null);
         }
 
         // 7AM UTC+7 = midnight UTC. Daily period start = today midnight UTC.
