@@ -24,6 +24,15 @@ namespace Infrastructure.Data
             new() { Id = Guid.Parse("a0000000-da11-0002-0001-000000000003"), Title = "Hoàn thành 3 phiên Focus", Type = TaskType.FOCUS_SESSION, ActionSubtype = null,         Target = 3,  Cycle = TaskCycle.WEEKLY, RewardCurrency = 250, RewardXP = 100 },
         };
 
+        // Stable GUID — see docs/tips-from-db/seed-ids.md
+        private static readonly Guid SynergyGameTipId = Guid.Parse("b0000000-0001-4001-8001-000000000001");
+
+        private const string SynergyTipContent =
+            "Vườn của bạn chia thành nhiều zone. Khi trong cùng một zone có từ 2 cây trở lên thuộc cùng nhóm Synergy (ô trống không tính), zone được coi là \"thuần\" và kích hoạt bonus XP. " +
+            "Khi synergy đang active, tưới nước hoặc bón phân trên bất kỳ cây nào trong zone đều cộng thêm XP. " +
+            "Zone đang có synergy sẽ hiện hiệu ứng lấp lánh; khi chăm sóc bạn thấy nhãn +XP và + bonus. " +
+            "Bonus mất khi trộn hai nhóm Synergy, trồng cây không có Synergy, hoặc sau thu hoạch còn dưới 2 cây.";
+
         public static async Task SeedAsync(AppDbContext db)
         {
             var adminExists = await db.Users.AnyAsync(u => u.Username == "ecoadmin");
@@ -49,6 +58,21 @@ namespace Infrastructure.Data
                 await db.DailyTaskDefinitions.AddRangeAsync(_taskDefinitions);
                 await db.SaveChangesAsync();
                 Console.WriteLine($"Daily task definitions seeded ({_taskDefinitions.Count} tasks).");
+            }
+
+            var synergyTipExists = await db.GameTips.AnyAsync(t => t.Title == "Hệ Sinh Thái");
+            if (!synergyTipExists)
+            {
+                await db.GameTips.AddAsync(new GameTip
+                {
+                    Id = SynergyGameTipId,
+                    Title = "Hệ Sinh Thái",
+                    Content = SynergyTipContent,
+                    SortOrder = 0,
+                    IsActive = true,
+                });
+                await db.SaveChangesAsync();
+                Console.WriteLine("Game tip 'Hệ Sinh Thái' seeded successfully.");
             }
         }
     }

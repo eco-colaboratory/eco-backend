@@ -13,6 +13,7 @@
         public IFocusSessionRepository FocusSessions { get; }
         public IDecoPlacementRepository DecoPlacemens { get; }
         public IRewardTierConfigRepository RewardTierConfigs { get; }
+        public IGameTipRepository GameTips { get; }
         Task BeginTransactionAsync();
         Task RollbackAsync();
         Task<int> CommitAsync();
