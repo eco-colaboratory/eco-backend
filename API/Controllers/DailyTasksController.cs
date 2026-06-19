@@ -1,3 +1,4 @@
+using Application.DTOs.DailyTask;
 using Application.Helpers;
 using Application.Interfaces;
 using Microsoft.AspNetCore.Authorization;
@@ -45,6 +46,22 @@ namespace API.Controllers
                 return BadRequest(ApiError.Create(400, "Invalid task ID format"));
 
             var (success, error) = await _service.ClaimTaskAsync(userId, taskGuid);
+            if (error != null)
+                return StatusCode(error.Code ?? 400, error);
+            return Ok(success);
+        }
+
+        [HttpPost("online-heartbeat")]
+        [ProducesResponseType(200)]
+        [ProducesResponseType(400)]
+        [ProducesResponseType(401)]
+        public async Task<IActionResult> RecordOnlineTime([FromBody] OnlineHeartbeatRequest request)
+        {
+            var userId = User.FindFirst("id")?.Value;
+            if (string.IsNullOrWhiteSpace(userId))
+                return Unauthorized(ApiError.Create(401, Constant.Error.InvalidUserId));
+
+            var (success, error) = await _service.RecordOnlineTimeAsync(userId, request.Minutes);
             if (error != null)
                 return StatusCode(error.Code ?? 400, error);
             return Ok(success);
