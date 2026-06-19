@@ -14,6 +14,8 @@
             public const string PriceGreaterThanOrEqualZero = "Giá phải lớn hơn hoặc bằng 0.";
             public const string CooldownTimeGreaterThanOrEqualZero = "CooldownTime phải lớn hơn hoặc bằng 0.";
             public const string ReceivedExpGreaterThanOrEqualZero = "ReceivedExp phải lớn hơn hoặc bằng 0.";
+            public const string RewardCurrencyGreaterThanOrEqualZero = "RewardCurrency phải lớn hơn hoặc bằng 0.";
+            public const string RewardXPGreaterThanOrEqualZero = "RewardXP phải lớn hơn hoặc bằng 0.";
             public const string InvalidItemType = "Loại vật phẩm không hợp lệ.";
             public const string FirstNameRequired = "Họ là bắt buộc.";
             public const string FirstNameMaxLength = "Họ không được vượt quá 50 ký tự.";
@@ -192,6 +194,9 @@
             public const string UserEmailNotFound = "Không tìm thấy người dùng với email này.";
             public const string FailedToTopUpCoin = "Nạp coin thất bại. Vui lòng thử lại.";
             public const string FailedToUpdateAvatarIndex = "Cập nhật avatar thất bại. Vui lòng thử lại.";
+            public const string DailyTaskNotFound = "Không tìm thấy nhiệm vụ.";
+            public const string RewardItemIdNotFound = "RewardItemId không tồn tại trong danh sách vật phẩm.";
+            public const string RewardItemQtyMustBePositiveWhenItemSet = "RewardItemQty phải lớn hơn 0 khi đã chọn RewardItemId.";
         }
 
         public static class Roles

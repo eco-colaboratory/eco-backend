@@ -24,6 +24,11 @@ namespace Infrastructure.Repositories
             => _db.DailyTaskDefinitions
                   .FirstOrDefaultAsync(t => t.Id == id && t.IsActive && !t.IsDeleted);
 
+        public Task<List<DailyTaskDefinition>> GetAllTaskDefinitionsAsync()
+            => _db.DailyTaskDefinitions
+                  .Where(t => !t.IsDeleted)
+                  .ToListAsync();
+
         public Task<List<UserTaskProgress>> GetAllProgressForUserAsync(Guid userId)
             => _db.UserTaskProgresses
                   .Where(p => p.UserId == userId && !p.IsDeleted)
