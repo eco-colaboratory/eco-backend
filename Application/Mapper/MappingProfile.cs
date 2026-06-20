@@ -2,6 +2,7 @@
 using Application.DTOs.Decor;
 using Application.DTOs.FlowerTemplate;
 using Application.DTOs.FocusSession;
+using Application.DTOs.GameTip;
 using Application.DTOs.Garden;
 using Application.DTOs.Inventory;
 using Application.DTOs.Item;
@@ -38,6 +39,9 @@ namespace Application.Mapper
 
             CreateMap<Item, ItemDto>().ReverseMap();
             CreateMap<AddItemRequest, Item>().ReverseMap();
+
+            CreateMap<GameTip, GameTipDto>().ReverseMap();
+            CreateMap<AddGameTipRequest, GameTip>();
 
             CreateMap<ApiConfig, ApiConfigDto>();
             CreateMap<AddApiConfigRequest, ApiConfig>();

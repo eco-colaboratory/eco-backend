@@ -9,7 +9,7 @@ services:
       dockerfile: API/Dockerfile.vps
     ports:
       - "5000:8080"
-      - "5001:8081"   
+      - "5001:8081"
     env_file:
       - API/.env
     environment:
@@ -46,7 +46,7 @@ services:
     container_name: eco_db
     restart: always
     env_file:
-      - API/.env      
+      - API/.env
     ports:
       - "5432:5432"
     volumes:

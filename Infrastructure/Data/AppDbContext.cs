@@ -29,6 +29,7 @@ namespace Infrastructure.Data
         public DbSet<RewardTierConfig> RewardTierConfigs { get; set; }
         public DbSet<CoinPackage> CoinPackages { get; set; }
         public DbSet<PaymentOrder> PaymentOrders { get; set; }
+        public DbSet<GameTip> GameTips { get; set; }
         //public DbSet<Image> Images { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
