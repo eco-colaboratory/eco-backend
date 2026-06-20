@@ -40,7 +40,8 @@ namespace Application.Tests.TestSupport
                 new DecoPlacementRepository(Context),
                 new RewardTierConfigRepository(Context),
                 new CoinPackageRepository(Context),
-                new PaymentOrderRepository(Context));
+                new PaymentOrderRepository(Context),
+                new GameTipRepository(Context));
         }
 
         public void Dispose()
