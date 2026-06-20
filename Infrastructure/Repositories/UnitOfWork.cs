@@ -21,6 +21,8 @@ namespace Infrastructure.Repositories
         public IFocusSessionRepository FocusSessions { get; }
         public IDecoPlacementRepository DecoPlacemens { get; }
         public IRewardTierConfigRepository RewardTierConfigs { get; }
+        public ICoinPackageRepository CoinPackages { get; }
+        public IPaymentOrderRepository PaymentOrders { get; }
         public IGameTipRepository GameTips { get; }
 
         public UnitOfWork(
@@ -36,6 +38,8 @@ namespace Infrastructure.Repositories
             IFocusSessionRepository focusSessions,
             IDecoPlacementRepository decoPlacemens,
             IRewardTierConfigRepository rewardTierConfigs,
+            ICoinPackageRepository coinPackages,
+            IPaymentOrderRepository paymentOrders,
             IGameTipRepository gameTips)
         {
             _context = context;
@@ -50,6 +54,8 @@ namespace Infrastructure.Repositories
             FocusSessions = focusSessions;
             DecoPlacemens = decoPlacemens;
             RewardTierConfigs = rewardTierConfigs;
+            CoinPackages = coinPackages;
+            PaymentOrders = paymentOrders;
             GameTips = gameTips;
         }
 

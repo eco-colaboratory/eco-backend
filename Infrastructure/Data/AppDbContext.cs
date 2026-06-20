@@ -27,8 +27,10 @@ namespace Infrastructure.Data
         public DbSet<ApiConfig> ApiConfigs { get; set; }
         public DbSet<UserDecoPlacement> UserDecoPlacemens { get; set; }
         public DbSet<RewardTierConfig> RewardTierConfigs { get; set; }
+        public DbSet<CoinPackage> CoinPackages { get; set; }
+        public DbSet<PaymentOrder> PaymentOrders { get; set; }
         public DbSet<GameTip> GameTips { get; set; }
-        //public DbSet<Image> Images { get; set; }    
+        //public DbSet<Image> Images { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -194,6 +196,24 @@ namespace Infrastructure.Data
             modelBuilder.Entity<UserTaskProgress>()
                 .HasIndex(p => new { p.UserId, p.TaskDefinitionId })
                 .IsUnique();
+
+            // PaymentOrder — enum-to-string storage, unique OrderCode, FK-only relations (no nav collections)
+            modelBuilder.Entity<PaymentOrder>()
+                .Property(o => o.Status)
+                .HasConversion<string>();
+            modelBuilder.Entity<PaymentOrder>()
+                .HasIndex(o => o.OrderCode)
+                .IsUnique();
+            modelBuilder.Entity<PaymentOrder>()
+                .HasOne(o => o.User)
+                .WithMany()
+                .HasForeignKey(o => o.UserId)
+                .OnDelete(DeleteBehavior.Restrict);
+            modelBuilder.Entity<PaymentOrder>()
+                .HasOne(o => o.CoinPackage)
+                .WithMany()
+                .HasForeignKey(o => o.CoinPackageId)
+                .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }
