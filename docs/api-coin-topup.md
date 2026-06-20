@@ -22,7 +22,16 @@ Endpoint webhook (`POST /api/payments/webhook`) là **server-to-server giữa Pa
 
 ## Trước khi tích hợp: `returnUrl` / `cancelUrl`
 
-`returnUrl` và `cancelUrl` (trang PayOS redirect về sau khi thanh toán xong/huỷ) được cấu hình **cố định ở phía BE** (biến môi trường `PAYOS_RETURN_URL` / `PAYOS_CANCEL_URL`), **không** gửi theo từng request tạo đơn. FE cần gửi 2 URL thật của trang checkout (ví dụ `https://topup.example.com/payment-success`, `https://topup.example.com/payment-cancel`) cho BE team để cấu hình trước khi go-live — đây không phải field trong API.
+`returnUrl` và `cancelUrl` (trang PayOS redirect về sau khi thanh toán xong/huỷ) được cấu hình **cố định ở phía BE** (biến môi trường `PAYOS_RETURN_URL` / `PAYOS_CANCEL_URL`), **không** gửi theo từng request tạo đơn — đây không phải field trong API.
+
+Hiện đang tạm trỏ về:
+
+```
+PAYOS_RETURN_URL=https://eco-frontend-zeta.vercel.app/payment-success
+PAYOS_CANCEL_URL=https://eco-frontend-zeta.vercel.app/payment-cancel
+```
+
+2 route `/payment-success` và `/payment-cancel` **chưa tồn tại** trên FE (`eco-frontend-zeta.vercel.app` hiện chỉ là landing page) — đây là URL tạm để BE test luồng PayOS. FE team cần tạo đúng 2 route này (hoặc báo BE route thật để đổi lại) trước khi go-live; trang `returnUrl` phải tự gọi GET status (xem bước 5 dưới) để biết kết quả thật, không dựa vào việc redirect thành công hay không.
 
 ---
 
