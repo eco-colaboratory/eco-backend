@@ -1,12 +1,12 @@
 # Admin API — Gift Code (FE Web Admin Integration Guide)
 
-Cho phép team FE web admin tạo, sửa, xoá, và bật/tắt gift code khuyến mãi mà người chơi nhập trong app Godot để nhận thưởng (currency, item, flower seed, decor).
+Cho phép team FE web admin xem danh sách, tạo, sửa, xoá, và bật/tắt gift code khuyến mãi mà người chơi nhập trong app Godot để nhận thưởng (currency, item, flower seed, decor).
 
 ---
 
 ## Authentication
 
-Cả 4 endpoint yêu cầu JWT Bearer token role `Admin` hoặc `SuperAdmin`:
+Cả 6 endpoint yêu cầu JWT Bearer token role `Admin` hoặc `SuperAdmin`:
 
 ```
 Authorization: Bearer <accessToken>
@@ -20,6 +20,8 @@ Lấy token qua `POST /api/auth/login`. Thiếu token hoặc sai role → `401 U
 
 | Method | Route | Mô tả |
 |--------|-------|-------|
+| GET | `/api/admin/gift-codes` | Danh sách gift code có phân trang |
+| GET | `/api/admin/gift-codes/{id}` | Chi tiết một gift code |
 | POST | `/api/admin/gift-codes` | Tạo gift code mới |
 | PUT | `/api/admin/gift-codes/{id}` | Sửa `code`/`expiryDate`/`usageLimit`/`rewards` (full replace) — dùng khi tạo nhầm |
 | DELETE | `/api/admin/gift-codes/{id}` | Xoá vĩnh viễn gift code |
@@ -256,17 +258,107 @@ PATCH /api/admin/gift-codes/b0000000-0001-4001-8001-000000000099
 
 ---
 
-## Tổng hợp toàn bộ lỗi (4 endpoint)
+## 5. GET /api/admin/gift-codes — Danh sách gift code
+
+Trả về danh sách phân trang, sắp xếp: active trước (`isActive DESC`), sau đó theo `expiryDate ASC`.
+
+### Query params
+
+| Param | Type | Default | Max | Note |
+|-------|------|---------|-----|------|
+| `page` | int | `1` | — | Trang hiện tại (1-based) |
+| `pageSize` | int | `20` | `100` | Số item mỗi trang — BE tự cap tại 100 nếu FE gửi lớn hơn |
+
+### Response — 200 OK
+
+```json
+{
+  "isSuccess": true,
+  "message": "Lấy thông tin gift code thành công.",
+  "data": {
+    "items": [
+      {
+        "id": "b0000000-0001-4001-8001-000000000099",
+        "code": "SUMMER2026",
+        "expiryDate": "2026-12-31T00:00:00Z",
+        "usageLimit": 100,
+        "timesUsed": 12,
+        "isActive": true,
+        "rewards": [
+          { "rewardType": 0, "refId": null, "quantity": 500 },
+          { "rewardType": 1, "refId": "11111111-1111-1111-1111-111111111111", "quantity": 2 }
+        ]
+      }
+    ],
+    "pagination": {
+      "currentPage": 1,
+      "pageSize": 20,
+      "totalItems": 45,
+      "totalPages": 3
+    }
+  },
+  "metaData": null
+}
+```
+
+`items` là `GiftCodeDto[]` — mỗi item bao gồm đầy đủ `rewards`. `pagination.totalPages = ceil(totalItems / pageSize)`. Nếu không có gift code nào, `items = []` và `totalItems = 0` (không phải 404).
+
+### Lỗi có thể gặp
+
+| HTTP | Message | Khi nào |
+|------|---------|---------|
+| 401 | `Truy cập bị từ chối.` | thiếu/sai JWT admin |
+
+---
+
+## 6. GET /api/admin/gift-codes/{id} — Chi tiết gift code
+
+### Response — 200 OK
+
+```json
+{
+  "isSuccess": true,
+  "message": "Lấy thông tin gift code thành công.",
+  "data": {
+    "id": "b0000000-0001-4001-8001-000000000099",
+    "code": "SUMMER2026",
+    "expiryDate": "2026-12-31T00:00:00Z",
+    "usageLimit": 100,
+    "timesUsed": 12,
+    "isActive": true,
+    "rewards": [
+      { "rewardType": 0, "refId": null, "quantity": 500 },
+      { "rewardType": 1, "refId": "11111111-1111-1111-1111-111111111111", "quantity": 2 }
+    ]
+  },
+  "metaData": null
+}
+```
+
+### Lỗi có thể gặp
+
+| HTTP | Message | Khi nào |
+|------|---------|---------|
+| 401 | `Truy cập bị từ chối.` | thiếu/sai JWT admin |
+| 404 | `Không tìm thấy gift code.` | `id` không tồn tại |
+
+```json
+{ "status": false, "code": 404, "message": "Không tìm thấy gift code.", "data": null }
+```
+
+---
+
+## Tổng hợp toàn bộ lỗi (6 endpoint)
 
 | HTTP | Message | Endpoint |
 |------|---------|----------|
 | 400 | `Gift code phải có ít nhất một phần thưởng.` | POST / PUT |
 | 400 | `RefId của phần thưởng không hợp lệ.` | POST / PUT |
-| 401 | `Truy cập bị từ chối.` | POST / PUT / DELETE / PATCH |
-| 404 | `Không tìm thấy gift code.` | PUT / DELETE / PATCH |
+| 401 | `Truy cập bị từ chối.` | GET / GET {id} / POST / PUT / DELETE / PATCH |
+| 404 | `Không tìm thấy gift code.` | GET {id} / PUT / DELETE / PATCH |
 | 409 | `Mã gift code đã tồn tại.` | POST / PUT |
 
-> Các mã lỗi phía người chơi khi redeem (`GiftCodeExpired`, `GiftCodeAlreadyRedeemed`, `GiftCodeQuotaExceeded`, `GiftCodeRedeemConflict`...) **không áp dụng** cho 4 endpoint admin này — chỉ liệt kê ở đây để tránh nhầm lẫn khi đọc code BE.
+> Các mã lỗi phía người chơi khi redeem (`GiftCodeExpired`, `GiftCodeAlreadyRedeemed`, `GiftCodeQuotaExceeded`, `GiftCodeRedeemConflict`...) **không áp dụng** cho 6 endpoint admin này — chỉ liệt kê ở đây để tránh nhầm lẫn khi đọc code BE.
 
 ---
 
@@ -289,6 +381,18 @@ Implementation hiện tại (`GiftCodeService.CreateGiftCodeAsync`) **không ki�
 curl -X POST http://localhost:5000/api/auth/login \
   -H "Content-Type: application/json" \
   -d '{"username":"ecoadmin","password":"ecoadmin"}'
+
+# Danh sách gift code (trang 1, 20 item/trang)
+curl http://localhost:5000/api/admin/gift-codes \
+  -H "Authorization: Bearer $TOKEN"
+
+# Trang 2, 10 item/trang
+curl "http://localhost:5000/api/admin/gift-codes?page=2&pageSize=10" \
+  -H "Authorization: Bearer $TOKEN"
+
+# Chi tiết một gift code
+curl http://localhost:5000/api/admin/gift-codes/b0000000-0001-4001-8001-000000000099 \
+  -H "Authorization: Bearer $TOKEN"
 
 # Tạo gift code
 curl -X POST http://localhost:5000/api/admin/gift-codes \
@@ -343,8 +447,14 @@ curl -X DELETE http://localhost:5000/api/admin/gift-codes/{id} \
 
 ## Testing checklist
 
-- [ ] Gọi cả 4 endpoint không có token → 401
-- [ ] Gọi cả 4 endpoint với token role `Player` (không phải Admin) → 401
+- [ ] Gọi cả 6 endpoint không có token → 401
+- [ ] Gọi cả 6 endpoint với token role `Player` (không phải Admin) → 401
+- [ ] GET list không có gift code nào → 200, `items: []`, `totalItems: 0` (không phải 404)
+- [ ] GET list `page=1&pageSize=5` khi có 12 gift code → `totalPages: 3`, `totalItems: 12`
+- [ ] GET list `pageSize=200` → BE tự cap về 100, response `pageSize: 100`
+- [ ] GET list kiểm tra sort: active (`isActive=true`) lên trước, trong cùng nhóm sort theo `expiryDate` gần nhất lên đầu
+- [ ] GET {id} với `id` hợp lệ → 200, `rewards` đầy đủ
+- [ ] GET {id} với `id` không tồn tại → 404 `GiftCodeNotFound`
 - [ ] POST với `rewards: []` → 400 `GiftCodeRewardsRequired`
 - [ ] POST với `rewardType: 1` (Item) và `refId` không tồn tại → 400 `GiftCodeRewardRefIdInvalid`
 - [ ] POST với `code` đã tồn tại (khác hoa/thường, ví dụ `"summer2026"` khi `"SUMMER2026"` đã có) → 409 `GiftCodeAlreadyExists`
