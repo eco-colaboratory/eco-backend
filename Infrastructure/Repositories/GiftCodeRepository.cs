@@ -27,16 +27,15 @@ namespace Infrastructure.Repositories
 
         public async Task<(IEnumerable<GiftCode> Items, int TotalCount)> GetAllPagedAsync(int page, int pageSize)
         {
-            var countTask = _dbSet.CountAsync();
-            var itemsTask = _dbSet.Include(g => g.Rewards)
+            var totalCount = await _dbSet.CountAsync();
+            var items = await _dbSet.Include(g => g.Rewards)
                 .OrderByDescending(g => g.IsActive)
                 .ThenBy(g => g.ExpiryDate)
                 .Skip((page - 1) * pageSize)
                 .Take(pageSize)
                 .ToListAsync();
 
-            await Task.WhenAll(countTask, itemsTask);
-            return (itemsTask.Result, countTask.Result);
+            return (items, totalCount);
         }
     }
 }
