@@ -30,6 +30,9 @@ namespace Infrastructure.Data
         public DbSet<CoinPackage> CoinPackages { get; set; }
         public DbSet<PaymentOrder> PaymentOrders { get; set; }
         public DbSet<GameTip> GameTips { get; set; }
+        public DbSet<GiftCode> GiftCodes { get; set; }
+        public DbSet<GiftCodeReward> GiftCodeRewards { get; set; }
+        public DbSet<UserGiftCodeRedemption> UserGiftCodeRedemptions { get; set; }
         //public DbSet<Image> Images { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -214,6 +217,36 @@ namespace Infrastructure.Data
                 .WithMany()
                 .HasForeignKey(o => o.CoinPackageId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            // GiftCode — unique Code, 1-to-many GiftCodeReward with cascade delete
+            modelBuilder.Entity<GiftCode>()
+                .HasIndex(g => g.Code)
+                .IsUnique();
+            modelBuilder.Entity<GiftCode>()
+                .HasMany(g => g.Rewards)
+                .WithOne(r => r.GiftCode)
+                .HasForeignKey(r => r.GiftCodeId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // GiftCodeReward — enum-to-string storage
+            modelBuilder.Entity<GiftCodeReward>()
+                .Property(r => r.RewardType)
+                .HasConversion<string>();
+
+            // UserGiftCodeRedemption — FK-only relations (no nav on User or GiftCode), unique (UserId, GiftCodeId)
+            modelBuilder.Entity<UserGiftCodeRedemption>()
+                .HasOne<User>()
+                .WithMany()
+                .HasForeignKey(r => r.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+            modelBuilder.Entity<UserGiftCodeRedemption>()
+                .HasOne<GiftCode>()
+                .WithMany()
+                .HasForeignKey(r => r.GiftCodeId)
+                .OnDelete(DeleteBehavior.Cascade);
+            modelBuilder.Entity<UserGiftCodeRedemption>()
+                .HasIndex(r => new { r.UserId, r.GiftCodeId })
+                .IsUnique();
         }
     }
 }

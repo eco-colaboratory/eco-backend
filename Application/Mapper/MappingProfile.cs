@@ -4,6 +4,7 @@ using Application.DTOs.FlowerTemplate;
 using Application.DTOs.FocusSession;
 using Application.DTOs.GameTip;
 using Application.DTOs.Garden;
+using Application.DTOs.GiftCode;
 using Application.DTOs.Inventory;
 using Application.DTOs.Item;
 using Application.DTOs.Synergy;
@@ -72,6 +73,11 @@ namespace Application.Mapper
                 .ForMember(dest => dest.FlowerTemplateName, opt => opt.MapFrom(src => src.FlowerTemplate != null ? src.FlowerTemplate.Name : null))
                 .ForMember(dest => dest.DecorName, opt => opt.MapFrom(src => src.Decor != null ? src.Decor.Name : null))
                 .ForMember(dest => dest.DecorSlug, opt => opt.MapFrom(src => src.Decor != null ? src.Decor.ImageUrl : null));
+
+            // GiftCode mappings
+            CreateMap<GiftCode, GiftCodeDto>()
+                .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.Id.ToString()));
+            CreateMap<GiftCodeReward, GiftCodeRewardDto>();
         }
     }
 }
