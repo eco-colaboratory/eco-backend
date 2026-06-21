@@ -41,6 +41,7 @@
             public const string QuantityCannotExceedLimit = "Số lượng không được vượt quá giới hạn.";
             public const string MustSpecifyOneItemType = "Phải chỉ định ItemId hoặc FlowerTemplateId (không được để trống hoặc cung cấp cả hai).";
             public const string FlowerTemplateIdRequired = "ID mẫu hoa là bắt buộc.";
+            public const string PackageIdRequired = "PackageId là bắt buộc.";
             public const string CareActionRequired = "Hành động chăm sóc là bắt buộc.";
             public const string InvalidCareActionValue = "Giá trị hành động chăm sóc không hợp lệ.";
             public const string WeatherCityMaxLength = "Tên thành phố không được vượt quá 100 ký tự.";
@@ -103,6 +104,9 @@
             public const string VitalityClaimed = "Nhận thưởng sức sống thành công.";
             public const string VitalityStatusRetrieved = "Lấy trạng thái sức sống thành công.";
             public const string AvatarIndexUpdated = "Cập nhật avatar thành công.";
+            public const string CoinPackagesRetrieved = "Lấy danh sách gói nạp coin thành công.";
+            public const string PaymentOrderCreated = "Tạo đơn nạp coin thành công.";
+            public const string PaymentStatusRetrieved = "Lấy trạng thái đơn nạp coin thành công.";
         }
 
         public static class Error
@@ -198,6 +202,12 @@
             public const string DailyTaskNotFound = "Không tìm thấy nhiệm vụ.";
             public const string RewardItemIdNotFound = "RewardItemId không tồn tại trong danh sách vật phẩm.";
             public const string RewardItemQtyMustBePositiveWhenItemSet = "RewardItemQty phải lớn hơn 0 khi đã chọn RewardItemId.";
+            public const string CoinPackageNotFound = "Không tìm thấy gói nạp coin.";
+            public const string CoinPackageInactive = "Gói nạp coin hiện không khả dụng.";
+            public const string PaymentOrderNotFound = "Không tìm thấy đơn nạp coin.";
+            public const string FailedToCreatePaymentOrder = "Tạo đơn nạp coin thất bại. Vui lòng thử lại.";
+            public const string PayOsNotConfigured = "Dịch vụ thanh toán chưa được cấu hình.";
+            public const string InvalidWebhookSignature = "Chữ ký webhook không hợp lệ.";
         }
 
         public static class Roles

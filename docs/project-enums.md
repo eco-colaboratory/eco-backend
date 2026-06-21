@@ -13,6 +13,7 @@ Tài liệu liệt kê các `enum` định nghĩa trong **Domain**
 | `UserRole`           | `UserRole.cs`           | 3          | `string` | ✅ Auth, phân quyền, user management |
 | `ItemType`           | `ItemType.cs`           | 3          | `string` | ✅ CRUD Item, filter GetAll          |
 | `FocusSessionStatus` | `FocusSessionStatus.cs` | 3          | `string` |                                     |
+| `PaymentOrderStatus` | `PaymentOrderStatus.cs` | 4          | `string` | ✅ Coin top-up, webhook processing   |
 
 
 ---
@@ -63,5 +64,22 @@ Tài liệu liệt kê các `enum` định nghĩa trong **Domain**
 | `IN_PROGRESS` | 0               | `"IN_PROGRESS"` | Phiên focus đang diễn ra |
 | `COMPLETED`   | 1               | `"COMPLETED"`   | Hoàn thành               |
 | `FAILED`      | 2               | `"FAILED"`      | Thất bại / hủy           |
+
+
+---
+
+## 4. `PaymentOrderStatus`
+
+**Namespace:** `Domain.Enums`  
+**Entity:** `PaymentOrder.Status`  
+**Mặc định:** `Pending`
+
+
+| Giá trị     | Giá trị số (C#) | Lưu PostgreSQL | Mô tả                                          |
+| ----------- | --------------- | -------------- | ---------------------------------------------- |
+| `Pending`   | 0               | `"Pending"`    | Đơn hàng đang chờ thanh toán qua PayOS         |
+| `Paid`      | 1               | `"Paid"`       | Thanh toán thành công, tiền đã cộng vào User   |
+| `Cancelled` | 2               | `"Cancelled"`  | Người dùng huỷ đơn hàng                        |
+| `Expired`   | 3               | `"Expired"`    | Đơn hàng hết hạn (15 phút), không thanh toán   |
 
 

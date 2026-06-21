@@ -318,6 +318,7 @@ Thay `{X}` = tên feature (vd. `Product`). Route mặc định: `/api/{x}s` (con
 | FlowerTemplate | `FlowerTemplatesController` | `FlowerTemplateService` | `FlowerTemplateRepository` |
 | Synergy | `SynergiesController` | `SynergyService` | `SynergyRepository` |
 | ApiConfig | `ApiConfigsController` | `ApiConfigService` | `ApiConfigRepository` |
+| CoinPackage / PaymentOrder | `PaymentsController` | `PaymentService` | `CoinPackageRepository`, `PaymentOrderRepository` |
 
 ---
 
@@ -362,4 +363,4 @@ Swagger (Development): `https://localhost:<port>/swagger`
 
 ---
 
-*Cập nhật lần cuối: theo codebase sau feature Add ApiConfig.*
+*Cập nhật lần cuối: theo codebase sau feature Coin Top-up via PayOS (CoinPackage, PaymentOrder, PaymentService, PaymentsController).*

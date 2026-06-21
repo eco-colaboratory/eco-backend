@@ -24,6 +24,15 @@ namespace Infrastructure.Data
             new() { Id = Guid.Parse("a0000000-da11-0002-0001-000000000003"), Title = "Hoàn thành 3 phiên Focus", Type = TaskType.FOCUS_SESSION, ActionSubtype = null,         Target = 3,  Cycle = TaskCycle.WEEKLY, RewardCurrency = 250, RewardXP = 100 },
         };
 
+        // 10 coin = 1.000d, no bonus tiers for MVP.
+        private static readonly List<CoinPackage> _coinPackages = new()
+        {
+            new() { PriceVnd = 20000,  CoinAmount = 200 },
+            new() { PriceVnd = 50000,  CoinAmount = 500 },
+            new() { PriceVnd = 100000, CoinAmount = 1000 },
+            new() { PriceVnd = 200000, CoinAmount = 2000 },
+        };
+
         // Stable GUID — see docs/tips-from-db/seed-ids.md
         private static readonly Guid SynergyGameTipId = Guid.Parse("b0000000-0001-4001-8001-000000000001");
 
@@ -58,6 +67,14 @@ namespace Infrastructure.Data
                 await db.DailyTaskDefinitions.AddRangeAsync(_taskDefinitions);
                 await db.SaveChangesAsync();
                 Console.WriteLine($"Daily task definitions seeded ({_taskDefinitions.Count} tasks).");
+            }
+
+            var coinPackagesExist = await db.CoinPackages.AnyAsync();
+            if (!coinPackagesExist)
+            {
+                await db.CoinPackages.AddRangeAsync(_coinPackages);
+                await db.SaveChangesAsync();
+                Console.WriteLine($"Coin packages seeded ({_coinPackages.Count} packages).");
             }
 
             var synergyTipExists = await db.GameTips.AnyAsync(t => t.Title == "Hệ Sinh Thái");
