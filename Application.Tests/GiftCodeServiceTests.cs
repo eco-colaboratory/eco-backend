@@ -827,6 +827,327 @@ namespace Application.Tests
         }
 
         /// <summary>
+        /// Test UpdateGiftCodeAsync replaces Code/ExpiryDate/UsageLimit/Rewards successfully.
+        /// </summary>
+        [Fact]
+        public async Task UpdateGiftCodeAsync_ValidRequest_UpdatesSuccessfully()
+        {
+            // Arrange
+            var giftCodeId = Guid.NewGuid();
+            var giftCode = new GiftCode
+            {
+                Id = giftCodeId,
+                Code = "TYPO2026",
+                ExpiryDate = DateTime.UtcNow.AddDays(30),
+                UsageLimit = 100,
+                TimesUsed = 0,
+                IsActive = true,
+                Rewards = new List<GiftCodeReward>
+                {
+                    new GiftCodeReward
+                    {
+                        Id = Guid.NewGuid(),
+                        GiftCodeId = giftCodeId,
+                        RewardType = RewardType.Currency,
+                        RefId = null,
+                        Quantity = 100
+                    }
+                }
+            };
+            await _db.UnitOfWork.GiftCodes.AddAsync(giftCode);
+            await _db.UnitOfWork.CommitAsync();
+
+            var service = new GiftCodeService(_db.UnitOfWork, _mapper);
+            var request = new UpdateGiftCodeRequest
+            {
+                Code = "FIXED2026",
+                ExpiryDate = DateTime.UtcNow.AddDays(60),
+                UsageLimit = 50,
+                Rewards = new List<CreateGiftCodeRewardRequest>
+                {
+                    new CreateGiftCodeRewardRequest
+                    {
+                        RewardType = RewardType.Currency,
+                        RefId = null,
+                        Quantity = 9999
+                    }
+                }
+            };
+
+            // Act
+            var (success, error) = await service.UpdateGiftCodeAsync(giftCodeId, request);
+
+            // Assert
+            Assert.NotNull(success);
+            Assert.Null(error);
+            Assert.Equal("FIXED2026", success.Data.Code);
+            Assert.Equal(50, success.Data.UsageLimit);
+            Assert.Single(success.Data.Rewards);
+            Assert.Equal(9999, success.Data.Rewards.First().Quantity);
+
+            // Verify old code no longer resolves, old reward replaced
+            var oldLookup = await _db.UnitOfWork.GiftCodes.GetByCodeAsync("TYPO2026");
+            Assert.Null(oldLookup);
+        }
+
+        /// <summary>
+        /// Test UpdateGiftCodeAsync returns 404 NotFound when id does not exist.
+        /// </summary>
+        [Fact]
+        public async Task UpdateGiftCodeAsync_NonExistentId_Returns404()
+        {
+            // Arrange
+            var service = new GiftCodeService(_db.UnitOfWork, _mapper);
+            var request = new UpdateGiftCodeRequest
+            {
+                Code = "NOTFOUND2026",
+                ExpiryDate = DateTime.UtcNow.AddDays(30),
+                UsageLimit = 100,
+                Rewards = new List<CreateGiftCodeRewardRequest>
+                {
+                    new CreateGiftCodeRewardRequest { RewardType = RewardType.Currency, RefId = null, Quantity = 100 }
+                }
+            };
+
+            // Act
+            var (success, error) = await service.UpdateGiftCodeAsync(Guid.NewGuid(), request);
+
+            // Assert
+            Assert.Null(success);
+            Assert.NotNull(error);
+            Assert.Equal(404, error.Code);
+        }
+
+        /// <summary>
+        /// Test UpdateGiftCodeAsync returns 409 Conflict when renaming to a different gift code's existing Code.
+        /// </summary>
+        [Fact]
+        public async Task UpdateGiftCodeAsync_RenameToAnotherExistingCode_Returns409()
+        {
+            // Arrange
+            var otherGiftCode = new GiftCode
+            {
+                Id = Guid.NewGuid(),
+                Code = "TAKEN2026",
+                ExpiryDate = DateTime.UtcNow.AddDays(30),
+                IsActive = true
+            };
+            var giftCodeId = Guid.NewGuid();
+            var giftCode = new GiftCode
+            {
+                Id = giftCodeId,
+                Code = "RENAME2026",
+                ExpiryDate = DateTime.UtcNow.AddDays(30),
+                UsageLimit = 100,
+                IsActive = true,
+                Rewards = new List<GiftCodeReward>
+                {
+                    new GiftCodeReward { Id = Guid.NewGuid(), GiftCodeId = giftCodeId, RewardType = RewardType.Currency, RefId = null, Quantity = 100 }
+                }
+            };
+            await _db.UnitOfWork.GiftCodes.AddAsync(otherGiftCode);
+            await _db.UnitOfWork.GiftCodes.AddAsync(giftCode);
+            await _db.UnitOfWork.CommitAsync();
+
+            var service = new GiftCodeService(_db.UnitOfWork, _mapper);
+            var request = new UpdateGiftCodeRequest
+            {
+                Code = "TAKEN2026",
+                ExpiryDate = DateTime.UtcNow.AddDays(30),
+                UsageLimit = 100,
+                Rewards = new List<CreateGiftCodeRewardRequest>
+                {
+                    new CreateGiftCodeRewardRequest { RewardType = RewardType.Currency, RefId = null, Quantity = 100 }
+                }
+            };
+
+            // Act
+            var (success, error) = await service.UpdateGiftCodeAsync(giftCodeId, request);
+
+            // Assert
+            Assert.Null(success);
+            Assert.NotNull(error);
+            Assert.Equal(409, error.Code);
+        }
+
+        /// <summary>
+        /// Test UpdateGiftCodeAsync allows a no-op rename to the gift code's own current Code (not a conflict).
+        /// </summary>
+        [Fact]
+        public async Task UpdateGiftCodeAsync_RenameToOwnCurrentCode_Returns200()
+        {
+            // Arrange
+            var giftCodeId = Guid.NewGuid();
+            var giftCode = new GiftCode
+            {
+                Id = giftCodeId,
+                Code = "SELF2026",
+                ExpiryDate = DateTime.UtcNow.AddDays(30),
+                UsageLimit = 100,
+                IsActive = true,
+                Rewards = new List<GiftCodeReward>
+                {
+                    new GiftCodeReward { Id = Guid.NewGuid(), GiftCodeId = giftCodeId, RewardType = RewardType.Currency, RefId = null, Quantity = 100 }
+                }
+            };
+            await _db.UnitOfWork.GiftCodes.AddAsync(giftCode);
+            await _db.UnitOfWork.CommitAsync();
+
+            var service = new GiftCodeService(_db.UnitOfWork, _mapper);
+            var request = new UpdateGiftCodeRequest
+            {
+                Code = "SELF2026",
+                ExpiryDate = DateTime.UtcNow.AddDays(45),
+                UsageLimit = 200,
+                Rewards = new List<CreateGiftCodeRewardRequest>
+                {
+                    new CreateGiftCodeRewardRequest { RewardType = RewardType.Currency, RefId = null, Quantity = 500 }
+                }
+            };
+
+            // Act
+            var (success, error) = await service.UpdateGiftCodeAsync(giftCodeId, request);
+
+            // Assert
+            Assert.NotNull(success);
+            Assert.Null(error);
+            Assert.Equal("SELF2026", success.Data.Code);
+            Assert.Equal(200, success.Data.UsageLimit);
+        }
+
+        /// <summary>
+        /// Test UpdateGiftCodeAsync returns 400 BadRequest when Rewards list is empty.
+        /// </summary>
+        [Fact]
+        public async Task UpdateGiftCodeAsync_EmptyRewards_Returns400()
+        {
+            // Arrange
+            var giftCodeId = Guid.NewGuid();
+            var giftCode = new GiftCode
+            {
+                Id = giftCodeId,
+                Code = "EMPTYREWARDS2026",
+                ExpiryDate = DateTime.UtcNow.AddDays(30),
+                IsActive = true,
+                Rewards = new List<GiftCodeReward>
+                {
+                    new GiftCodeReward { Id = Guid.NewGuid(), GiftCodeId = giftCodeId, RewardType = RewardType.Currency, RefId = null, Quantity = 100 }
+                }
+            };
+            await _db.UnitOfWork.GiftCodes.AddAsync(giftCode);
+            await _db.UnitOfWork.CommitAsync();
+
+            var service = new GiftCodeService(_db.UnitOfWork, _mapper);
+            var request = new UpdateGiftCodeRequest
+            {
+                Code = "EMPTYREWARDS2026",
+                ExpiryDate = DateTime.UtcNow.AddDays(30),
+                UsageLimit = 100,
+                Rewards = new List<CreateGiftCodeRewardRequest>()
+            };
+
+            // Act
+            var (success, error) = await service.UpdateGiftCodeAsync(giftCodeId, request);
+
+            // Assert
+            Assert.Null(success);
+            Assert.NotNull(error);
+            Assert.Equal(400, error.Code);
+        }
+
+        /// <summary>
+        /// Test UpdateGiftCodeAsync returns 400 BadRequest when a Reward RefId does not exist.
+        /// </summary>
+        [Fact]
+        public async Task UpdateGiftCodeAsync_InvalidRewardRefId_Returns400()
+        {
+            // Arrange
+            var giftCodeId = Guid.NewGuid();
+            var giftCode = new GiftCode
+            {
+                Id = giftCodeId,
+                Code = "INVALIDREF2026",
+                ExpiryDate = DateTime.UtcNow.AddDays(30),
+                IsActive = true,
+                Rewards = new List<GiftCodeReward>
+                {
+                    new GiftCodeReward { Id = Guid.NewGuid(), GiftCodeId = giftCodeId, RewardType = RewardType.Currency, RefId = null, Quantity = 100 }
+                }
+            };
+            await _db.UnitOfWork.GiftCodes.AddAsync(giftCode);
+            await _db.UnitOfWork.CommitAsync();
+
+            var service = new GiftCodeService(_db.UnitOfWork, _mapper);
+            var request = new UpdateGiftCodeRequest
+            {
+                Code = "INVALIDREF2026",
+                ExpiryDate = DateTime.UtcNow.AddDays(30),
+                UsageLimit = 100,
+                Rewards = new List<CreateGiftCodeRewardRequest>
+                {
+                    new CreateGiftCodeRewardRequest { RewardType = RewardType.Item, RefId = Guid.NewGuid(), Quantity = 5 }
+                }
+            };
+
+            // Act
+            var (success, error) = await service.UpdateGiftCodeAsync(giftCodeId, request);
+
+            // Assert
+            Assert.Null(success);
+            Assert.NotNull(error);
+            Assert.Equal(400, error.Code);
+        }
+
+        /// <summary>
+        /// Test UpdateGiftCodeAsync succeeds even when TimesUsed > 0 (editing only affects future redemptions).
+        /// </summary>
+        [Fact]
+        public async Task UpdateGiftCodeAsync_TimesUsedGreaterThanZero_StillSucceeds()
+        {
+            // Arrange
+            var giftCodeId = Guid.NewGuid();
+            var giftCode = new GiftCode
+            {
+                Id = giftCodeId,
+                Code = "USED2026",
+                ExpiryDate = DateTime.UtcNow.AddDays(30),
+                UsageLimit = 100,
+                TimesUsed = 10,
+                IsActive = true,
+                Rewards = new List<GiftCodeReward>
+                {
+                    new GiftCodeReward { Id = Guid.NewGuid(), GiftCodeId = giftCodeId, RewardType = RewardType.Currency, RefId = null, Quantity = 100 }
+                }
+            };
+            await _db.UnitOfWork.GiftCodes.AddAsync(giftCode);
+            await _db.UnitOfWork.CommitAsync();
+
+            var service = new GiftCodeService(_db.UnitOfWork, _mapper);
+            var request = new UpdateGiftCodeRequest
+            {
+                Code = "USED2026",
+                ExpiryDate = DateTime.UtcNow.AddDays(30),
+                UsageLimit = 100,
+                Rewards = new List<CreateGiftCodeRewardRequest>
+                {
+                    new CreateGiftCodeRewardRequest { RewardType = RewardType.Currency, RefId = null, Quantity = 200 }
+                }
+            };
+
+            // Act
+            var (success, error) = await service.UpdateGiftCodeAsync(giftCodeId, request);
+
+            // Assert
+            Assert.NotNull(success);
+            Assert.Null(error);
+
+            // Verify TimesUsed untouched
+            var reloaded = await _db.UnitOfWork.GiftCodes.GetByIdAsync(giftCodeId);
+            Assert.NotNull(reloaded);
+            Assert.Equal(10, reloaded.TimesUsed);
+        }
+
+        /// <summary>
         /// Test DeleteGiftCodeAsync deletes gift code and cascades to rewards and redemptions.
         /// </summary>
         [Fact]

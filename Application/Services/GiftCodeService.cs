@@ -154,6 +154,57 @@ namespace Application.Services
             return (ApiResponse<GiftCodeDto>.Create(_mapper.Map<GiftCodeDto>(giftCode), Constant.Success.GiftCodeCreated), null);
         }
 
+        public async Task<(ApiResponse<GiftCodeDto>? Success, ApiError? Error)> UpdateGiftCodeAsync(Guid id, UpdateGiftCodeRequest request)
+        {
+            var giftCode = await _unitOfWork.GiftCodes.GetByIdWithRewardsAsync(id);
+            if (giftCode == null)
+                return (null, ApiError.Create(404, Constant.Error.GiftCodeNotFound));
+
+            var normalizedCode = request.Code.Trim().ToUpperInvariant();
+
+            var existing = await _unitOfWork.GiftCodes.GetByCodeAsync(normalizedCode);
+            if (existing != null && existing.Id != id)
+                return (null, ApiError.Create(409, Constant.Error.GiftCodeAlreadyExists));
+
+            if (request.Rewards.Count == 0)
+                return (null, ApiError.Create(400, Constant.Error.GiftCodeRewardsRequired));
+
+            foreach (var reward in request.Rewards)
+            {
+                bool valid = reward.RewardType switch
+                {
+                    RewardType.Currency => true,
+                    RewardType.Item => reward.RefId.HasValue && await _unitOfWork.Items.GetByIdAsync(reward.RefId.Value) != null,
+                    RewardType.FlowerSeed => reward.RefId.HasValue && await _unitOfWork.FlowerTemplates.GetByIdAsync(reward.RefId.Value) != null,
+                    RewardType.Decor => reward.RefId.HasValue && await _unitOfWork.Decors.GetByIdAsync(reward.RefId.Value) != null,
+                    _ => false,
+                };
+
+                if (!valid)
+                    return (null, ApiError.Create(400, Constant.Error.GiftCodeRewardRefIdInvalid));
+            }
+
+            giftCode.Code = normalizedCode;
+            giftCode.ExpiryDate = request.ExpiryDate;
+            giftCode.UsageLimit = request.UsageLimit;
+
+            giftCode.Rewards.Clear();
+            foreach (var r in request.Rewards)
+            {
+                giftCode.Rewards.Add(new GiftCodeReward
+                {
+                    GiftCodeId = giftCode.Id,
+                    RewardType = r.RewardType,
+                    RefId = r.RefId,
+                    Quantity = r.Quantity,
+                });
+            }
+
+            await _unitOfWork.CommitAsync();
+
+            return (ApiResponse<GiftCodeDto>.Create(_mapper.Map<GiftCodeDto>(giftCode), Constant.Success.GiftCodeUpdated), null);
+        }
+
         public async Task<(ApiResponse<GiftCodeIdDto>? Success, ApiError? Error)> DeleteGiftCodeAsync(Guid id)
         {
             var giftCode = await _unitOfWork.GiftCodes.GetByIdAsync(id);

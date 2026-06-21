@@ -21,6 +21,12 @@ namespace Application.Interfaces
         Task<(ApiResponse<GiftCodeDto>? Success, ApiError? Error)> CreateGiftCodeAsync(CreateGiftCodeRequest request);
 
         /// <summary>
+        /// Admin: update an existing gift code's Code/ExpiryDate/UsageLimit/Rewards (full replace).
+        /// Re-validates Code uniqueness (excluding itself) and Reward RefId existence, same as create.
+        /// </summary>
+        Task<(ApiResponse<GiftCodeDto>? Success, ApiError? Error)> UpdateGiftCodeAsync(Guid id, UpdateGiftCodeRequest request);
+
+        /// <summary>
         /// Admin: delete a gift code (cascades to rewards and redemptions).
         /// </summary>
         Task<(ApiResponse<GiftCodeIdDto>? Success, ApiError? Error)> DeleteGiftCodeAsync(Guid id);

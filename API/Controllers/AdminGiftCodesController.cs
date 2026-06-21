@@ -34,6 +34,20 @@ namespace API.Controllers
             return StatusCode(201, success);
         }
 
+        [HttpPut("{id}")]
+        [ProducesResponseType(typeof(ApiResponse<GiftCodeDto>), 200)]
+        [ProducesResponseType(typeof(ApiError), 400)]
+        [ProducesResponseType(typeof(ApiError), 404)]
+        [ProducesResponseType(typeof(ApiError), 409)]
+        public async Task<IActionResult> UpdateGiftCode(Guid id, [FromBody] UpdateGiftCodeRequest request)
+        {
+            var (success, error) = await _service.UpdateGiftCodeAsync(id, request);
+            if (error != null)
+                return StatusCode(error.Code ?? 400, error);
+
+            return Ok(success);
+        }
+
         [HttpDelete("{id}")]
         [ProducesResponseType(typeof(ApiResponse<GiftCodeIdDto>), 200)]
         [ProducesResponseType(typeof(ApiError), 404)]

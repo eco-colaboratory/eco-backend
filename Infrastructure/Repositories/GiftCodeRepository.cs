@@ -19,5 +19,10 @@ namespace Infrastructure.Repositories
         {
             return await _dbSet.Include(g => g.Rewards).FirstOrDefaultAsync(g => g.Code == code);
         }
+
+        public async Task<GiftCode?> GetByIdWithRewardsAsync(Guid id)
+        {
+            return await _dbSet.Include(g => g.Rewards).FirstOrDefaultAsync(g => g.Id == id);
+        }
     }
 }

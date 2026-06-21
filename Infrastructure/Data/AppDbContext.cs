@@ -228,7 +228,13 @@ namespace Infrastructure.Data
                 .HasForeignKey(r => r.GiftCodeId)
                 .OnDelete(DeleteBehavior.Cascade);
 
-            // GiftCodeReward — enum-to-string storage
+            // GiftCodeReward — enum-to-string storage; Id is client-generated (Guid.NewGuid() in C#), not
+            // DB-generated — without ValueGeneratedNever(), EF's change tracker assumes any entity with a
+            // non-default key value already exists in the DB and marks new rewards added via collection
+            // navigation as Modified instead of Added, causing a DbUpdateConcurrencyException on save.
+            modelBuilder.Entity<GiftCodeReward>()
+                .Property(r => r.Id)
+                .ValueGeneratedNever();
             modelBuilder.Entity<GiftCodeReward>()
                 .Property(r => r.RewardType)
                 .HasConversion<string>();
