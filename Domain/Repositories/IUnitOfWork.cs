@@ -16,6 +16,8 @@
         public ICoinPackageRepository CoinPackages { get; }
         public IPaymentOrderRepository PaymentOrders { get; }
         public IGameTipRepository GameTips { get; }
+        public IGiftCodeRepository GiftCodes { get; }
+        public IUserGiftCodeRedemptionRepository UserGiftCodeRedemptions { get; }
         Task BeginTransactionAsync();
         Task RollbackAsync();
         Task<int> CommitAsync();

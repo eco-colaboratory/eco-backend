@@ -41,7 +41,9 @@ namespace Application.Tests.TestSupport
                 new RewardTierConfigRepository(Context),
                 new CoinPackageRepository(Context),
                 new PaymentOrderRepository(Context),
-                new GameTipRepository(Context));
+                new GameTipRepository(Context),
+                new GiftCodeRepository(Context),
+                new UserGiftCodeRedemptionRepository(Context));
         }
 
         public void Dispose()

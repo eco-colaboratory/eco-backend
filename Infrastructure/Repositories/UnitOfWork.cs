@@ -24,6 +24,8 @@ namespace Infrastructure.Repositories
         public ICoinPackageRepository CoinPackages { get; }
         public IPaymentOrderRepository PaymentOrders { get; }
         public IGameTipRepository GameTips { get; }
+        public IGiftCodeRepository GiftCodes { get; }
+        public IUserGiftCodeRedemptionRepository UserGiftCodeRedemptions { get; }
 
         public UnitOfWork(
             AppDbContext context,
@@ -40,7 +42,9 @@ namespace Infrastructure.Repositories
             IRewardTierConfigRepository rewardTierConfigs,
             ICoinPackageRepository coinPackages,
             IPaymentOrderRepository paymentOrders,
-            IGameTipRepository gameTips)
+            IGameTipRepository gameTips,
+            IGiftCodeRepository giftCodes,
+            IUserGiftCodeRedemptionRepository userGiftCodeRedemptions)
         {
             _context = context;
             Users = users;
@@ -57,6 +61,8 @@ namespace Infrastructure.Repositories
             CoinPackages = coinPackages;
             PaymentOrders = paymentOrders;
             GameTips = gameTips;
+            GiftCodes = giftCodes;
+            UserGiftCodeRedemptions = userGiftCodeRedemptions;
         }
 
         public async Task BeginTransactionAsync()

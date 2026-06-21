@@ -191,6 +191,8 @@ builder.Services.AddScoped<IRewardTierConfigRepository, RewardTierConfigReposito
 builder.Services.AddScoped<ICoinPackageRepository, CoinPackageRepository>();
 builder.Services.AddScoped<IPaymentOrderRepository, PaymentOrderRepository>();
 builder.Services.AddScoped<IGameTipRepository, GameTipRepository>();
+builder.Services.AddScoped<IGiftCodeRepository, GiftCodeRepository>();
+builder.Services.AddScoped<IUserGiftCodeRedemptionRepository, UserGiftCodeRedemptionRepository>();
 builder.Services.AddTransient<IValidator<PlaceDecoRequest>, PlaceDecoRequestValidator>();
 builder.Services.AddTransient<IValidator<BatchMoveDecoRequest>, BatchMoveDecoRequestValidator>();
 builder.Services.AddScoped<IUserService, UserService>();
@@ -211,6 +213,7 @@ builder.Services.AddScoped<IRewardTierConfigService, RewardTierConfigService>();
 builder.Services.AddScoped<IGameTipService, GameTipService>();
 builder.Services.AddScoped<IDailyTaskRepository, DailyTaskRepository>();
 builder.Services.AddScoped<IDailyTaskService, DailyTaskService>();
+builder.Services.AddScoped<IGiftCodeService, GiftCodeService>();
 builder.Services.AddHostedService<DailyTaskResetJob>();
 builder.Services.AddScoped<IPayOsGateway, PayOsGateway>();
 builder.Services.AddScoped<IPaymentService, PaymentService>();

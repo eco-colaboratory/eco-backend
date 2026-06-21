@@ -107,6 +107,10 @@
             public const string CoinPackagesRetrieved = "Lấy danh sách gói nạp coin thành công.";
             public const string PaymentOrderCreated = "Tạo đơn nạp coin thành công.";
             public const string PaymentStatusRetrieved = "Lấy trạng thái đơn nạp coin thành công.";
+            public const string GiftCodeRedeemed = "Đổi quà thành công.";
+            public const string GiftCodeCreated = "Tạo gift code thành công.";
+            public const string GiftCodeDeleted = "Xóa gift code thành công.";
+            public const string GiftCodeToggled = "Cập nhật trạng thái gift code thành công.";
         }
 
         public static class Error
@@ -208,6 +212,15 @@
             public const string FailedToCreatePaymentOrder = "Tạo đơn nạp coin thất bại. Vui lòng thử lại.";
             public const string PayOsNotConfigured = "Dịch vụ thanh toán chưa được cấu hình.";
             public const string InvalidWebhookSignature = "Chữ ký webhook không hợp lệ.";
+            public const string GiftCodeNotFound = "Không tìm thấy gift code.";
+            public const string GiftCodeExpired = "Gift code đã hết hạn.";
+            public const string GiftCodeInactive = "Gift code không còn hoạt động.";
+            public const string GiftCodeAlreadyRedeemed = "Bạn đã đổi gift code này rồi.";
+            public const string GiftCodeQuotaExceeded = "Gift code đã hết lượt sử dụng.";
+            public const string GiftCodeAlreadyExists = "Mã gift code đã tồn tại.";
+            public const string GiftCodeRewardsRequired = "Gift code phải có ít nhất một phần thưởng.";
+            public const string GiftCodeRewardRefIdInvalid = "RefId của phần thưởng không hợp lệ.";
+            public const string GiftCodeRedeemConflict = "Xảy ra xung đột khi đổi gift code. Vui lòng thử lại.";
         }
 
         public static class Roles
