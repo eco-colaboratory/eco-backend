@@ -105,6 +105,62 @@ namespace Application.Tests
             Assert.Null(result);
         }
 
+        [Fact]
+        public async Task GiftCodeRepository_GetAllPagedAsync_ReturnsPageAndTotalCount()
+        {
+            // Arrange
+            var activeCodeId = Guid.NewGuid();
+            var giftCodes = new[]
+            {
+                new GiftCode
+                {
+                    Id = activeCodeId,
+                    Code = "ACTIVE2026",
+                    ExpiryDate = DateTime.UtcNow.AddDays(10),
+                    IsActive = true,
+                    Rewards = new List<GiftCodeReward>
+                    {
+                        new GiftCodeReward
+                        {
+                            Id = Guid.NewGuid(),
+                            GiftCodeId = activeCodeId,
+                            RewardType = RewardType.Currency,
+                            Quantity = 100
+                        }
+                    }
+                },
+                new GiftCode
+                {
+                    Id = Guid.NewGuid(),
+                    Code = "INACTIVE_SOON",
+                    ExpiryDate = DateTime.UtcNow.AddDays(1),
+                    IsActive = false
+                },
+                new GiftCode
+                {
+                    Id = Guid.NewGuid(),
+                    Code = "INACTIVE_LATER",
+                    ExpiryDate = DateTime.UtcNow.AddDays(20),
+                    IsActive = false
+                }
+            };
+
+            _db.Context.GiftCodes.AddRange(giftCodes);
+            await _db.Context.SaveChangesAsync();
+            _db.Context.ChangeTracker.Clear();
+
+            // Act
+            var (items, totalCount) = await _db.UnitOfWork.GiftCodes.GetAllPagedAsync(1, 2);
+            var page = items.ToList();
+
+            // Assert
+            Assert.Equal(3, totalCount);
+            Assert.Equal(2, page.Count);
+            Assert.Equal("ACTIVE2026", page[0].Code);
+            Assert.Single(page[0].Rewards);
+            Assert.Equal("INACTIVE_SOON", page[1].Code);
+        }
+
         /// <summary>
         /// Test that IUserGiftCodeRedemptionRepository.ExistsAsync returns true for existing redemption.
         /// </summary>
