@@ -1,5 +1,7 @@
 # Admin API — Game Tips (Mẹo Chơi)
 
+> **Tài liệu đầy đủ cho frontend:** xem [`docs/api-game-tips.md`](../api-game-tips.md) — mô tả chi tiết từng endpoint, model, validation và gợi ý thiết kế UI admin.
+
 Quản lý nội dung **Mẹo Chơi** qua Swagger (v1 — không có web dashboard).
 
 ## Đăng nhập

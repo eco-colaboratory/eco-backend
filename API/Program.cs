@@ -145,19 +145,19 @@ var connectionString = Environment.GetEnvironmentVariable("DB_CONNECTION_STRING"
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(connectionString));
 
-//rate limitng 
-builder.Services.AddRateLimiter(RateLimiterOptions =>
-{
-    RateLimiterOptions.AddSlidingWindowLimiter("sliding", o =>
-    {
-        o.PermitLimit = 60;
-        o.Window = TimeSpan.FromSeconds(10);
-        o.SegmentsPerWindow = 6;
-        o.QueueLimit = 2;
-        o.QueueProcessingOrder = QueueProcessingOrder.OldestFirst;
-    });
-    RateLimiterOptions.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-});
+////rate limitng 
+//builder.Services.AddRateLimiter(RateLimiterOptions =>
+//{
+//    RateLimiterOptions.AddSlidingWindowLimiter("sliding", o =>
+//    {
+//        o.PermitLimit = 60;
+//        o.Window = TimeSpan.FromSeconds(10);
+//        o.SegmentsPerWindow = 6;
+//        o.QueueLimit = 2;
+//        o.QueueProcessingOrder = QueueProcessingOrder.OldestFirst;
+//    });
+//    RateLimiterOptions.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+//});
 
 //cloudinary
 //var cloudName = Environment.GetEnvironmentVariable("CLOUDINARY_CLOUD_NAME");
@@ -317,8 +317,9 @@ app.UseHttpsRedirection();
 app.UseCors("AllowFrontend");
 app.UseAuthentication();
 app.UseAuthorization();
-app.UseRateLimiter();
-app.MapControllers().RequireRateLimiting("sliding");
+//app.UseRateLimiter();
+//app.MapControllers().RequireRateLimiting("sliding");
+app.MapControllers();
 
 app.Run();
 
