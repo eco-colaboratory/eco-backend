@@ -35,5 +35,15 @@ namespace Application.Interfaces
         /// Admin: toggle IsActive flag only (does not change ExpiryDate/UsageLimit/TimesUsed).
         /// </summary>
         Task<(ApiResponse<ToggleGiftCodeActiveResponse>? Success, ApiError? Error)> ToggleGiftCodeActiveAsync(Guid id, bool isActive);
+
+        /// <summary>
+        /// Admin: paginated list of all gift codes including rewards.
+        /// </summary>
+        Task<(ApiResponse<GiftCodeListResponse>? Success, ApiError? Error)> GetAllAsync(int page, int pageSize);
+
+        /// <summary>
+        /// Admin: get a single gift code with rewards by id. Returns null if not found.
+        /// </summary>
+        Task<(ApiResponse<GiftCodeDto>? Success, ApiError? Error)> GetByIdAsync(Guid id);
     }
 }

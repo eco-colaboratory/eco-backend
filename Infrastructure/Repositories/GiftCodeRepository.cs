@@ -24,5 +24,19 @@ namespace Infrastructure.Repositories
         {
             return await _dbSet.Include(g => g.Rewards).FirstOrDefaultAsync(g => g.Id == id);
         }
+
+        public async Task<(IEnumerable<GiftCode> Items, int TotalCount)> GetAllPagedAsync(int page, int pageSize)
+        {
+            var countTask = _dbSet.CountAsync();
+            var itemsTask = _dbSet.Include(g => g.Rewards)
+                .OrderByDescending(g => g.IsActive)
+                .ThenBy(g => g.ExpiryDate)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync();
+
+            await Task.WhenAll(countTask, itemsTask);
+            return (itemsTask.Result, countTask.Result);
+        }
     }
 }
