@@ -1,12 +1,12 @@
 # Admin API — Gift Code (FE Web Admin Integration Guide)
 
-Cho phép team FE web admin tạo, xoá, và bật/tắt gift code khuyến mãi mà người chơi nhập trong app Godot để nhận thưởng (currency, item, flower seed, decor).
+Cho phép team FE web admin tạo, sửa, xoá, và bật/tắt gift code khuyến mãi mà người chơi nhập trong app Godot để nhận thưởng (currency, item, flower seed, decor).
 
 ---
 
 ## Authentication
 
-Cả 3 endpoint yêu cầu JWT Bearer token role `Admin` hoặc `SuperAdmin`:
+Cả 4 endpoint yêu cầu JWT Bearer token role `Admin` hoặc `SuperAdmin`:
 
 ```
 Authorization: Bearer <accessToken>
@@ -21,6 +21,7 @@ Lấy token qua `POST /api/auth/login`. Thiếu token hoặc sai role → `401 U
 | Method | Route | Mô tả |
 |--------|-------|-------|
 | POST | `/api/admin/gift-codes` | Tạo gift code mới |
+| PUT | `/api/admin/gift-codes/{id}` | Sửa `code`/`expiryDate`/`usageLimit`/`rewards` (full replace) — dùng khi tạo nhầm |
 | DELETE | `/api/admin/gift-codes/{id}` | Xoá vĩnh viễn gift code |
 | PATCH | `/api/admin/gift-codes/{id}` | Bật/tắt `isActive` (tạm ngưng, không xoá) |
 
@@ -135,7 +136,70 @@ POST /api/admin/gift-codes
 
 ---
 
-## 2. DELETE /api/admin/gift-codes/{id} — Xoá gift code
+## 2. PUT /api/admin/gift-codes/{id} — Sửa gift code
+
+Full replace `code`/`expiryDate`/`usageLimit`/`rewards` — dùng khi tạo nhầm (sai code, sai phần thưởng...). **Không** đổi `isActive` hoặc `timesUsed` (dùng PATCH cho `isActive`; `timesUsed` chỉ đổi qua redeem).
+
+> Sửa `rewards` của một code đã có người đổi (`timesUsed > 0`) **không** ảnh hưởng tới những lượt đã redeem trước đó — chỉ áp dụng cho các lượt redeem **sau** khi sửa.
+
+### Request
+
+```json
+PUT /api/admin/gift-codes/b0000000-0001-4001-8001-000000000099
+{
+  "code": "SUMMER2026FIX",
+  "expiryDate": "2026-12-31T00:00:00Z",
+  "usageLimit": 100,
+  "rewards": [
+    { "rewardType": 0, "quantity": 500 },
+    { "rewardType": 1, "refId": "11111111-1111-1111-1111-111111111111", "quantity": 2 }
+  ]
+}
+```
+
+Body giống hệt request của POST (xem bảng field ở mục 1) — phải gửi **toàn bộ** `rewards` mong muốn sau khi sửa, không phải chỉ phần thay đổi (full replace, không phải patch từng phần tử).
+
+### Response — 200 OK
+
+```json
+{
+  "isSuccess": true,
+  "message": "Cập nhật gift code thành công.",
+  "data": {
+    "id": "b0000000-0001-4001-8001-000000000099",
+    "code": "SUMMER2026FIX",
+    "expiryDate": "2026-12-31T00:00:00Z",
+    "usageLimit": 100,
+    "timesUsed": 0,
+    "isActive": true,
+    "rewards": [
+      { "rewardType": 0, "refId": null, "quantity": 500 },
+      { "rewardType": 1, "refId": "11111111-1111-1111-1111-111111111111", "quantity": 2 }
+    ]
+  },
+  "metaData": null
+}
+```
+
+### Lỗi có thể gặp
+
+| HTTP | Message | Khi nào |
+|------|---------|---------|
+| 400 | `Gift code phải có ít nhất một phần thưởng.` | `rewards` rỗng |
+| 400 | `RefId của phần thưởng không hợp lệ.` | `refId` thiếu hoặc không tồn tại trong bảng tương ứng |
+| 404 | `Không tìm thấy gift code.` | `id` không tồn tại |
+| 409 | `Mã gift code đã tồn tại.` | `code` (đã chuẩn hoá) trùng với một gift code **khác** — đổi `code` về chính giá trị hiện tại của nó thì không bị tính là trùng |
+
+```json
+{ "status": false, "code": 404, "message": "Không tìm thấy gift code.", "data": null }
+```
+```json
+{ "status": false, "code": 409, "message": "Mã gift code đã tồn tại.", "data": null }
+```
+
+---
+
+## 3. DELETE /api/admin/gift-codes/{id} — Xoá gift code
 
 Xoá vĩnh viễn khỏi DB. Không thể hoàn tác — dùng PATCH nếu chỉ muốn tạm ngưng.
 
@@ -160,7 +224,7 @@ Xoá vĩnh viễn khỏi DB. Không thể hoàn tác — dùng PATCH nếu chỉ
 
 ---
 
-## 3. PATCH /api/admin/gift-codes/{id} — Bật/tắt active
+## 4. PATCH /api/admin/gift-codes/{id} — Bật/tắt active
 
 Dùng để tạm ngưng một code mà không xoá lịch sử/cấu hình — không đổi `expiryDate`, `usageLimit`, hoặc `timesUsed`.
 
@@ -192,17 +256,17 @@ PATCH /api/admin/gift-codes/b0000000-0001-4001-8001-000000000099
 
 ---
 
-## Tổng hợp toàn bộ lỗi (3 endpoint)
+## Tổng hợp toàn bộ lỗi (4 endpoint)
 
 | HTTP | Message | Endpoint |
 |------|---------|----------|
-| 400 | `Gift code phải có ít nhất một phần thưởng.` | POST |
-| 400 | `RefId của phần thưởng không hợp lệ.` | POST |
-| 401 | `Truy cập bị từ chối.` | POST / DELETE / PATCH |
-| 404 | `Không tìm thấy gift code.` | DELETE / PATCH |
-| 409 | `Mã gift code đã tồn tại.` | POST |
+| 400 | `Gift code phải có ít nhất một phần thưởng.` | POST / PUT |
+| 400 | `RefId của phần thưởng không hợp lệ.` | POST / PUT |
+| 401 | `Truy cập bị từ chối.` | POST / PUT / DELETE / PATCH |
+| 404 | `Không tìm thấy gift code.` | PUT / DELETE / PATCH |
+| 409 | `Mã gift code đã tồn tại.` | POST / PUT |
 
-> Các mã lỗi phía người chơi khi redeem (`GiftCodeExpired`, `GiftCodeAlreadyRedeemed`, `GiftCodeQuotaExceeded`, `GiftCodeRedeemConflict`...) **không áp dụng** cho 3 endpoint admin này — chỉ liệt kê ở đây để tránh nhầm lẫn khi đọc code BE.
+> Các mã lỗi phía người chơi khi redeem (`GiftCodeExpired`, `GiftCodeAlreadyRedeemed`, `GiftCodeQuotaExceeded`, `GiftCodeRedeemConflict`...) **không áp dụng** cho 4 endpoint admin này — chỉ liệt kê ở đây để tránh nhầm lẫn khi đọc code BE.
 
 ---
 
@@ -246,6 +310,20 @@ curl -X POST http://localhost:5000/api/admin/gift-codes \
   -H "Content-Type: application/json" \
   -d '{"code":"SUMMER2026","expiryDate":"2026-12-31T00:00:00Z","rewards":[{"rewardType":0,"quantity":500}]}'
 
+# Sửa gift code (PUT, full replace)
+curl -X PUT http://localhost:5000/api/admin/gift-codes/{id} \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "code": "SUMMER2026FIX",
+    "expiryDate": "2026-12-31T00:00:00Z",
+    "usageLimit": 100,
+    "rewards": [
+      { "rewardType": 0, "quantity": 500 },
+      { "rewardType": 1, "refId": "11111111-1111-1111-1111-111111111111", "quantity": 2 }
+    ]
+  }'
+
 # Tắt active (PATCH)
 curl -X PATCH http://localhost:5000/api/admin/gift-codes/{id} \
   -H "Authorization: Bearer $TOKEN" \
@@ -265,12 +343,18 @@ curl -X DELETE http://localhost:5000/api/admin/gift-codes/{id} \
 
 ## Testing checklist
 
-- [ ] Gọi cả 3 endpoint không có token → 401
-- [ ] Gọi cả 3 endpoint với token role `Player` (không phải Admin) → 401
+- [ ] Gọi cả 4 endpoint không có token → 401
+- [ ] Gọi cả 4 endpoint với token role `Player` (không phải Admin) → 401
 - [ ] POST với `rewards: []` → 400 `GiftCodeRewardsRequired`
 - [ ] POST với `rewardType: 1` (Item) và `refId` không tồn tại → 400 `GiftCodeRewardRefIdInvalid`
 - [ ] POST với `code` đã tồn tại (khác hoa/thường, ví dụ `"summer2026"` khi `"SUMMER2026"` đã có) → 409 `GiftCodeAlreadyExists`
 - [ ] POST với `usageLimit: null` → tạo thành công, `usageLimit` trả về `null` (không giới hạn)
+- [ ] PUT với `id` không tồn tại → 404 `GiftCodeNotFound`
+- [ ] PUT đổi `code` thành code của một gift code **khác** đã tồn tại → 409 `GiftCodeAlreadyExists`
+- [ ] PUT đổi `code` về **chính** giá trị hiện tại (không đổi) → 200 thành công, không bị tính là trùng
+- [ ] PUT với `rewards: []` → 400 `GiftCodeRewardsRequired`
+- [ ] PUT đổi `rewards` thành danh sách khác → GET lại thấy `rewards` mới hoàn toàn (rewards cũ không còn trong DB)
+- [ ] PUT trên code đã có `timesUsed > 0` → vẫn sửa thành công, không đổi `timesUsed`
 - [ ] PATCH `isActive: false` rồi thử redeem code đó ở app player → nhận lỗi `Gift code không còn hoạt động.` (không phải `NotFound`)
 - [ ] PATCH `isActive: true` lại → redeem hoạt động bình thường trở lại
 - [ ] DELETE với `id` không tồn tại → 404 `GiftCodeNotFound`

@@ -13,5 +13,11 @@ namespace Domain.Repositories
         /// Returns null if not found.
         /// </summary>
         Task<GiftCode?> GetByCodeAsync(string code);
+
+        /// <summary>
+        /// Get a gift code by id, including all Rewards. Used for admin edit (Rewards replace).
+        /// Returns null if not found.
+        /// </summary>
+        Task<GiftCode?> GetByIdWithRewardsAsync(Guid id);
     }
 }

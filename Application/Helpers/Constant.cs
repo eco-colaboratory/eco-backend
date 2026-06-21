@@ -111,6 +111,7 @@
             public const string GiftCodeCreated = "Tạo gift code thành công.";
             public const string GiftCodeDeleted = "Xóa gift code thành công.";
             public const string GiftCodeToggled = "Cập nhật trạng thái gift code thành công.";
+            public const string GiftCodeUpdated = "Cập nhật gift code thành công.";
         }
 
         public static class Error
