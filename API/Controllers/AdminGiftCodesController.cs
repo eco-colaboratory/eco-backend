@@ -21,6 +21,29 @@ namespace API.Controllers
             _service = service;
         }
 
+        [HttpGet]
+        [ProducesResponseType(typeof(ApiResponse<GiftCodeListResponse>), 200)]
+        public async Task<IActionResult> GetAll([FromQuery] int page = 1, [FromQuery] int pageSize = 20)
+        {
+            var (success, error) = await _service.GetAllAsync(page, pageSize);
+            if (error != null)
+                return StatusCode(error.Code ?? 400, error);
+
+            return Ok(success);
+        }
+
+        [HttpGet("{id}")]
+        [ProducesResponseType(typeof(ApiResponse<GiftCodeDto>), 200)]
+        [ProducesResponseType(typeof(ApiError), 404)]
+        public async Task<IActionResult> GetById(Guid id)
+        {
+            var (success, error) = await _service.GetByIdAsync(id);
+            if (error != null)
+                return StatusCode(error.Code ?? 404, error);
+
+            return Ok(success);
+        }
+
         [HttpPost]
         [ProducesResponseType(typeof(ApiResponse<GiftCodeDto>), 201)]
         [ProducesResponseType(typeof(ApiError), 400)]

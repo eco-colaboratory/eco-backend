@@ -2,6 +2,11 @@
 {
     public static class Constant
     {
+        public static class Pagination
+        {
+            public const int MaxPageSize = 100;
+        }
+
         public static class Validation
         {
             public const string NameRequired = "Tên là bắt buộc.";
@@ -112,6 +117,7 @@
             public const string GiftCodeDeleted = "Xóa gift code thành công.";
             public const string GiftCodeToggled = "Cập nhật trạng thái gift code thành công.";
             public const string GiftCodeUpdated = "Cập nhật gift code thành công.";
+            public const string GiftCodeFetched = "Lấy thông tin gift code thành công.";
         }
 
         public static class Error

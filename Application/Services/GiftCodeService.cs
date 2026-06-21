@@ -233,6 +233,26 @@ namespace Application.Services
             }, Constant.Success.GiftCodeToggled), null);
         }
 
+        public async Task<(ApiResponse<GiftCodeListResponse>? Success, ApiError? Error)> GetAllAsync(int page, int pageSize)
+        {
+            pageSize = Math.Min(pageSize, Constant.Pagination.MaxPageSize);
+            var (items, totalCount) = await _unitOfWork.GiftCodes.GetAllPagedAsync(page, pageSize);
+            return (ApiResponse<GiftCodeListResponse>.Create(new GiftCodeListResponse
+            {
+                Items = _mapper.Map<List<GiftCodeDto>>(items),
+                Pagination = new PaginationMeta(totalCount, pageSize, page),
+            }, Constant.Success.GiftCodeFetched), null);
+        }
+
+        public async Task<(ApiResponse<GiftCodeDto>? Success, ApiError? Error)> GetByIdAsync(Guid id)
+        {
+            var giftCode = await _unitOfWork.GiftCodes.GetByIdWithRewardsAsync(id);
+            if (giftCode == null)
+                return (null, ApiError.Create(404, Constant.Error.GiftCodeNotFound));
+
+            return (ApiResponse<GiftCodeDto>.Create(_mapper.Map<GiftCodeDto>(giftCode), Constant.Success.GiftCodeFetched), null);
+        }
+
         private async Task ApplyInventoryRewardAsync(Guid userId, GiftCodeReward reward)
         {
             var inventory = await _unitOfWork.Inventories.GetByUserIdTrackedAsync(userId);

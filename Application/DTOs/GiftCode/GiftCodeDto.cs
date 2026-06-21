@@ -1,3 +1,4 @@
+using Application.Helpers;
 using Domain.Enums;
 
 namespace Application.DTOs.GiftCode
@@ -37,5 +38,11 @@ namespace Application.DTOs.GiftCode
     {
         public Guid Id { get; set; }
         public bool IsActive { get; set; }
+    }
+
+    public class GiftCodeListResponse
+    {
+        public List<GiftCodeDto> Items { get; set; } = new();
+        public PaginationMeta Pagination { get; set; } = null!;
     }
 }

@@ -19,5 +19,11 @@ namespace Domain.Repositories
         /// Returns null if not found.
         /// </summary>
         Task<GiftCode?> GetByIdWithRewardsAsync(Guid id);
+
+        /// <summary>
+        /// Get paginated list of all gift codes including Rewards.
+        /// Returns (items, totalCount) following the codebase pagination pattern.
+        /// </summary>
+        Task<(IEnumerable<GiftCode> Items, int TotalCount)> GetAllPagedAsync(int page, int pageSize);
     }
 }
