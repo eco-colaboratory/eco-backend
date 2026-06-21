@@ -89,5 +89,23 @@ namespace API.Controllers
 
             return Ok(successResponse);
         }
+
+        [HttpPost("plots/{plotId}/dig-up")]
+        [ProducesResponseType(typeof(ApiResponse<DigUpRewardDto>), 200)]
+        [ProducesResponseType(typeof(ApiError), 400)]
+        [ProducesResponseType(typeof(ApiError), 403)]
+        [ProducesResponseType(typeof(ApiError), 404)]
+        public async Task<IActionResult> DigUpFlower(string plotId)
+        {
+            var userId = User.FindFirst("id")?.Value;
+            if (string.IsNullOrWhiteSpace(userId))
+                return Unauthorized(ApiError.Create(401, Constant.Error.InvalidUserId));
+
+            var (successResponse, errorResponse) = await _gardenService.DigUpFlowerAsync(userId, plotId);
+            if (errorResponse != null)
+                return StatusCode(errorResponse.Code ?? 400, errorResponse);
+
+            return Ok(successResponse);
+        }
     }
 }
