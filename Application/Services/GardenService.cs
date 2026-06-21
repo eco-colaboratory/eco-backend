@@ -278,6 +278,69 @@ namespace Application.Services
 
             return (ApiResponse<HarvestRewardDto>.Create(reward, Constant.Success.FlowerHarvested), null);
         }
+
+        public async Task<(ApiResponse<DigUpRewardDto>? Success, ApiError? Error)> DigUpFlowerAsync(string userId, string plotId)
+        {
+            if (!Guid.TryParse(userId, out var userGuid))
+                return (null, ApiError.Create(400, Constant.Error.InvalidUserId));
+            if (!Guid.TryParse(plotId, out var plotGuid))
+                return (null, ApiError.Create(400, Constant.Error.InvalidPlotId));
+
+            var plot = await _unitOfWork.UserGardens.GetPlotByIdWithFlowerAsync(plotGuid);
+            if (plot?.Garden == null)
+                return (null, ApiError.Create(404, Constant.Error.PlotNotFound));
+            if (plot.Garden.UserId != userGuid)
+                return (null, ApiError.Create(403, Constant.Exception.Unauthorized));
+            if (plot.PlantedFlower == null)
+                return (null, ApiError.Create(400, Constant.Error.PlotEmpty));
+
+            var flower = plot.PlantedFlower;
+            var flowerTemplateId = flower.FlowerTemplateId;
+
+            var inventory = await _unitOfWork.Inventories.GetByUserIdTrackedAsync(userGuid);
+            if (inventory == null)
+                return (null, ApiError.Create(404, Constant.Error.InventoryNotFound));
+
+            await _unitOfWork.BeginTransactionAsync();
+
+            flower.IsDeleted = true;
+            flower.DeletedAt = DateTime.UtcNow;
+            _unitOfWork.UserGardens.UpdatePlantedFlower(flower);
+
+            plot.PlantedFlowerId = null;
+            _unitOfWork.UserGardens.UpdatePlot(plot);
+
+            var seedItem = await _unitOfWork.Inventories.GetInventoryItemByFlowerTemplateIdAsync(inventory.Id, flowerTemplateId);
+            int newSeedQuantity;
+            if (seedItem != null)
+            {
+                seedItem.Quantity += 1;
+                _unitOfWork.Inventories.UpdateInventoryItem(seedItem);
+                newSeedQuantity = seedItem.Quantity;
+            }
+            else
+            {
+                var newSeedItem = new InventoryItem
+                {
+                    InventoryId = inventory.Id,
+                    FlowerTemplateId = flowerTemplateId,
+                    Quantity = 1
+                };
+                await _unitOfWork.Inventories.AddInventoryItemAsync(newSeedItem);
+                newSeedQuantity = 1;
+            }
+
+            await _unitOfWork.CommitAsync();
+
+            var reward = new DigUpRewardDto
+            {
+                PlotId = plotGuid,
+                ClearedFlowerTemplateId = flowerTemplateId,
+                NewSeedQuantity = newSeedQuantity
+            };
+
+            return (ApiResponse<DigUpRewardDto>.Create(reward, Constant.Success.FlowerDugUp), null);
+        }
     }
 }
 

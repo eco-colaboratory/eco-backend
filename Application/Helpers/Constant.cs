@@ -101,6 +101,7 @@
             public const string DecoRecalled = "Thu hồi trang trí thành công.";
             public const string DecoBatchMoved = "Cập nhật vị trí trang trí thành công.";
             public const string FlowerHarvested = "Thu hoạch hoa thành công.";
+            public const string FlowerDugUp = "Xúc cây thành công.";
             public const string InventoryRetrieved = "Lấy kho đồ thành công.";
             public const string ItemPurchased = "Mua vật phẩm thành công.";
             public const string ItemGranted = "Tặng vật phẩm thành công.";
