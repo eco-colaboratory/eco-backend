@@ -120,6 +120,8 @@
             public const string GiftCodeToggled = "Cập nhật trạng thái gift code thành công.";
             public const string GiftCodeUpdated = "Cập nhật gift code thành công.";
             public const string GiftCodeFetched = "Lấy thông tin gift code thành công.";
+            public const string AdminShopCatalogRetrieved = "Lấy danh sách cửa hàng (admin) thành công.";
+            public const string AdminShopPriceUpdated = "Cập nhật giá thành công.";
         }
 
         public static class Error
@@ -233,6 +235,10 @@
             public const string GiftCodeRewardsRequired = "Gift code phải có ít nhất một phần thưởng.";
             public const string GiftCodeRewardRefIdInvalid = "RefId của phần thưởng không hợp lệ.";
             public const string GiftCodeRedeemConflict = "Xảy ra xung đột khi đổi gift code. Vui lòng thử lại.";
+            public const string ShopItemPriceInvalid = "Giá phải lớn hơn hoặc bằng 0.";
+            public const string ShopItemPrefixInvalid = "Định dạng prefixedId không hợp lệ.";
+            public const string ShopItemPriceConflict = "Giá vừa được cập nhật bởi người khác. Vui lòng thử lại.";
+            public const string CharacterConfigNotFound = "Không tìm thấy cấu hình nhân vật.";
         }
 
         public static class Roles

@@ -7,17 +7,6 @@ namespace Application.Services
 {
     public class ShopService : IShopService
     {
-        private const string ItemPrefix = "item:";
-        private const string SeedPrefix = "seed:";
-        private const string DecoPrefix = "deco:";
-        private const string CharacterPrefix = "character:";
-
-        private static readonly Dictionary<int, int> CharacterPrices = new()
-        {
-            { 0, 0 },
-            { 1, 10000 },
-        };
-
         private readonly IUnitOfWork _unitOfWork;
         private readonly IInventoryService _inventoryService;
 
@@ -38,7 +27,7 @@ namespace Application.Services
             {
                 catalog.Add(new ShopCatalogItemDto
                 {
-                    Id = $"{ItemPrefix}{item.Id}",
+                    Id = $"{ShopPrefixes.Item}{item.Id}",
                     Name = item.Name,
                     Description = string.Empty,
                     Price = item.Price,
@@ -52,7 +41,7 @@ namespace Application.Services
             {
                 catalog.Add(new ShopCatalogItemDto
                 {
-                    Id = $"{SeedPrefix}{template.Id}",
+                    Id = $"{ShopPrefixes.Seed}{template.Id}",
                     Name = template.Name,
                     Description = string.Empty,
                     Price = template.BasePrice,
@@ -67,7 +56,7 @@ namespace Application.Services
             {
                 catalog.Add(new ShopCatalogItemDto
                 {
-                    Id = $"{DecoPrefix}{decor.Id}",
+                    Id = $"{ShopPrefixes.Deco}{decor.Id}",
                     Name = decor.Name,
                     Description = string.Empty,
                     Price = decor.Price,
@@ -91,27 +80,27 @@ namespace Application.Services
                 return (null, ApiError.Create(400, Constant.Validation.QuantityMustBeAtLeastOne));
 
             BuyItemRequest request;
-            if (prefixedId.StartsWith(ItemPrefix, StringComparison.OrdinalIgnoreCase))
+            if (prefixedId.StartsWith(ShopPrefixes.Item, StringComparison.OrdinalIgnoreCase))
             {
-                if (!Guid.TryParse(prefixedId[ItemPrefix.Length..], out var itemGuid))
+                if (!Guid.TryParse(prefixedId[ShopPrefixes.Item.Length..], out var itemGuid))
                     return (null, ApiError.Create(400, Constant.Error.InvalidItemId));
                 request = new BuyItemRequest { ItemId = itemGuid, Quantity = quantity };
             }
-            else if (prefixedId.StartsWith(SeedPrefix, StringComparison.OrdinalIgnoreCase))
+            else if (prefixedId.StartsWith(ShopPrefixes.Seed, StringComparison.OrdinalIgnoreCase))
             {
-                if (!Guid.TryParse(prefixedId[SeedPrefix.Length..], out var templateGuid))
+                if (!Guid.TryParse(prefixedId[ShopPrefixes.Seed.Length..], out var templateGuid))
                     return (null, ApiError.Create(400, Constant.Error.InvalidFlowerTemplateId));
                 request = new BuyItemRequest { FlowerTemplateId = templateGuid, Quantity = quantity };
             }
-            else if (prefixedId.StartsWith(DecoPrefix, StringComparison.OrdinalIgnoreCase))
+            else if (prefixedId.StartsWith(ShopPrefixes.Deco, StringComparison.OrdinalIgnoreCase))
             {
-                if (!Guid.TryParse(prefixedId[DecoPrefix.Length..], out var decorGuid))
+                if (!Guid.TryParse(prefixedId[ShopPrefixes.Deco.Length..], out var decorGuid))
                     return (null, ApiError.Create(400, Constant.Error.InvalidItemId));
                 request = new BuyItemRequest { DecorId = decorGuid, Quantity = quantity };
             }
-            else if (prefixedId.StartsWith(CharacterPrefix, StringComparison.OrdinalIgnoreCase))
+            else if (prefixedId.StartsWith(ShopPrefixes.Character, StringComparison.OrdinalIgnoreCase))
             {
-                if (!int.TryParse(prefixedId[CharacterPrefix.Length..], out var charIdx) || !CharacterPrices.ContainsKey(charIdx))
+                if (!int.TryParse(prefixedId[ShopPrefixes.Character.Length..], out var charIdx) || charIdx < 0)
                     return (null, ApiError.Create(400, Constant.Error.ShopItemNotFound));
                 return await PurchaseCharacterAsync(userId, charIdx);
             }
@@ -139,7 +128,11 @@ namespace Application.Services
             if (owned.Contains(charIdx))
                 return (null, ApiError.Create(400, Constant.Error.CharacterAlreadyOwned));
 
-            var price = CharacterPrices[charIdx];
+            var config = await _unitOfWork.CharacterConfigs.GetByCharacterIndexAsync(charIdx);
+            if (config == null)
+                return (null, ApiError.Create(400, Constant.Error.ShopItemNotFound));
+
+            var price = config.Price;
             if (price > 0)
             {
                 if (user.Currency < price)

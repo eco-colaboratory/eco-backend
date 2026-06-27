@@ -34,6 +34,12 @@ namespace Infrastructure.Data
         };
 
         // Stable GUID — see docs/tips-from-db/seed-ids.md
+        private static readonly CharacterConfig[] _characterConfigs =
+        [
+            new() { Id = Guid.Parse("c0000000-0000-0001-0001-000000000000"), CharacterIndex = 0, Name = "ECO", Price = 0,     IsActive = true },
+            new() { Id = Guid.Parse("c0000000-0000-0001-0001-000000000001"), CharacterIndex = 1, Name = "CHAM",  Price = 10000, IsActive = true },
+        ];
+
         private static readonly Guid SynergyGameTipId = Guid.Parse("b0000000-0001-4001-8001-000000000001");
 
         private const string SynergyTipContent =
@@ -75,6 +81,14 @@ namespace Infrastructure.Data
                 await db.CoinPackages.AddRangeAsync(_coinPackages);
                 await db.SaveChangesAsync();
                 Console.WriteLine($"Coin packages seeded ({_coinPackages.Count} packages).");
+            }
+
+            var characterConfigsExist = await db.CharacterConfigs.IgnoreQueryFilters().AnyAsync();
+            if (!characterConfigsExist)
+            {
+                await db.CharacterConfigs.AddRangeAsync(_characterConfigs);
+                await db.SaveChangesAsync();
+                Console.WriteLine($"Character configs seeded ({_characterConfigs.Length} characters).");
             }
 
             var synergyTipExists = await db.GameTips.AnyAsync(t => t.Title == "Hệ Sinh Thái");
