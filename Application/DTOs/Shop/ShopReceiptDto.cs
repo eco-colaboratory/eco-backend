@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace Application.DTOs.Shop
 {
     public class ShopReceiptDto
@@ -6,5 +8,6 @@ namespace Application.DTOs.Shop
         public int QuantityAdded { get; set; }
         public int TotalQuantity { get; set; }
         public int RemainingCurrency { get; set; }
+        public List<int>? OwnedCharacters { get; set; }
     }
 }

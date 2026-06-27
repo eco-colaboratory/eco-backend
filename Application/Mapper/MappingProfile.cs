@@ -16,12 +16,21 @@ namespace Application.Mapper
 {
     public class MappingProfile : Profile
     {
+        private static List<int> ParseOwnedCharacters(string? json)
+        {
+            if (string.IsNullOrEmpty(json)) return new List<int> { 0 };
+            return System.Text.Json.JsonSerializer.Deserialize<List<int>>(json,
+                (System.Text.Json.JsonSerializerOptions?)null) ?? new List<int> { 0 };
+        }
+
         public MappingProfile()
         {
             CreateMap<User, UserDto>()
                 .ForMember(dest => dest.CurrentXp, opt => opt.MapFrom(src => src.CurrentXP))
                 .ForMember(dest => dest.VitalityReadyAt, opt => opt.MapFrom(src => src.VitalityReadyAt))
-                .ReverseMap();
+                .ForMember(dest => dest.OwnedCharacters, opt => opt.MapFrom(src => ParseOwnedCharacters(src.OwnedCharacterIndices)))
+                .ReverseMap()
+                .ForMember(dest => dest.OwnedCharacterIndices, opt => opt.Ignore());
             CreateMap<AdminCreateUserRequest, User>()
                 .ForMember(dest => dest.Username, opt => opt.MapFrom(src => src.UserName ?? string.Empty))
                 .ForMember(dest => dest.Email, opt => opt.MapFrom(src => src.Email ?? string.Empty))
