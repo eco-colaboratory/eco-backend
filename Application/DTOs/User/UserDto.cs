@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace Application.DTOs.User
 {
@@ -18,6 +19,8 @@ namespace Application.DTOs.User
         public int LoginStreak { get; set; }
         public DateTime? LastLoginDate { get; set; }
         public int AvatarIndex { get; set; }
+        public int CharacterIndex { get; set; }
+        public List<int> OwnedCharacters { get; set; } = new();
         public DateTime CreatedAt { get; set; }
     }
 }

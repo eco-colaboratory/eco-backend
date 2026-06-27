@@ -427,7 +427,6 @@ namespace Infrastructure.Migrations
             modelBuilder.Entity("Domain.Entities.GiftCodeReward", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("CreatedAt")
@@ -848,6 +847,9 @@ namespace Infrastructure.Migrations
                     b.Property<int>("AvatarIndex")
                         .HasColumnType("integer");
 
+                    b.Property<int>("CharacterIndex")
+                        .HasColumnType("integer");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -897,6 +899,10 @@ namespace Infrastructure.Migrations
 
                     b.Property<int>("LoginStreak")
                         .HasColumnType("integer");
+
+                    b.Property<string>("OwnedCharacterIndices")
+                        .IsRequired()
+                        .HasColumnType("text");
 
                     b.Property<string>("Role")
                         .IsRequired()

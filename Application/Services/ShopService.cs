@@ -10,6 +10,13 @@ namespace Application.Services
         private const string ItemPrefix = "item:";
         private const string SeedPrefix = "seed:";
         private const string DecoPrefix = "deco:";
+        private const string CharacterPrefix = "character:";
+
+        private static readonly Dictionary<int, int> CharacterPrices = new()
+        {
+            { 0, 0 },
+            { 1, 10000 },
+        };
 
         private readonly IUnitOfWork _unitOfWork;
         private readonly IInventoryService _inventoryService;
@@ -102,12 +109,62 @@ namespace Application.Services
                     return (null, ApiError.Create(400, Constant.Error.InvalidItemId));
                 request = new BuyItemRequest { DecorId = decorGuid, Quantity = quantity };
             }
+            else if (prefixedId.StartsWith(CharacterPrefix, StringComparison.OrdinalIgnoreCase))
+            {
+                if (!int.TryParse(prefixedId[CharacterPrefix.Length..], out var charIdx) || !CharacterPrices.ContainsKey(charIdx))
+                    return (null, ApiError.Create(400, Constant.Error.ShopItemNotFound));
+                return await PurchaseCharacterAsync(userId, charIdx);
+            }
             else
             {
                 return (null, ApiError.Create(400, Constant.Error.ShopItemNotFound));
             }
 
             return await _inventoryService.BuyItemAsync(userId, request);
+        }
+
+        private async Task<(ApiResponse<ShopReceiptDto>? Success, ApiError? Error)> PurchaseCharacterAsync(string userId, int charIdx)
+        {
+            if (!Guid.TryParse(userId, out var userGuid))
+                return (null, ApiError.Create(400, Constant.Error.InvalidUserId));
+
+            var user = await _unitOfWork.Users.GetByIdAsync(userGuid);
+            if (user == null)
+                return (null, ApiError.Create(404, Constant.Error.UserNotFound));
+
+            var owned = System.Text.Json.JsonSerializer.Deserialize<List<int>>(
+                string.IsNullOrEmpty(user.OwnedCharacterIndices) ? "[0]" : user.OwnedCharacterIndices)
+                ?? new List<int> { 0 };
+
+            if (owned.Contains(charIdx))
+                return (null, ApiError.Create(400, Constant.Error.CharacterAlreadyOwned));
+
+            var price = CharacterPrices[charIdx];
+            if (price > 0)
+            {
+                if (user.Currency < price)
+                    return (null, ApiError.Create(400, Constant.Error.InsufficientCurrency));
+                user.Currency -= price;
+            }
+
+            owned.Add(charIdx);
+            user.OwnedCharacterIndices = System.Text.Json.JsonSerializer.Serialize(owned);
+
+            await _unitOfWork.BeginTransactionAsync();
+            _unitOfWork.Users.Update(user);
+            var result = await _unitOfWork.CommitAsync();
+
+            if (result <= 0)
+                return (null, ApiError.Create(500, Constant.Error.FailedToUpdateUser));
+
+            return (ApiResponse<ShopReceiptDto>.Create(new ShopReceiptDto
+            {
+                ItemName = $"Nhân vật {charIdx}",
+                QuantityAdded = 1,
+                TotalQuantity = owned.Count,
+                RemainingCurrency = user.Currency,
+                OwnedCharacters = owned,
+            }, Constant.Success.ItemPurchased), null);
         }
     }
 }
