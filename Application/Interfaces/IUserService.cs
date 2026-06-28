@@ -22,5 +22,6 @@ namespace Application.Interfaces
         Task<(ApiResponse<UserDto>? Success, ApiError? Error)> AdminTopUpCoinAsync(AdminTopUpCoinRequest request);
         Task<(ApiResponse<UserDto>? Success, ApiError? Error)> UpdateAvatarIndexAsync(string userId, UpdateAvatarIndexRequest request);
         Task<(ApiResponse<UserDto>? Success, ApiError? Error)> UpdateCharacterIndexAsync(string userId, UpdateCharacterIndexRequest request);
+        Task<(ApiResponse<string>? Success, ApiError? Error)> DeleteUserPermanentlyAsync(string userId);
     }
 }
