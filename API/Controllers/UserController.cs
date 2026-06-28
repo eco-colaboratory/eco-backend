@@ -136,6 +136,19 @@ namespace API.Controllers
             return Ok(successResponse);
         }
 
+        [HttpDelete("{userId}")]
+        [Authorize(Roles = "SuperAdmin")]
+        [ProducesResponseType(typeof(ApiResponse<string>), 200)]
+        [ProducesResponseType(typeof(ApiError), 400)]
+        [ProducesResponseType(typeof(ApiError), 404)]
+        [ProducesResponseType(typeof(ApiError), 500)]
+        public async Task<IActionResult> DeleteUserPermanently(string userId)
+        {
+            var (success, error) = await _userService.DeleteUserPermanentlyAsync(userId);
+            if (error != null) return StatusCode(error.Code ?? 400, error);
+            return Ok(success);
+        }
+
         [HttpPut("{userId}")]
         [Authorize(Roles = "Admin,SuperAdmin")]
         [ProducesResponseType(typeof(ApiResponse<UserDto>), 200)]

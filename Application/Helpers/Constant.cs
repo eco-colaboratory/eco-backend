@@ -127,6 +127,7 @@
             public const string CoinPackageUpdated = "Cập nhật gói nạp coin thành công.";
             public const string CoinPackageStatusUpdated = "Cập nhật trạng thái gói nạp coin thành công.";
             public const string CoinPackageDeleted = "Xóa gói nạp coin thành công.";
+            public const string UserDeleted = "Xóa người dùng thành công.";
         }
 
         public static class Error
@@ -249,6 +250,8 @@
             public const string FailedToCreateCoinPackage = "Tạo gói nạp coin thất bại. Vui lòng thử lại.";
             public const string FailedToUpdateCoinPackage = "Cập nhật gói nạp coin thất bại. Vui lòng thử lại.";
             public const string FailedToDeleteCoinPackage = "Xóa gói nạp coin thất bại. Vui lòng thử lại.";
+            public const string FailedToDeleteUser = "Xóa người dùng thất bại. Vui lòng thử lại.";
+            public const string CannotDeleteUserWithRelatedData = "Không thể xóa người dùng vì còn dữ liệu liên quan (vườn, kho đồ...). Hãy xóa dữ liệu liên quan trước.";
         }
 
         public static class Roles

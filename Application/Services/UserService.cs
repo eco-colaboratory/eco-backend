@@ -256,6 +256,31 @@ namespace Application.Services
             return (null, ApiError.Create(500, Constant.Error.FailedToUnbanUser));
         }
 
+        public async Task<(ApiResponse<string>? Success, ApiError? Error)> DeleteUserPermanentlyAsync(string userId)
+        {
+            if (string.IsNullOrWhiteSpace(userId) || !Guid.TryParse(userId, out Guid userGuid))
+                return (null, ApiError.Create(400, Constant.Error.InvalidUserId));
+
+            var user = await _unitOfWork.Users.GetByIdAsync(userGuid);
+            if (user == null)
+                return (null, ApiError.Create(404, Constant.Error.UserNotFound));
+
+            try
+            {
+                await _unitOfWork.BeginTransactionAsync();
+                _unitOfWork.Users.Delete(user);
+                var rows = await _unitOfWork.CommitAsync();
+                if (rows <= 0)
+                    return (null, ApiError.Create(500, Constant.Error.FailedToDeleteUser));
+                return (ApiResponse<string>.Create(userId, Constant.Success.UserDeleted), null);
+            }
+            catch (Exception)
+            {
+                await _unitOfWork.RollbackAsync();
+                return (null, ApiError.Create(400, Constant.Error.CannotDeleteUserWithRelatedData));
+            }
+        }
+
         public async Task<(ApiResponse<IEnumerable<UserDto>>? Success, ApiError? Error)> GetAllPlayersAsync(UserQueryParameters queryParams)
         {
             var (users, totalCount) = await _unitOfWork.Users.GetPlayersAsync(
