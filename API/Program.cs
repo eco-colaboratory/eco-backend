@@ -210,6 +210,7 @@ builder.Services.AddScoped<IFocusSessionService, FocusSessionService>();
 builder.Services.AddScoped<IVitalityService, VitalityService>();
 builder.Services.AddScoped<IShopService, ShopService>();
 builder.Services.AddScoped<IAdminShopService, AdminShopService>();
+builder.Services.AddScoped<IAdminCoinPackageService, AdminCoinPackageService>();
 builder.Services.AddScoped<IRewardCalculationService, RewardCalculationService>();
 builder.Services.AddScoped<IRewardTierConfigService, RewardTierConfigService>();
 builder.Services.AddScoped<IGameTipService, GameTipService>();

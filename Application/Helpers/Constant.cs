@@ -122,6 +122,11 @@
             public const string GiftCodeFetched = "Lấy thông tin gift code thành công.";
             public const string AdminShopCatalogRetrieved = "Lấy danh sách cửa hàng (admin) thành công.";
             public const string AdminShopPriceUpdated = "Cập nhật giá thành công.";
+            public const string AdminCoinPackagesRetrieved = "Lấy danh sách gói nạp coin (admin) thành công.";
+            public const string CoinPackageCreated = "Tạo gói nạp coin thành công.";
+            public const string CoinPackageUpdated = "Cập nhật gói nạp coin thành công.";
+            public const string CoinPackageStatusUpdated = "Cập nhật trạng thái gói nạp coin thành công.";
+            public const string CoinPackageDeleted = "Xóa gói nạp coin thành công.";
         }
 
         public static class Error
@@ -239,6 +244,11 @@
             public const string ShopItemPrefixInvalid = "Định dạng prefixedId không hợp lệ.";
             public const string ShopItemPriceConflict = "Giá vừa được cập nhật bởi người khác. Vui lòng thử lại.";
             public const string CharacterConfigNotFound = "Không tìm thấy cấu hình nhân vật.";
+            public const string CoinPackagePriceInvalid = "Giá VND phải lớn hơn 0.";
+            public const string CoinPackageCoinAmountInvalid = "Số lượng coin phải lớn hơn 0.";
+            public const string FailedToCreateCoinPackage = "Tạo gói nạp coin thất bại. Vui lòng thử lại.";
+            public const string FailedToUpdateCoinPackage = "Cập nhật gói nạp coin thất bại. Vui lòng thử lại.";
+            public const string FailedToDeleteCoinPackage = "Xóa gói nạp coin thất bại. Vui lòng thử lại.";
         }
 
         public static class Roles
