@@ -66,6 +66,21 @@ namespace Application.Services
                 });
             }
 
+            var characters = await _unitOfWork.CharacterConfigs.GetAllAsync(false);
+            foreach (var character in characters.Where(c => !c.IsDeleted && c.IsActive).OrderBy(c => c.CharacterIndex))
+            {
+                catalog.Add(new ShopCatalogItemDto
+                {
+                    Id = $"{ShopPrefixes.Character}{character.CharacterIndex}",
+                    Name = character.Name,
+                    Description = string.Empty,
+                    Price = character.Price,
+                    Category = "Character",
+                    ImageUrl = string.Empty,
+                    IsActive = character.IsActive
+                });
+            }
+
             if (!string.IsNullOrWhiteSpace(category))
                 catalog = catalog.Where(c => c.Category.Equals(category, StringComparison.OrdinalIgnoreCase)).ToList();
 
@@ -122,8 +137,8 @@ namespace Application.Services
                 return (null, ApiError.Create(404, Constant.Error.UserNotFound));
 
             var owned = System.Text.Json.JsonSerializer.Deserialize<List<int>>(
-                string.IsNullOrEmpty(user.OwnedCharacterIndices) ? "[0]" : user.OwnedCharacterIndices)
-                ?? new List<int> { 0 };
+                string.IsNullOrEmpty(user.OwnedCharacterIndices) ? "[]" : user.OwnedCharacterIndices)
+                ?? new List<int>();
 
             if (owned.Contains(charIdx))
                 return (null, ApiError.Create(400, Constant.Error.CharacterAlreadyOwned));

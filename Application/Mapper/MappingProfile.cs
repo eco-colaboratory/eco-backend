@@ -18,9 +18,9 @@ namespace Application.Mapper
     {
         private static List<int> ParseOwnedCharacters(string? json)
         {
-            if (string.IsNullOrEmpty(json)) return new List<int> { 0 };
+            if (string.IsNullOrEmpty(json)) return new List<int>();
             return System.Text.Json.JsonSerializer.Deserialize<List<int>>(json,
-                (System.Text.Json.JsonSerializerOptions?)null) ?? new List<int> { 0 };
+                (System.Text.Json.JsonSerializerOptions?)null) ?? new List<int>();
         }
 
         public MappingProfile()

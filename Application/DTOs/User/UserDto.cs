@@ -21,6 +21,7 @@ namespace Application.DTOs.User
         public int AvatarIndex { get; set; }
         public int CharacterIndex { get; set; }
         public List<int> OwnedCharacters { get; set; } = new();
+        public bool HasSelectedInitialCharacter { get; set; }
         public DateTime CreatedAt { get; set; }
     }
 }

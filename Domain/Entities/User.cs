@@ -31,7 +31,8 @@ namespace Domain.Entities
         public DateTime? LastLoginDate { get; set; } = null;
         public int AvatarIndex { get; set; } = 0;
         public int CharacterIndex { get; set; } = 0;
-        public string OwnedCharacterIndices { get; set; } = "[0]";
+        public string OwnedCharacterIndices { get; set; } = "[]";
+        public bool HasSelectedInitialCharacter { get; set; } = false;
 
         public Guid UserInventoryId { get; set; }
         public UserInventory UserInventory { get; set; } = null!;

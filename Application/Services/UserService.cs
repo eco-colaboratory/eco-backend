@@ -411,8 +411,8 @@ namespace Application.Services
                 return (null, ApiError.Create(404, Constant.Error.UserNotFound));
 
             var owned = System.Text.Json.JsonSerializer.Deserialize<List<int>>(
-                string.IsNullOrEmpty(user.OwnedCharacterIndices) ? "[0]" : user.OwnedCharacterIndices)
-                ?? new List<int> { 0 };
+                string.IsNullOrEmpty(user.OwnedCharacterIndices) ? "[]" : user.OwnedCharacterIndices)
+                ?? new List<int>();
             if (!owned.Contains(request.CharacterIndex))
                 return (null, ApiError.Create(400, Constant.Error.CharacterNotOwned));
 
@@ -425,6 +425,39 @@ namespace Application.Services
             {
                 var dto = mapper.Map<UserDto>(user);
                 return (ApiResponse<UserDto>.Create(dto, Constant.Success.CharacterIndexUpdated), null);
+            }
+
+            return (null, ApiError.Create(500, Constant.Error.FailedToUpdateCharacterIndex));
+        }
+
+        public async Task<(ApiResponse<UserDto>? Success, ApiError? Error)> SelectInitialCharacterAsync(string userId, UpdateCharacterIndexRequest request)
+        {
+            if (string.IsNullOrWhiteSpace(userId) || !Guid.TryParse(userId, out Guid userGuid))
+                return (null, ApiError.Create(400, Constant.Error.InvalidUserId));
+
+            var user = await _unitOfWork.Users.GetByIdAsync(userGuid);
+            if (user == null)
+                return (null, ApiError.Create(404, Constant.Error.UserNotFound));
+
+            if (user.HasSelectedInitialCharacter)
+                return (null, ApiError.Create(400, Constant.Error.InitialCharacterAlreadySelected));
+
+            var config = await _unitOfWork.CharacterConfigs.GetByCharacterIndexAsync(request.CharacterIndex);
+            if (config == null || !config.IsActive)
+                return (null, ApiError.Create(404, Constant.Error.CharacterConfigNotFound));
+
+            user.CharacterIndex = request.CharacterIndex;
+            user.OwnedCharacterIndices = System.Text.Json.JsonSerializer.Serialize(new List<int> { request.CharacterIndex });
+            user.HasSelectedInitialCharacter = true;
+
+            await _unitOfWork.BeginTransactionAsync();
+            _unitOfWork.Users.Update(user);
+            var result = await _unitOfWork.CommitAsync();
+
+            if (result > 0)
+            {
+                var dto = mapper.Map<UserDto>(user);
+                return (ApiResponse<UserDto>.Create(dto, Constant.Success.InitialCharacterSelected), null);
             }
 
             return (null, ApiError.Create(500, Constant.Error.FailedToUpdateCharacterIndex));
