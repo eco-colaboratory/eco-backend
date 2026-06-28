@@ -110,6 +110,7 @@
             public const string VitalityClaimed = "Nhận thưởng sức sống thành công.";
             public const string VitalityStatusRetrieved = "Lấy trạng thái sức sống thành công.";
             public const string AvatarIndexUpdated = "Cập nhật avatar thành công.";
+            public const string InitialCharacterSelected = "Chọn nhân vật ban đầu thành công.";
             public const string CharacterIndexUpdated = "Cập nhật nhân vật thành công.";
             public const string CoinPackagesRetrieved = "Lấy danh sách gói nạp coin thành công.";
             public const string PaymentOrderCreated = "Tạo đơn nạp coin thành công.";
@@ -223,6 +224,7 @@
             public const string FailedToUpdateCharacterIndex = "Cập nhật nhân vật thất bại. Vui lòng thử lại.";
             public const string CharacterAlreadyOwned = "Bạn đã sở hữu nhân vật này rồi.";
             public const string CharacterNotOwned = "Bạn chưa sở hữu nhân vật này.";
+            public const string InitialCharacterAlreadySelected = "Bạn đã chọn nhân vật ban đầu rồi.";
             public const string DailyTaskNotFound = "Không tìm thấy nhiệm vụ.";
             public const string RewardItemIdNotFound = "RewardItemId không tồn tại trong danh sách vật phẩm.";
             public const string RewardItemQtyMustBePositiveWhenItemSet = "RewardItemQty phải lớn hơn 0 khi đã chọn RewardItemId.";
