@@ -18,6 +18,7 @@
         public IGameTipRepository GameTips { get; }
         public IGiftCodeRepository GiftCodes { get; }
         public IUserGiftCodeRedemptionRepository UserGiftCodeRedemptions { get; }
+        public ICharacterConfigRepository CharacterConfigs { get; }
         Task BeginTransactionAsync();
         Task RollbackAsync();
         Task<int> CommitAsync();

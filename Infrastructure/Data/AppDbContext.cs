@@ -33,6 +33,7 @@ namespace Infrastructure.Data
         public DbSet<GiftCode> GiftCodes { get; set; }
         public DbSet<GiftCodeReward> GiftCodeRewards { get; set; }
         public DbSet<UserGiftCodeRedemption> UserGiftCodeRedemptions { get; set; }
+        public DbSet<CharacterConfig> CharacterConfigs { get; set; }
         //public DbSet<Image> Images { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -253,6 +254,14 @@ namespace Infrastructure.Data
             modelBuilder.Entity<UserGiftCodeRedemption>()
                 .HasIndex(r => new { r.UserId, r.GiftCodeId })
                 .IsUnique();
+
+            modelBuilder.Entity<CharacterConfig>()
+                .HasIndex(cc => cc.CharacterIndex)
+                .IsUnique();
+            modelBuilder.Entity<CharacterConfig>()
+                .HasQueryFilter(cc => !cc.IsDeleted);
+            modelBuilder.Entity<CharacterConfig>()
+                .UseXminAsConcurrencyToken();
         }
     }
 }

@@ -43,7 +43,8 @@ namespace Application.Tests.TestSupport
                 new PaymentOrderRepository(Context),
                 new GameTipRepository(Context),
                 new GiftCodeRepository(Context),
-                new UserGiftCodeRedemptionRepository(Context));
+                new UserGiftCodeRedemptionRepository(Context),
+                new CharacterConfigRepository(Context));
         }
 
         public void Dispose()
