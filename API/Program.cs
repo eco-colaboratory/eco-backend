@@ -1,5 +1,6 @@
 using API.FluentValidation;
 using Application.DTOs.ApiConfig;
+using Application.DTOs.GameDownload;
 using Application.DTOs.DecoPlacement;
 using Application.DTOs.Shop;
 using Application.DTOs.FocusSession;
@@ -26,7 +27,9 @@ using Infrastructure.Data;
 using Infrastructure.ExternalServices;
 using Infrastructure.Repositories;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.RateLimiting;
+using System.Net;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
@@ -221,6 +224,7 @@ builder.Services.AddHostedService<DailyTaskResetJob>();
 builder.Services.AddScoped<IPayOsGateway, PayOsGateway>();
 builder.Services.AddScoped<IPaymentService, PaymentService>();
 builder.Services.AddHostedService<PaymentReconciliationJob>();
+builder.Services.AddScoped<IGameDownloadService, GameDownloadService>();
 
 //DI for fluent validation
 builder.Services.AddFluentValidationAutoValidation();
@@ -319,6 +323,11 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
+app.UseForwardedHeaders(new ForwardedHeadersOptions
+{
+    ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto,
+    KnownProxies = { IPAddress.Parse("127.0.0.1") }
+});
 app.UseHttpsRedirection();
 app.UseCors("AllowFrontend");
 app.UseAuthentication();
